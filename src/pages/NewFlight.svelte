@@ -36,9 +36,10 @@
 
   // Pre-filled from a scenario card ("Fly this"): jump to the modules step.
   $effect.pre(() => {
-    const c = preset ? CARDS.find((x) => x.id === preset) ?? CS_ROUTES.find((x) => x.id === preset) : undefined;
-    if (!c) return;
-    mode = c.box === 'cs' ? 'cs' : c.box === 'turbulence' ? 'turbulence' : 'base';
+    const c = preset ? CARDS.find((x) => x.id === preset) : undefined;
+    // Turbulence and Clear Skies are coming soon: only base-box cards can be pre-filled.
+    if (!c || c.box === 'cs' || c.box === 'turbulence') return;
+    mode = 'base';
     card = c.id; custom = false; customGame = false; extras = []; step = 3;
   });
   const list = $derived<Card[]>(
@@ -63,7 +64,12 @@
   });
   const over = $derived(digital.length - (1 + (devices - 1) * 2));
 
-  function pickMode(m: Mode): void { mode = m; card = null; custom = false; customGame = false; extras = []; }
+  /** Modes that are not ready yet: shown greyed out with "Coming soon". */
+  const SOON: Mode[] = ['turbulence', 'cs', 'solo'];
+  function pickMode(m: Mode): void {
+    if (SOON.includes(m)) return;
+    mode = m; card = null; custom = false; customGame = false; extras = [];
+  }
   function toggle(list: string[], k: string): string[] { return list.includes(k) ? list.filter((x) => x !== k) : [...list, k]; }
   function next(): void {
     if (step === 2 && !ready2) return;
@@ -92,8 +98,8 @@
       <p class="q">{tx('What are you flying today?', '今天飛什麼？')}</p>
       <div class="modes">
         {#each MODES as m (m.key)}
-          <button class="mode" aria-pressed={mode === m.key} onclick={() => pickMode(m.key)} style="background: {m.art}">
-            <span class="tag">{tx(...m.tag)}</span>
+          <button class="mode" class:soon={SOON.includes(m.key)} aria-pressed={mode === m.key} aria-disabled={SOON.includes(m.key)} onclick={() => pickMode(m.key)} style="background: {m.art}">
+            <span class="tag">{SOON.includes(m.key) ? tx('COMING SOON', '即將推出') : tx(...m.tag)}</span>
             <img src={iconOf(m.icon)} alt="" width="84" height="84" class="ghost" />
             <span class="mn">{m.name}</span>
             <span class="ms">{tx(...m.sub)}</span>
@@ -209,6 +215,8 @@
   .bar { display: flex; align-items: baseline; justify-content: space-between; }
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .mode { position: relative; overflow: hidden; height: 176px; border: 0; border-radius: 18px; padding: 12px; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; box-shadow: 0 2px 6px #0002; }
+  .mode.soon { filter: grayscale(1); opacity: 0.55; cursor: not-allowed; }
+  .mode.soon .tag { background: #0006; }
   .mode[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--amber), 0 6px 16px #0003; }
   .tag { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 7px; background: #ffffff33; font: 800 0.62rem var(--font); letter-spacing: 0.1em; }
   .ghost { position: absolute; right: 12px; top: 12px; width: 64px; height: 64px; opacity: 0.35; }

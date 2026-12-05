@@ -79,7 +79,11 @@
           <span class="small muted">{tx('Rules', '規則')}: {open.ref}</span>
           <div class="acts">
             <button class="btn btn-ghost" onclick={() => (exporting = open)}>{tx('Export', '匯出')}</button>
-            <button class="btn btn-primary grow" onclick={() => go(`new/${encodeURIComponent(open.id)}`)}>{tx('Fly this', '飛這個')}</button>
+            {#if open.box === 'turbulence' || open.box === 'cs'}
+              <button class="btn btn-primary grow" aria-disabled="true">{tx('Coming soon', '即將推出')}</button>
+            {:else}
+              <button class="btn btn-primary grow" onclick={() => go(`new/${encodeURIComponent(open.id)}`)}>{tx('Fly this', '飛這個')}</button>
+            {/if}
           </div>
         </div>
       </article>
