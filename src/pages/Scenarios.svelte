@@ -15,8 +15,6 @@
 
   const list = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff)));
   const open = $derived(list.find((c) => c.id === openId) ?? list[0]);
-  /** The open card is pinned on top; the rest show their header only. */
-  const rest = $derived(list.filter((c) => c !== open));
 
   const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['turbulence', ['Turbulence', '亂流']], ['promo', ['Promo', '推廣']], ['cs', ['CS', 'CS']]];
   const DIFFS: ('all' | Difficulty)[] = ['all', 'green', 'yellow', 'red', 'black'];
@@ -62,39 +60,41 @@
   </div>
 
   <main class="page-body wallet">
-    {#if open}
-      <article class="card-open" style="--c: {DIFF_COLOUR[open.difficulty]}">
-        <header><span class="code">{head(open)}</span><span class="nm">{open.name}</span>{#if open.abilities}<span class="star">★{open.abilities}</span>{/if}</header>
-        <div class="body">
-          <span class="meta">{tx(...BOX_NAME[open.box])} · {tx(...DIFF_NAME[open.difficulty])}{open.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${open.altitudeTrack}` : ''}</span>
-          <p>{open.blurb}</p>
-          <div class="mods">
-            {#each open.modules as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}</span>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
-          </div>
-          {#if open.setup?.length}
-            <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
-              {#each open.setup as st, i (i)}<span class="st">{st.op === 'traffic' ? tx(`Add a plane on space ${st.spaces.join(' and ')}`, `在第 ${st.spaces.join('、')} 格放飛機`) : st.op === 'startAltitude' ? tx(`Start at ${st.feet} ft${st.reroll ? '' : ' (no reroll token)'}`, `由 ${st.feet} 呎開始${st.reroll ? '' : '（沒有重擲標記）'}`) : lt(st.text)}</span>{/each}
+    <!-- The tapped card opens where it is in the list; the page does not jump. -->
+    {#each list as c (c.id)}
+      {#if c.id === open?.id}
+        <article class="card-open" style="--c: {DIFF_COLOUR[c.difficulty]}">
+          <header><span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
+          <div class="body">
+            <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
+            <p>{c.blurb}</p>
+            <div class="mods">
+              {#each c.modules as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}</span>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
             </div>
-          {/if}
-          <span class="small muted">{tx('Rules', '規則')}: {open.ref}</span>
-          <div class="acts">
-            <button class="btn btn-ghost" onclick={() => (exporting = open)}>{tx('Export', '匯出')}</button>
-            {#if open.box === 'turbulence' || open.box === 'cs'}
-              <button class="btn btn-primary grow" aria-disabled="true">{tx('Coming soon', '即將推出')}</button>
-            {:else}
-              <button class="btn btn-primary grow" onclick={() => go(`new/${encodeURIComponent(open.id)}`)}>{tx('Fly this', '飛這個')}</button>
+            {#if c.setup?.length}
+              <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
+                {#each c.setup as st, i (i)}<span class="st">{st.op === 'traffic' ? tx(`Add a plane on space ${st.spaces.join(' and ')}`, `在第 ${st.spaces.join('、')} 格放飛機`) : st.op === 'startAltitude' ? tx(`Start at ${st.feet} ft${st.reroll ? '' : ' (no reroll token)'}`, `由 ${st.feet} 呎開始${st.reroll ? '' : '（沒有重擲標記）'}`) : lt(st.text)}</span>{/each}
+              </div>
             {/if}
+            <span class="small muted">{tx('Rules', '規則')}: {c.ref}</span>
+            <div class="acts">
+              <button class="btn btn-ghost" onclick={() => (exporting = c)}>{tx('Export', '匯出')}</button>
+              {#if c.box === 'turbulence' || c.box === 'cs'}
+                <button class="btn btn-primary grow" aria-disabled="true">{tx('Coming soon', '即將推出')}</button>
+              {:else}
+                <button class="btn btn-primary grow" onclick={() => go(`new/${encodeURIComponent(c.id)}`)}>{tx('Fly this', '飛這個')}</button>
+              {/if}
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+      {:else}
+        <button class="card-head" style="--c: {DIFF_COLOUR[c.difficulty]}" onclick={() => { openId = c.id; }}>
+          <span class="code">{head(c)}</span><span class="nm">{c.name}{c.box === 'promo' ? ' · promo' : ''}</span>
+          <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
+        </button>
+      {/if}
     {:else}
       <p class="muted">{tx('No cards match.', '沒有符合的卡片。')}</p>
-    {/if}
-    {#each rest as c (c.id)}
-      <button class="card-head" style="--c: {DIFF_COLOUR[c.difficulty]}" onclick={() => { openId = c.id; window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-        <span class="code">{head(c)}</span><span class="nm">{c.name}{c.box === 'promo' ? ' · promo' : ''}</span>
-        <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
-      </button>
     {/each}
   </main>
 </div>
@@ -121,7 +121,7 @@
   .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .chip i { width: 10px; height: 10px; border-radius: 5px; box-shadow: 0 0 0 1.5px #fff; }
   .wallet { gap: 6px; }
-  .card-open { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin-bottom: 6px; }
+  .card-open { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin: 2px 0 6px; }
   .card-open header, .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c); color: #fff; }
   .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
   .nm { flex: 1; min-width: 0; font: 800 0.82rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
