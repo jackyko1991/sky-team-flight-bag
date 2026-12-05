@@ -5,6 +5,7 @@
   import { iconOf } from '../data/modules';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import RoomTag from '../components/RoomTag.svelte';
 
   const s = $derived(flight.s);
   const fuel = $derived(s.fuel);
@@ -94,10 +95,11 @@
       </p>
     </section>
   </main>
+  <RoomTag />
 </div>
 
 <style>
-  main { flex: 1; display: flex; gap: 12px; padding: 4px 16px calc(16px + var(--safe-b)); align-items: flex-start; }
+  main { flex: 1; display: flex; gap: 12px; padding: 4px 16px 12px; align-items: flex-start; }
   .plate { position: relative; width: 150px; flex: none; border-radius: 10px; background: linear-gradient(160deg, #9db3b8, #7f979d 60%, #6f878d); box-shadow: inset 0 2px 0 #c3d3d6, inset 0 -3px 0 #5a6f74, 0 6px 16px #0003; }
   .screw { position: absolute; width: 12px; height: 12px; border-radius: 6px; background: radial-gradient(circle at 35% 35%, #e8eef0, #8a9ca0); box-shadow: 0 1px 1px #0005; }
   .slot { position: absolute; left: 40px; top: 22px; width: 70px; height: 70px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #2e5bd8 0 50%, #f08a24 50% 100%); box-shadow: inset 0 0 0 3px #ffffff55, 0 2px 4px #0004; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }

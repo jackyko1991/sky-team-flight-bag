@@ -4,6 +4,7 @@
   import { speed, turnWind, setAxis, windIndex, windValue, WIND_SPACES } from '../engine/flight';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import RoomTag from '../components/RoomTag.svelte';
 
   const s = $derived(flight.s);
   const idx = $derived(s ? windIndex(s.windTurn) : 0);
@@ -78,6 +79,7 @@
       </div>
     {/if}
   </main>
+  <RoomTag dark />
 </div>
 
 <style>

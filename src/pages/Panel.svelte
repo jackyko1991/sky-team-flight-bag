@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { apply, flight, flightTitle, hasModule, setView, undo } from '../app/flight.svelte';
+  import { apply, flight, flightTitle, hasModule, roomData, setView, undo } from '../app/flight.svelte';
+  import { formatRoom, matchCode } from '../engine/room';
   import { href, ui } from '../app/router.svelte';
   import { buzz, settings } from '../app/settings.svelte';
   import { keepScreenOn } from '../app/wakeLock.svelte';
@@ -151,6 +152,11 @@
       <span class="ttl">{title.code} · {title.name.toUpperCase()} · RND {s.round}/{nRounds}</span>
       {#if !flight.setup}<a class="nofl" href={href('new')}>{tx('NO FLIGHT · START ONE', '尚無航班 · 開始')}</a>{/if}
       <span class="grow"></span>
+      {#if flight.code}
+        <a class="bz room" href={href('boarding')} aria-label={tx(`Room ${formatRoom(flight.code)}`, `房間 ${formatRoom(flight.code)}`)}>
+          <span class="rdot" aria-hidden="true"></span>ROOM <b>{formatRoom(flight.code)}</b><i>{matchCode(flight.code, roomData)}</i>
+        </a>
+      {/if}
       <button class="bz undo" onclick={() => { if (undo()) click(); }} aria-label={tx('Undo last action', '復原')}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>UNDO
       </button>
@@ -395,7 +401,11 @@
   }
   .bezel { display: flex; align-items: center; gap: 8px; height: 26px; }
   .bz { height: 26px; min-width: 34px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 0; border-radius: 6px; background: #2b333c; color: #cfd8e0; font: 700 11px var(--cockpit); letter-spacing: 0.08em; cursor: pointer; }
-  .ttl { font: 700 11px var(--cockpit); color: #cfd8e0; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 440px; }
+  .ttl { font: 700 11px var(--cockpit); color: #cfd8e0; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .room { text-decoration: none; font-size: 10px; gap: 6px; }
+  .room b { font: 700 11px var(--mono); color: #fff; letter-spacing: 0.06em; }
+  .room i { font: 700 10px var(--mono); font-style: normal; padding: 1px 4px; border-radius: 4px; background: #2e5bd8; color: #fff; }
+  .rdot { width: 7px; height: 7px; border-radius: 4px; background: #49d17d; }
   .nofl { font: 700 10px var(--cockpit); color: #f6c343; text-decoration: none; padding: 3px 8px; border: 1px solid #f6c343; border-radius: 5px; }
   .grow { flex: 1; }
   .mid { flex: 1; display: flex; gap: 8px; min-height: 0; }
