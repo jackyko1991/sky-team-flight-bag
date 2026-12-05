@@ -73,6 +73,16 @@
 
     <span class="grow"></span>
     <div class="actions">
+      <a class="btn big join sub" href={href('scenarios')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2" /><path d="M8 3v17M20 7v14H9" /></svg>
+        {tx('Scenarios', '情境')}
+      </a>
+      <a class="btn big join sub" href={href('modules')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></svg>
+        {tx('Modules', '模組')}
+      </a>
+    </div>
+    <div class="actions">
       <a class="btn btn-primary big" href={href('new')}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         {tx('New flight', '新航班')}
@@ -118,6 +128,7 @@
   .chip img { border-radius: 4px; }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sub { min-height: 52px !important; }
   .big { min-height: 64px; border-radius: 16px; font-size: 1rem; }
   .join { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 
