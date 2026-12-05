@@ -99,6 +99,7 @@
           <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
+            {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
             <p>{c.blurb}</p>
             <div class="mods">
               {#each c.modules as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}</span>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
@@ -186,6 +187,7 @@
   .mods { display: flex; flex-wrap: wrap; gap: 6px; }
   .m { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 9px; background: #f2eee3; font: 700 0.75rem var(--font); }
   .acts { display: flex; gap: 8px; }
+  .rtp { padding: 6px 10px; border-radius: 9px; background: #eef3fd; color: #24408f; font: 700 0.78rem/1.35 var(--font); }
   .setup { display: flex; flex-direction: column; gap: 4px; }
   .st { padding-left: 14px; position: relative; font: 600 0.82rem var(--font); }
   .st::before { content: ''; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 2px; background: var(--amber); }

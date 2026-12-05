@@ -65,8 +65,8 @@ export const CITY: Record<string, [string, string]> = {
   YUL: ['Montreal', '蒙特婁'],
 };
 
-/** Only the base box is playable for now; every other box shows "Coming soon". */
-export const isReady = (c: Card): boolean => c.box === 'base';
+/** Playable now: the base box, and Ready to Play (it revisits the base-box airports and their tracks). Every other box shows "Coming soon". */
+export const isReady = (c: Card): boolean => c.box === 'base' || c.box === 'rtp';
 
 export const CARDS: Card[] = [...official, ...CS_ROUTES];
 export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id);
