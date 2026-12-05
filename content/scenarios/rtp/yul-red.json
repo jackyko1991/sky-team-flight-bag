@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "rtp/YUL-red",
+  "version": 1,
+  "source": "official",
+  "box": "Ready to Play",
+  "code": "YUL",
+  "name": {
+    "en": "Montréal-Trudeau"
+  },
+  "difficulty": "red",
+  "abilities": 1,
+  "modules": [
+    "ice@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/YUL@1"
+    }
+  ],
+  "blurb": {
+    "en": "Back to Montréal in deep winter: an icy runway and a nervous intern."
+  },
+  "rulesRef": {
+    "doc": "Ready to Play",
+    "page": "RTP p.2"
+  }
+}

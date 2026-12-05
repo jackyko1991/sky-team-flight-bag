@@ -1,37 +1,48 @@
 <script lang="ts">
   import { route } from './app/router.svelte';
+  import Menu from './components/Menu.svelte';
+  import PwaToast from './components/PwaToast.svelte';
   import Home from './pages/Home.svelte';
   import NewFlight from './pages/NewFlight.svelte';
+  import Boarding from './pages/Boarding.svelte';
   import Join from './pages/Join.svelte';
-  import Console from './pages/Console.svelte';
-  import Seat from './pages/Seat.svelte';
-  import Info from './pages/Info.svelte';
-  import GuidePage from './pages/GuidePage.svelte';
+  import Panel from './pages/Panel.svelte';
+  import Modules from './pages/Modules.svelte';
+  import Scenarios from './pages/Scenarios.svelte';
+  import Kerosene from './pages/Kerosene.svelte';
+  import Wind from './pages/Wind.svelte';
+  import Rules from './pages/Rules.svelte';
+  import Solo from './pages/Solo.svelte';
   import Settings from './pages/Settings.svelte';
-  import About from './pages/About.svelte';
-  import PwaToast from './components/PwaToast.svelte';
 
   const page = $derived(route.parts[0] ?? '');
 </script>
 
-{#if page === 'console'}
-  <Console />
-{:else if page === 'new'}
-  <NewFlight />
+{#if page === 'new'}
+  <NewFlight preset={route.parts[1] ?? ''} />
+{:else if page === 'boarding'}
+  <Boarding />
 {:else if page === 'join'}
-  <Join code={route.parts[1]} />
-{:else if page === 'pilot' || page === 'copilot'}
-  <Seat seat={page} />
-{:else if page === 'info'}
-  <Info />
-{:else if page === 'guide'}
-  <GuidePage id={route.parts[1] ?? ''} />
+  <Join code={route.parts[1] ?? ''} />
+{:else if page === 'panel'}
+  <Panel />
+{:else if page === 'modules'}
+  <Modules />
+{:else if page === 'scenarios'}
+  <Scenarios />
+{:else if page === 'kerosene'}
+  <Kerosene />
+{:else if page === 'wind'}
+  <Wind />
+{:else if page === 'rules'}
+  <Rules tab={route.parts[1] ?? 'official'} />
+{:else if page === 'solo'}
+  <Solo />
 {:else if page === 'settings'}
   <Settings />
-{:else if page === 'about'}
-  <About />
 {:else}
   <Home />
 {/if}
 
+<Menu />
 <PwaToast />

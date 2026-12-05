@@ -1,0 +1,39 @@
+{
+  "kind": "scenario",
+  "id": "rtp/PRG-red",
+  "version": 1,
+  "source": "official",
+  "box": "Ready to Play",
+  "code": "PRG",
+  "name": {
+    "en": "Václav Havel"
+  },
+  "difficulty": "red",
+  "abilities": 1,
+  "modules": [
+    "kerosene@1",
+    "wind@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/PRG@1"
+    }
+  ],
+  "setup": [
+    {
+      "op": "traffic",
+      "spaces": [
+        1,
+        2
+      ]
+    }
+  ],
+  "blurb": {
+    "en": "Planes spread across the approach and a gusty wind: stay calm and precise."
+  },
+  "rulesRef": {
+    "doc": "Ready to Play",
+    "page": "RTP p.1"
+  }
+}

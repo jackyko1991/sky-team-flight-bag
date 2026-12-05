@@ -5,8 +5,12 @@ function parse(): string[] {
 
 export const route = $state<{ parts: string[] }>({ parts: parse() });
 
+/** Shared UI state that lives above pages (the slide-in menu). */
+export const ui = $state<{ menu: boolean }>({ menu: false });
+
 window.addEventListener('hashchange', () => {
   route.parts = parse();
+  ui.menu = false;
   window.scrollTo(0, 0);
 });
 

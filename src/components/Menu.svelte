@@ -1,0 +1,110 @@
+<script lang="ts">
+  import { href, route, ui } from '../app/router.svelte';
+  import { activeModules, flight } from '../app/flight.svelte';
+  import { install, installAvailable, promptInstall } from '../app/install.svelte';
+  import { moduleById, iconOf } from '../data/modules';
+  import { lt, tx } from '../i18n/i18n.svelte';
+
+  const here = $derived(route.parts[0] ?? '');
+  const mods = $derived(activeModules());
+  const panels = $derived(mods.map((id) => moduleById(id)).filter((m) => m?.page).filter((m, i, a) => a.findIndex((x) => x?.page === m?.page) === i));
+
+  function key(e: KeyboardEvent): void {
+    if (ui.menu && e.key === 'Escape') ui.menu = false;
+  }
+</script>
+
+<svelte:window onkeydown={key} />
+
+<div class="scrim" class:open={ui.menu} onclick={() => (ui.menu = false)} aria-hidden="true"></div>
+<nav class="drawer" class:open={ui.menu} aria-label={tx('Main menu', '主選單')} inert={!ui.menu}>
+  <div class="brand">
+    <span class="lock">SKY TEAM · FAN COMPANION APP</span>
+    <span class="name">FLIGHT BAG</span>
+  </div>
+  <div class="items">
+    <span class="eyebrow">{tx('Fly', '飛行')}</span>
+    <a href={href('panel')} class="item" class:on={here === 'panel'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
+      <span>{tx('Flight panel', '飛行儀表')}</span>
+      {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
+    </a>
+    {#each panels as m (m!.id)}
+      <a href={href(m!.page!)} class="item sub" class:on={here === m!.page}>
+        <img src={iconOf(m!.id)} alt="" width="22" height="22" />
+        <span>{lt(m!.name)}</span>
+      </a>
+    {/each}
+    <a href={href('new')} class="item" class:on={here === 'new'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <span>{tx('New flight', '新航班')}</span>
+    </a>
+    <a href={href('modules')} class="item" class:on={here === 'modules'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
+      <span>{tx('Modules', '模組')}</span>
+      {#if mods.length}<span class="badge mono">{mods.length} ON</span>{/if}
+    </a>
+    <a href={href('scenarios')} class="item" class:on={here === 'scenarios'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2" /><path d="M8 21h10a2 2 0 0 0 2-2V7" /></svg>
+      <span>{tx('Scenarios', '情境卡')}</span>
+    </a>
+    <a href={href('solo')} class="item" class:on={here === 'solo'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f08a24" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.2" fill="#f08a24" /><circle cx="15" cy="15" r="1.2" fill="#f08a24" /></svg>
+      <span>{tx('Solo partner', '單人夥伴')}</span>
+    </a>
+    <span class="eyebrow">{tx('Learn', '學習')}</span>
+    <a href={href('rules')} class="item" class:on={here === 'rules'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" /><path d="M9 10h6M9 14h6" /></svg>
+      <span>{tx('Rules & links', '規則與連結')}</span>
+    </a>
+    <a href={href('rules/print')} class="item">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></svg>
+      <span>{tx('Print & play', '列印遊玩')}</span>
+    </a>
+  </div>
+  <div class="foot">
+    {#if installAvailable()}
+      <button class="install" onclick={promptInstall}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M12 7v7M9 11l3 3 3-3" /></svg>
+        <span>{tx('Install app', '安裝 App')}</span>
+        <span class="small">{tx('Works offline', '離線可用')}</span>
+      </button>
+      {#if install.showIosHelp}
+        <p class="ios small">{tx('In Safari, tap Share, then Add to Home Screen.', '在 Safari 按「分享」，再選「加入主畫面」。')}</p>
+      {/if}
+    {/if}
+    <div class="row">
+      <a href={href('settings')}>{tx('Settings', '設定')}</a>
+      <a href={href('settings/about')}>{tx('About', '關於')}</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .scrim { position: fixed; inset: 0; background: #0b1426cc; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 30; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; bottom: 0; left: 0; width: min(318px, 86vw); z-index: 31;
+    transform: translateX(-102%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    background: var(--paper); display: flex; flex-direction: column; box-shadow: 8px 0 30px #0004;
+  }
+  .drawer.open { transform: none; }
+  .brand { display: flex; flex-direction: column; padding: calc(18px + var(--safe-t)) 20px 14px; background: linear-gradient(180deg, #8cc0ee, #cfe6f7); }
+  .lock { font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
+  .name { font: italic 900 1.9rem/1 var(--font); color: var(--title); }
+  .items { flex: 1; overflow: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .items .eyebrow { padding: 8px 12px 4px; }
+  .item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font: 700 0.95rem var(--font); }
+  .item span:first-of-type { flex: 1; }
+  .item.sub { min-height: 40px; padding-left: 26px; font-size: 0.85rem; }
+  .item.on { background: #26313c; color: #fff; }
+  .badge { font: 700 0.69rem var(--mono); background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 10px; }
+  .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
+  .item.on .tag { color: #9fb0c0; }
+  .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
+  .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }
+  .install span:first-of-type { flex: 1; }
+  .ios { padding: 8px 10px; border-radius: 10px; background: #26313c; color: #fff; }
+  .row { display: flex; }
+  .row a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; font: 700 0.82rem var(--font); }
+</style>
