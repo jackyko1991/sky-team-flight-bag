@@ -27,7 +27,7 @@
 
   <section class="hero" style="background-image: radial-gradient(ellipse at 50% 42%, #f7f4ecdd, #f7f4ec55 46%, transparent 70%), url({art})">
     <div class="lockup">
-      <span class="rule"></span>
+      <span class="rule top"></span>
       <span class="sky">SKY TEAM</span>
       <span class="fan">FAN COMPANION APP</span>
       <span class="rule"></span>
@@ -59,17 +59,6 @@
       </a>
     {/if}
 
-    <div class="actions">
-      <a class="btn btn-primary big" href={href('new')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        {tx('New flight', '新航班')}
-      </a>
-      <a class="btn big join" href={href('join')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" /></svg>
-        {tx('Join flight', '加入航班')}
-      </a>
-    </div>
-
     {#if installAvailable() && !settings.installDismissed}
       <div class="install card">
         <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M12 7v7M9 11l3 3 3-3" /></svg></span>
@@ -83,6 +72,16 @@
     {/if}
 
     <span class="grow"></span>
+    <div class="actions">
+      <a class="btn btn-primary big" href={href('new')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        {tx('New flight', '新航班')}
+      </a>
+      <a class="btn big join" href={href('join')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" /></svg>
+        {tx('Join flight', '加入航班')}
+      </a>
+    </div>
     <p class="foot small muted">
       {tx('A fan-made companion for Sky Team (Luc Rémond · Le Scorpion Masqué).', 'Sky Team（Luc Rémond · Le Scorpion Masqué）的粉絲自製輔助 App。')}<br />
       {tx('Unofficial · You need the physical game to play.', '非官方 · 需要實體遊戲。')}
@@ -95,7 +94,9 @@
   .grow { flex: 1; }
   .hero { margin: 0 16px; height: 228px; border-radius: 22px; background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 14px #0001; }
   .lockup { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--title); }
-  .rule { width: 128px; height: 2px; background: var(--title); }
+  .rule { align-self: stretch; min-width: 128px; height: 2px; background: var(--title); }
+  .rule.top { position: relative; margin-bottom: 4px; }
+  .rule.top::after { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 6px solid var(--title); border-bottom: 0; }
   .sky { font: 900 1.45rem/1 var(--font); letter-spacing: 0.02em; }
   .fan { font: 800 0.62rem var(--font); letter-spacing: 0.16em; }
   h1 { margin-top: 10px; font: italic 900 2.9rem/0.92 var(--font); color: var(--title); }

@@ -18,10 +18,10 @@
 
 <div class="scrim" class:open={ui.menu} onclick={() => (ui.menu = false)} aria-hidden="true"></div>
 <nav class="drawer" class:open={ui.menu} aria-label={tx('Main menu', '主選單')} inert={!ui.menu}>
-  <div class="brand">
+  <a class="brand" href={href('')} aria-label={tx('Flight Bag home', 'Flight Bag 首頁')} onclick={() => (ui.menu = false)}>
     <span class="lock">SKY TEAM · FAN COMPANION APP</span>
     <span class="name">FLIGHT BAG</span>
-  </div>
+  </a>
   <div class="items">
     <span class="eyebrow">{tx('Fly', '飛行')}</span>
     <a href={href('panel')} class="item" class:on={here === 'panel'}>
@@ -89,7 +89,7 @@
     background: var(--paper); display: flex; flex-direction: column; box-shadow: 8px 0 30px #0004;
   }
   .drawer.open { transform: none; }
-  .brand { display: flex; flex-direction: column; padding: calc(18px + var(--safe-t)) 20px 14px; background: linear-gradient(180deg, #8cc0ee, #cfe6f7); }
+  .brand { text-decoration: none; color: inherit; display: flex; flex-direction: column; padding: calc(18px + var(--safe-t)) 20px 14px; background: linear-gradient(180deg, #8cc0ee, #cfe6f7); }
   .lock { font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
   .name { font: italic 900 1.9rem/1 var(--font); color: var(--title); }
   .items { flex: 1; overflow: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }

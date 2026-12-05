@@ -103,11 +103,13 @@ h1, h2, h3, p { margin: 0; }
 .list > * + * { border-top: 1px solid #efe9da; }
 
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--paper-2); }
-.seg button {
-  flex: 1; min-height: 34px; border: 0; border-radius: 9px; background: transparent;
-  font: 800 0.78rem var(--font); color: var(--ink); cursor: pointer; padding: 0 8px;
+.seg button, .seg a {
+  flex: 1; min-width: 0; min-height: 40px; border: 0; border-radius: 9px; background: transparent;
+  font: 800 0.85rem/1.15 var(--font); color: var(--muted); cursor: pointer; padding: 4px 6px;
+  display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; overflow-wrap: anywhere;
 }
-.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: #fff; box-shadow: 0 1px 3px #0002; }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'], .seg a[aria-selected='true'] { color: var(--ink); background: #fff; box-shadow: 0 1px 3px #0002; }
+.seg.dark button { color: var(--ink); }
 .seg.dark button[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
