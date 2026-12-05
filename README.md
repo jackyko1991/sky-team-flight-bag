@@ -4,6 +4,9 @@ An unofficial, open-source companion app for the cooperative board game
 **Sky Team**. It runs in the browser, installs as an app (PWA), and works
 offline. It sits next to your physical copy of the game. It does not replace it.
 
+**▶ Open the app: <https://jackyko1991.github.io/sky-team-flight-bag/>**
+(on a phone, use “Add to Home Screen” to install it)
+
 > Unofficial fan project. Not affiliated with Le Scorpion Masqué.
 > You need a physical copy of Sky Team to play.
 
