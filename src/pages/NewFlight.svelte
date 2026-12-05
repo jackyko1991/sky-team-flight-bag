@@ -201,17 +201,17 @@
 
 <style>
   .steps { list-style: none; margin: 0; padding: 0 16px 6px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .steps li { display: flex; flex-direction: column; gap: 4px; font: 800 0.7rem var(--font); color: var(--faint); }
+  .steps li { display: flex; flex-direction: column; gap: 5px; font: 800 0.88rem var(--font); color: var(--faint); }
   .steps li span { height: 5px; border-radius: 3px; background: var(--line); }
   .steps li.done span { background: var(--accent); }
   .steps li.cur { color: var(--ink); }
-  .q { font: 600 0.82rem var(--font); color: var(--muted); }
+  .q { font: 700 1.02rem var(--font); color: var(--ink); }
   .bar { display: flex; align-items: baseline; justify-content: space-between; }
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .mode { position: relative; overflow: hidden; height: 176px; border: 0; border-radius: 18px; padding: 12px; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; box-shadow: 0 2px 6px #0002; }
   .mode[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--amber), 0 6px 16px #0003; }
   .tag { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 7px; background: #ffffff33; font: 800 0.62rem var(--font); letter-spacing: 0.1em; }
-  .ghost { position: absolute; right: -10px; top: 52px; opacity: 0.25; }
+  .ghost { position: absolute; right: 12px; top: 12px; width: 64px; height: 64px; opacity: 0.35; }
   .mn { position: relative; font: italic 900 1.3rem/1 var(--font); text-shadow: 0 1px 3px #0004; }
   .ms { position: relative; font: 600 0.72rem var(--font); }
 

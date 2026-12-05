@@ -78,7 +78,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
   .mod { position: relative; overflow: hidden; min-height: 190px; border-radius: 18px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 6px #0002; }
   .mod.on { box-shadow: 0 0 0 3px var(--amber), 0 4px 12px #0003; }
-  .ic { position: absolute; right: -6px; top: -6px; opacity: 0.35; }
+  .ic { position: absolute; right: 10px; top: 10px; width: 52px; height: 52px; opacity: 0.35; }
   .grp { font: 800 0.6rem var(--font); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
   h2 { margin: 0; font: italic 900 1.25rem/1.05 var(--font); text-shadow: 0 1px 3px #0004; }
   .mod p { flex: 1; font: 600 0.75rem/1.3 var(--font); }
