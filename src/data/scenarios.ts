@@ -1,4 +1,5 @@
 import { Scenario, type SetupStep } from '../content/schema';
+import { moduleById } from './modules';
 
 export type Difficulty = 'green' | 'yellow' | 'red' | 'black' | 'cs';
 export type Box = 'base' | 'rtp' | 'turbulence' | 'promo' | 'cs';
@@ -23,7 +24,7 @@ export interface Card {
 
 const files = import.meta.glob('/content/scenarios/*/*.json', { eager: true, import: 'default' });
 
-const BOX_ORDER: Box[] = ['base', 'rtp', 'turbulence', 'promo'];
+const BOX_ORDER: Box[] = ['base', 'rtp', 'promo', 'turbulence'];
 const DIFF_ORDER = ['green', 'yellow', 'red', 'black'];
 
 const official: Card[] = Object.values(files)
@@ -54,10 +55,25 @@ export const CS_ROUTES: Card[] = [
     modules: ['planes', 'pilots', 'seatbelt'], blurb: 'Out over the fjords, across the North Sea, into London.', ref: 'Clear Skies' },
 ];
 
-/** Only the base box is playable for now; every other box shows "Coming soon". */
-export const isReady = (c: Card): boolean => c.box === 'base';
+/** City for each airport code (EN, 繁中), for search. */
+export const CITY: Record<string, [string, string]> = {
+  ATL: ['Atlanta', '亞特蘭大'], BLQ: ['Bologna', '波隆那'], BUD: ['Budapest', '布達佩斯'], CDG: ['Paris', '巴黎'],
+  CPT: ['Cape Town', '開普敦'], DUS: ['Düsseldorf', '杜塞道夫'], GIG: ['Rio de Janeiro', '里約熱內盧'], HND: ['Tokyo', '東京'],
+  KBP: ['Kyiv', '基輔'], KEF: ['Reykjavík', '雷克雅維克'], KUL: ['Kuala Lumpur', '吉隆坡'], LGA: ['New York', '紐約'],
+  LHR: ['London', '倫敦'], MAD: ['Madrid', '馬德里'], NZIR: ['Antarctica McMurdo', '南極 麥克默多'], OSL: ['Oslo', '奧斯陸'],
+  PBH: ['Paro Bhutan', '帕羅 不丹'], PEK: ['Beijing', '北京'], PRG: ['Prague', '布拉格'], SXM: ['Sint Maarten', '聖馬丁'],
+  SYD: ['Sydney', '悉尼 雪梨'], TER: ['Terceira Azores', '亞速爾 特塞拉'], TGU: ['Tegucigalpa', '德古西加巴'], WAW: ['Warsaw', '華沙'],
+  YUL: ['Montreal', '蒙特婁'],
+};
 
-export const CARDS: Card[] = [...CS_ROUTES, ...official];
+/**
+ * Playable now: the base box; Ready to Play (it revisits the base-box airports and their tracks); and
+ * Print & Play promo scenarios / extra airports whose modules are all base-game ones. Everything else shows "Coming soon".
+ */
+export const isReady = (c: Card): boolean =>
+  c.box === 'base' || c.box === 'rtp' || (c.box === 'promo' && c.modules.every((k) => moduleById(k)?.group === 'official'));
+
+export const CARDS: Card[] = [...official, ...CS_ROUTES];
 export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id);
 
 /** Every airport code with its name, for Clear Skies custom routes. */
@@ -70,7 +86,7 @@ export const DIFF_NAME: Record<Difficulty, [string, string]> = {
   green: ['Routine', '例行'], yellow: ['Exceptional', '特殊'], red: ['Elite', '精英'], black: ['Heroic', '英雄'], cs: ['Full flight', '完整航程'],
 };
 export const BOX_NAME: Record<Box, [string, string]> = {
-  base: ['Base game', '基本遊戲'], rtp: ['Ready to Play', 'Ready to Play'], turbulence: ['Turbulence', '亂流擴充'], promo: ['Promo', '推廣機場'], cs: ['Clear Skies', 'Clear Skies'],
+  base: ['Base game', '基本遊戲'], rtp: ['Ready to Play', 'Ready to Play'], turbulence: ['Turbulence', '亂流擴充'], promo: ['Print & Play', '列印遊玩'], cs: ['Clear Skies', 'Clear Skies'],
 };
 
 /** The canonical JSON of a scenario card, for export. */

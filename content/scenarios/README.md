@@ -1,6 +1,6 @@
 # Scenario cards
 
-One JSON file per scenario card. Files are grouped by box: `base/`, `rtp/` (the Ready to Play sheet), `turbulence/` and `promo/` (the Print & Play promo airports).
+One JSON file per scenario card. Files are grouped by box: `base/`, `rtp/` (the Ready to Play sheet, which revisits the base-box airports), `promo/` (Print & Play: promotional scenarios and extra airports) and `turbulence/`.
 
 The data was read from the official PDFs:
 - the Flight Log, p.6–8

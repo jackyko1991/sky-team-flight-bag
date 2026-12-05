@@ -1,22 +1,38 @@
 <script lang="ts">
   import { go } from '../app/router.svelte';
   import { iconOf, moduleById } from '../data/modules';
-  import { BOX_NAME, CARDS, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, type Box, type Card, type Difficulty } from '../data/scenarios';
+  import { BOX_NAME, CARDS, CITY, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, type Box, type Card, type Difficulty } from '../data/scenarios';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import { isDone, progress, toggleDone } from '../app/progress.svelte';
   import Sheet from '../components/Sheet.svelte';
 
   let box = $state<'all' | Box>('all');
   let diff = $state<'all' | Difficulty>('all');
+  const PP = 'https://www.scorpionmasque.com/Skyteam/documents/ST_Print%26Play_EN.pdf';
+  let q = $state('');
+  let status = $state<'all' | 'todo' | 'done'>('all');
+  /** Lower-case without accents, so "montreal" finds "Montréal". */
+  const norm = (x: string): string => x.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  /** Search matches the airport code, city (EN or 繁中) and airport name, including both ends of a route. */
+  function matches(c: Card, query: string): boolean {
+    const s = norm(query.trim());
+    if (!s) return true;
+    const city = (code?: string): string[] => (code && CITY[code] ? [...CITY[code]] : []);
+    const hay = norm([c.code, c.name, c.dep, c.arr, ...city(c.code), ...city(c.dep), ...city(c.arr)].join(' '));
+    return s.split(/\s+/).every((w) => hay.includes(w));
+  }
+  const base = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff) && matches(c, q)));
+  const counts = $derived({ all: base.length, done: base.filter((c) => progress.done.includes(c.id)).length, todo: base.filter((c) => !progress.done.includes(c.id)).length });
   let openId = $state<string>(CARDS.find((c) => c.box === 'base')?.id ?? CARDS[0]!.id);
   let exporting = $state<Card | null>(null);
   let fmt = $state<'json' | 'yaml'>('json');
   let copied = $state(false);
 
-  const list = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff)));
+  const list = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff) && matches(c, q) && (status === 'all' || (status === 'done') === progress.done.includes(c.id))));
   const open = $derived(list.find((c) => c.id === openId) ?? list[0]);
 
-  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['turbulence', ['Turbulence', '亂流']], ['promo', ['Promo', '推廣']], ['cs', ['CS', 'CS']]];
+  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['promo', ['Print & Play', '列印遊玩']], ['turbulence', ['Turbulence', '亂流']], ['cs', ['CS', 'CS']]];
   const DIFFS: ('all' | Difficulty)[] = ['all', 'green', 'yellow', 'red', 'black'];
 
   function exportData(c: Card): unknown {
@@ -46,15 +62,32 @@
   const head = (c: Card): string => (c.dep ? `${c.dep} → ${c.arr}` : c.code);
 </script>
 
+{#snippet tick(c: Card)}
+  <button class="tick" class:on={isDone(c.id)} role="checkbox" aria-checked={isDone(c.id)}
+    aria-label={tx(`${c.code} ${c.name}: finished`, `${c.code} ${c.name}：已完成`)} onclick={(e) => { e.stopPropagation(); toggleDone(c.id); }}>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </button>
+{/snippet}
+
 <div class="page">
-  <PageHeader title={tx('SCENARIOS', '情境')} sub={tx(`${list.length} cards`, `${list.length} 張卡`)} />
-  <div class="chips">
+  <PageHeader title={tx('SCENARIOS', '情境')} sub={tx(`${list.length} card${list.length === 1 ? '' : 's'} · ${list.filter((c) => progress.done.includes(c.id)).length} finished`, `${list.length} 張卡 · 已完成 ${list.filter((c) => progress.done.includes(c.id)).length}`)} />
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+    <input type="search" bind:value={q} placeholder={tx('Search code, city or airport', '搜尋代碼、城市或機場')} aria-label={tx('Search scenarios', '搜尋情境')} autocomplete="off" spellcheck="false" />
+    {#if q}<button class="clr" onclick={() => (q = '')} aria-label={tx('Clear search', '清除搜尋')}>×</button>{/if}
+  </div>
+  <div class="seg status" role="group" aria-label={tx('Status', '狀態')}>
+    {#each [['all', tx('All', '全部')], ['todo', tx('To fly', '未完成')], ['done', tx('Completed', '已完成')]] as [k, name] (k)}
+      <button aria-pressed={status === k} onclick={() => (status = k as 'all' | 'todo' | 'done')}>{name}<span class="cnt">{counts[k as 'all' | 'todo' | 'done']}</span></button>
+    {/each}
+  </div>
+  <div class="chips boxes">
     {#each BOXES as [key, name] (key)}<button class="chip" aria-pressed={box === key} onclick={() => (box = key)}>{tx(...name)}</button>{/each}
   </div>
-  <div class="chips">
+  <div class="levels" role="group" aria-label={tx('Difficulty', '難度')}>
     {#each DIFFS as d (d)}
-      <button class="chip dot" aria-pressed={diff === d} onclick={() => (diff = d)} aria-label={d === 'all' ? tx('All levels', '全部難度') : tx(...DIFF_NAME[d])}>
-        {#if d === 'all'}{tx('All levels', '全部難度')}{:else}<i style="background: {DIFF_COLOUR[d]}"></i>{tx(...DIFF_NAME[d])}{/if}
+      <button class="lvl" aria-pressed={diff === d} onclick={() => (diff = d)} style={d === 'all' ? '' : `--d: ${DIFF_COLOUR[d]}`}>
+        {#if d === 'all'}{tx('All', '全部')}{:else}<i></i>{tx(...DIFF_NAME[d])}{/if}
       </button>
     {/each}
   </div>
@@ -64,9 +97,11 @@
     {#each list as c (c.id)}
       {#if c.id === open?.id}
         <article class="card-open" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
-          <header><span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
+          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
+            {#if c.box === 'promo'}<span class="rtp">{tx('Promotional scenario with an extra airport: print its approach track from the ', '推廣情境與額外機場：請從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印進場軌。')}</span>{/if}
+            {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
             <p>{c.blurb}</p>
             <div class="mods">
               {#each c.modules as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}</span>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
@@ -88,10 +123,12 @@
           </div>
         </article>
       {:else}
-        <button class="card-head" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}" onclick={() => { openId = c.id; }}>
-          <span class="code">{head(c)}</span><span class="nm">{c.name}{c.box === 'promo' ? ' · promo' : ''}</span>{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
+        <div class="card-head" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
+          {@render tick(c)}
+          <button class="open" onclick={() => { openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
+          <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
           <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
-        </button>
+        </div>
       {/if}
     {:else}
       <p class="muted">{tx('No cards match.', '沒有符合的卡片。')}</p>
@@ -116,13 +153,33 @@
 </Sheet>
 
 <style>
+  .search { display: flex; align-items: center; gap: 8px; margin: 0 16px 8px; padding: 0 6px 0 12px; height: 44px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--muted); }
+  .search:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 600 0.95rem var(--font); color: var(--ink); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .clr { width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--paper-2); color: var(--ink); font: 700 1.1rem var(--font); cursor: pointer; }
+  .status { margin: 0 16px 8px; }
+  .status button { gap: 6px; white-space: nowrap; padding: 4px 4px; }
+  .cnt { min-width: 20px; padding: 1px 6px; border-radius: 8px; background: var(--paper-2); color: var(--muted); font: 700 0.7rem var(--mono); }
+  .status button[aria-pressed='true'] .cnt { background: var(--ink); color: #fff; }
+  .boxes { mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; }
+  .levels { display: flex; gap: 5px; padding: 0 16px 8px; }
+  .lvl { flex: 1 1 auto; white-space: nowrap; min-height: 34px; padding: 0 6px; border-radius: 17px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 800 0.7rem/1.1 var(--font); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+  .lvl i { flex: none; width: 9px; height: 9px; border-radius: 5px; background: var(--d); }
+  .lvl[aria-pressed='true'] { background: var(--d, var(--ink)); border-color: var(--d, var(--ink)); color: #fff; }
+  .lvl[aria-pressed='true'] i { background: #fff; }
   .chips { display: flex; gap: 6px; padding: 0 16px 6px; overflow-x: auto; }
-  .chip { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 800 0.75rem var(--font); cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .chip { flex: none; min-height: 32px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 800 0.75rem var(--font); cursor: pointer; display: flex; align-items: center; gap: 5px; }
   .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .chip i { width: 10px; height: 10px; border-radius: 5px; box-shadow: 0 0 0 1.5px #fff; }
   .wallet { gap: 6px; }
   .card-open { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin: 2px 0 6px; }
   .card-open header, .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c); color: #fff; }
+  .tick { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; border-radius: 14px; border: 0; padding: 0; background: #fff; color: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: inset 0 0 0 2px #0002; }
+  .tick.on { color: var(--c); box-shadow: inset 0 0 0 2px #fff; }
+  .tick:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .card-head { position: relative; }
+  .card-head > :not(.open):not(.tick) { pointer-events: none; }
+  .open { position: absolute; inset: 0; border: 0; background: none; border-radius: inherit; cursor: pointer; }
   .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
   .nm { flex: 1; min-width: 0; font: 800 0.82rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
   .star { font: 900 0.8rem var(--font); padding: 2px 6px; border-radius: 6px; background: #fff; color: #3559a8; }
@@ -132,6 +189,7 @@
   .mods { display: flex; flex-wrap: wrap; gap: 6px; }
   .m { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 9px; background: #f2eee3; font: 700 0.75rem var(--font); }
   .acts { display: flex; gap: 8px; }
+  .rtp { padding: 6px 10px; border-radius: 9px; background: #eef3fd; color: #24408f; font: 700 0.78rem/1.35 var(--font); }
   .setup { display: flex; flex-direction: column; gap: 4px; }
   .st { padding-left: 14px; position: relative; font: 600 0.82rem var(--font); }
   .st::before { content: ''; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 2px; background: var(--amber); }

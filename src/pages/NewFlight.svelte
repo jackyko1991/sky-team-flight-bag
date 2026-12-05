@@ -115,7 +115,7 @@
           <button class="ap" class:soon={!isReady(c)} aria-disabled={!isReady(c)} aria-pressed={!custom && card === c.id} onclick={() => { if (!isReady(c)) return; custom = false; card = c.id; }}>
             <span class="stripe" style="background: {DIFF_COLOUR[c.difficulty]}"></span>
             <span class="code">{c.dep ? `${c.dep} → ${c.arr}` : c.code}</span>
-            <span class="nm"><b>{c.name}{c.box === 'promo' ? ' · promo' : c.box === 'rtp' ? ' · Ready to Play' : ''}</b>{#if !isReady(c)}<span class="soont">{tx('COMING SOON', '即將推出')}</span>{/if}<span class="muted small">{tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span></span>
+            <span class="nm"><b>{c.name}{c.box === 'promo' ? ' · Print & Play' : c.box === 'rtp' ? ' · Ready to Play' : ''}</b>{#if !isReady(c)}<span class="soont">{tx('COMING SOON', '即將推出')}</span>{/if}<span class="muted small">{tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span></span>
             <span class="ics">{#each c.modules as k (k)}<img src={iconOf(k)} alt={lt(moduleById(k)?.name)} width="24" height="24" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
           </button>
         {/each}
