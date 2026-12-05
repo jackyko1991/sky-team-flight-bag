@@ -26,3 +26,27 @@ export function decodeBase32(text: string): number | null {
   }
   return v;
 }
+
+/** BigInt versions for codes longer than 53 bits. */
+export function encodeBigToBase32(value: bigint, length: number): string {
+  if (value < 0n || value >= 1n << BigInt(5 * length)) throw new RangeError('value does not fit');
+  let out = '';
+  let v = value;
+  for (let i = 0; i < length; i++) {
+    out = ALPHABET[Number(v % 32n)] + out;
+    v /= 32n;
+  }
+  return out;
+}
+
+export function decodeBase32ToBig(text: string): bigint | null {
+  const clean = text.trim().toUpperCase().replace(/[\s-]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  if (clean.length === 0) return null;
+  let v = 0n;
+  for (const ch of clean) {
+    const d = ALPHABET.indexOf(ch);
+    if (d < 0) return null;
+    v = v * 32n + BigInt(d);
+  }
+  return v;
+}

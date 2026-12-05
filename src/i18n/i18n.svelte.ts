@@ -1,15 +1,11 @@
-import en from './en.json';
-import zhHant from './zh-Hant.json';
-import type { LocalText } from '../content/schema';
-
+/**
+ * Two UI languages. Strings live next to the code that shows them, as tx('English', '中文'),
+ * so a missing translation is visible in review. The app name stays "Flight Bag" in both.
+ */
 export type Locale = 'en' | 'zh-Hant';
-export const LOCALES: { id: Locale; label: string }[] = [
-  { id: 'en', label: 'English' },
-  { id: 'zh-Hant', label: '繁體中文' },
-];
+export interface LocalText { en: string; 'zh-Hant'?: string }
 
-const dictionaries: Record<Locale, Record<string, string>> = { en, 'zh-Hant': zhHant };
-const STORAGE_KEY = 'stc.locale';
+const STORAGE_KEY = 'fb.locale';
 
 function detect(): Locale {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
@@ -26,20 +22,13 @@ export function setLocale(locale: Locale): void {
   document.documentElement.lang = locale;
 }
 
-/** UI string by key, with {param} substitution. Falls back to English, then the key. */
-export function t(key: string, params?: Record<string, string | number>): string {
-  const text = dictionaries[i18n.locale][key] ?? dictionaries.en[key] ?? key;
-  if (!params) return text;
-  return text.replace(/\{(\w+)\}/g, (_, name: string) => {
-    const v = params[name];
-    if (v === undefined) return `{${name}}`;
-    // Direction words inside a sentence are translated too.
-    return typeof v === 'string' && (v === 'left' || v === 'right') ? t(`dir.${v}`) : String(v);
-  });
+/** Pick the string for the current language. */
+export function tx(en: string, zh?: string): string {
+  return i18n.locale === 'zh-Hant' && zh ? zh : en;
 }
 
-/** Text from a content file. */
+/** Text from a content file (falls back to English). */
 export function lt(text: LocalText | undefined): string {
   if (!text) return '';
-  return text[i18n.locale] ?? text.en;
+  return (i18n.locale === 'zh-Hant' ? text['zh-Hant'] : undefined) ?? text.en;
 }

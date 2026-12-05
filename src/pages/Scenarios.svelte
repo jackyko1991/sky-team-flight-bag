@@ -1,0 +1,146 @@
+<script lang="ts">
+  import { go } from '../app/router.svelte';
+  import { iconOf, moduleById } from '../data/modules';
+  import { BOX_NAME, CARDS, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, type Box, type Card, type Difficulty } from '../data/scenarios';
+  import { lt, tx } from '../i18n/i18n.svelte';
+  import PageHeader from '../components/PageHeader.svelte';
+  import Sheet from '../components/Sheet.svelte';
+
+  let box = $state<'all' | Box>('all');
+  let diff = $state<'all' | Difficulty>('all');
+  let openId = $state<string>(CARDS.find((c) => c.box === 'base')?.id ?? CARDS[0]!.id);
+  let exporting = $state<Card | null>(null);
+  let fmt = $state<'json' | 'yaml'>('json');
+  let copied = $state(false);
+
+  const list = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff)));
+  const open = $derived(list.find((c) => c.id === openId) ?? list[0]);
+
+  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['turbulence', ['Turbulence', '亂流']], ['promo', ['Promo', '推廣']], ['cs', ['CS', 'CS']]];
+  const DIFFS: ('all' | Difficulty)[] = ['all', 'green', 'yellow', 'red', 'black'];
+
+  function exportData(c: Card): unknown {
+    return rawCard(c.id) ?? { kind: 'route', id: c.id, dep: c.dep, arr: c.arr, name: { en: c.name }, modules: c.modules.map((m) => `${m}@1`), blurb: { en: c.blurb } };
+  }
+  const text = $derived(exporting ? (fmt === 'json' ? JSON.stringify(exportData(exporting), null, 2) : toYaml(exportData(exporting)) + '\n') : '');
+  const fileName = $derived(exporting ? `${exporting.id.replace('/', '_')}.${fmt === 'json' ? 'json' : 'yaml'}` : '');
+
+  async function copy(): Promise<void> {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+    setTimeout(() => (copied = false), 1500);
+  }
+  function save(): void {
+    const url = URL.createObjectURL(new Blob([text], { type: fmt === 'json' ? 'application/json' : 'application/yaml' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: fileName });
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  async function share(): Promise<void> {
+    const file = new File([text], fileName, { type: 'text/plain' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: fileName });
+      else await navigator.share({ title: fileName, text });
+    } catch { /* cancelled */ }
+  }
+  const head = (c: Card): string => (c.dep ? `${c.dep} → ${c.arr}` : c.code);
+</script>
+
+<div class="page">
+  <PageHeader title={tx('SCENARIOS', '情境')} sub={tx(`${list.length} cards`, `${list.length} 張卡`)} />
+  <div class="chips">
+    {#each BOXES as [key, name] (key)}<button class="chip" aria-pressed={box === key} onclick={() => (box = key)}>{tx(...name)}</button>{/each}
+  </div>
+  <div class="chips">
+    {#each DIFFS as d (d)}
+      <button class="chip dot" aria-pressed={diff === d} onclick={() => (diff = d)} aria-label={d === 'all' ? tx('All levels', '全部難度') : tx(...DIFF_NAME[d])}>
+        {#if d === 'all'}{tx('All levels', '全部難度')}{:else}<i style="background: {DIFF_COLOUR[d]}"></i>{tx(...DIFF_NAME[d])}{/if}
+      </button>
+    {/each}
+  </div>
+
+  <main class="page-body wallet">
+    <!-- The tapped card opens where it is in the list; the page does not jump. -->
+    {#each list as c (c.id)}
+      {#if c.id === open?.id}
+        <article class="card-open" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
+          <header><span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
+          <div class="body">
+            <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
+            <p>{c.blurb}</p>
+            <div class="mods">
+              {#each c.modules as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}</span>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
+            </div>
+            {#if c.setup?.length}
+              <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
+                {#each c.setup as st, i (i)}<span class="st">{st.op === 'traffic' ? tx(`Add a plane on space ${st.spaces.join(' and ')}`, `在第 ${st.spaces.join('、')} 格放飛機`) : st.op === 'startAltitude' ? tx(`Start at ${st.feet} ft${st.reroll ? '' : ' (no reroll token)'}`, `由 ${st.feet} 呎開始${st.reroll ? '' : '（沒有重擲標記）'}`) : lt(st.text)}</span>{/each}
+              </div>
+            {/if}
+            <span class="small muted">{tx('Rules', '規則')}: {c.ref}</span>
+            <div class="acts">
+              <button class="btn btn-ghost" onclick={() => (exporting = c)}>{tx('Export', '匯出')}</button>
+              {#if !isReady(c)}
+                <button class="btn btn-primary grow" aria-disabled="true">{tx('Coming soon', '即將推出')}</button>
+              {:else}
+                <button class="btn btn-primary grow" onclick={() => go(`new/${encodeURIComponent(c.id)}`)}>{tx('Fly this', '飛這個')}</button>
+              {/if}
+            </div>
+          </div>
+        </article>
+      {:else}
+        <button class="card-head" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}" onclick={() => { openId = c.id; }}>
+          <span class="code">{head(c)}</span><span class="nm">{c.name}{c.box === 'promo' ? ' · promo' : ''}</span>{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
+          <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
+        </button>
+      {/if}
+    {:else}
+      <p class="muted">{tx('No cards match.', '沒有符合的卡片。')}</p>
+    {/each}
+  </main>
+</div>
+
+<Sheet open={exporting !== null} onclose={() => (exporting = null)} label={tx('Export card', '匯出卡片')}>
+  <div class="ex">
+    <div class="seg" role="group" aria-label={tx('Format', '格式')}>
+      <button aria-pressed={fmt === 'json'} onclick={() => (fmt = 'json')}>JSON</button>
+      <button aria-pressed={fmt === 'yaml'} onclick={() => (fmt = 'yaml')}>YAML</button>
+    </div>
+    <pre class="mono">{text}</pre>
+    <div class="acts">
+      <button class="btn btn-ghost" onclick={copy}>{copied ? tx('Copied', '已複製') : tx('Copy', '複製')}</button>
+      <button class="btn btn-ghost" onclick={save}>{tx('Save file', '儲存檔案')}</button>
+      {#if 'share' in navigator}<button class="btn btn-primary" onclick={share}>{tx('Share', '分享')}</button>{/if}
+    </div>
+    <p class="small muted">{tx('JSON is the canonical format; YAML is accepted for import. Track and module ids carry their versions.', 'JSON 為標準格式；也可匯入 YAML。進場軌與模組 id 帶有版本。')}</p>
+  </div>
+</Sheet>
+
+<style>
+  .chips { display: flex; gap: 6px; padding: 0 16px 6px; overflow-x: auto; }
+  .chip { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 800 0.75rem var(--font); cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip i { width: 10px; height: 10px; border-radius: 5px; box-shadow: 0 0 0 1.5px #fff; }
+  .wallet { gap: 6px; }
+  .card-open { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin: 2px 0 6px; }
+  .card-open header, .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c); color: #fff; }
+  .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
+  .nm { flex: 1; min-width: 0; font: 800 0.82rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .star { font: 900 0.8rem var(--font); padding: 2px 6px; border-radius: 6px; background: #fff; color: #3559a8; }
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; }
+  .meta { font: 800 0.65rem var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .body p { font: 500 0.9rem/1.45 var(--font); }
+  .mods { display: flex; flex-wrap: wrap; gap: 6px; }
+  .m { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 9px; background: #f2eee3; font: 700 0.75rem var(--font); }
+  .acts { display: flex; gap: 8px; }
+  .setup { display: flex; flex-direction: column; gap: 4px; }
+  .st { padding-left: 14px; position: relative; font: 600 0.82rem var(--font); }
+  .st::before { content: ''; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 2px; background: var(--amber); }
+  .grow { flex: 1; }
+  .card-head.soon, .card-open.soon header { filter: grayscale(1); opacity: 0.6; }
+  .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: #0005; color: #fff; font: 800 0.58rem var(--font); letter-spacing: 0.08em; }
+  .card-head { border: 0; border-radius: 14px; cursor: pointer; box-shadow: 0 1px 3px #0002; }
+  .ics { display: flex; align-items: center; gap: 3px; }
+  .ics img { background: #fff; border-radius: 5px; }
+  .ex { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
+  pre { margin: 0; max-height: 46vh; overflow: auto; padding: 10px; border-radius: 10px; background: #16202b; color: #cfe8f5; font: 0.72rem/1.4 var(--mono); white-space: pre; }
+</style>

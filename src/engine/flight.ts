@@ -1,0 +1,165 @@
+/**
+ * Flight rules the panel needs, as pure functions over a plain state object.
+ * Only what is fiddly on paper; the physical board stays the source of truth.
+ */
+export interface FlightState {
+  round: number;
+  /** Starting altitude in feet (6000, or 5000 with the Altitude 5000 module). */
+  startAlt: number;
+  /** Axis position, -3 (crash left) … +3 (crash right). Negative = toward the pilot (left). */
+  axis: number;
+  engB: number;
+  engO: number;
+  /** Aerodynamics markers: speed below blue = no move, up to orange = 1 space, above = 2. Match your board. */
+  blue: number;
+  orange: number;
+  /** Position on the approach track: index into traffic[]; the last index is the airport. */
+  pos: number;
+  traffic: number[];
+  /** Traffic die icons printed on each approach space (an approach track effect, not a module). */
+  trafficDice: number[];
+  /** Traffic planes added from the current space this round. */
+  trafficAdded: number;
+  fuel: number;
+  /** Wind ring: spaces turned clockwise from the white centre space (unbounded). */
+  windTurn: number;
+  /** Wind already turned this round. */
+  windDone: boolean;
+  belt: boolean;
+  /** Radar range in spaces. */
+  range: number;
+  msg: string | null;
+}
+
+export const RANGES = [2, 4, 6, 8];
+export const WIND_SPACES = 20;
+/** Wind ring values by distance from the top (white) space, read from the physical ring: +3 at top, -3 at bottom. */
+export const WIND_VALUES = [3, 3, 2, 2, 1, 0, -1, -2, -2, -3, -3];
+
+export function newFlight(opts: { startAlt?: number; spaces?: number } = {}): FlightState {
+  const spaces = opts.spaces ?? 7;
+  return {
+    round: 1, startAlt: opts.startAlt ?? 6000, axis: 0, engB: 3, engO: 3, blue: 5, orange: 9,
+    pos: 0, traffic: Array.from({ length: spaces + 1 }, () => 0), trafficDice: Array.from({ length: spaces + 1 }, () => 0), trafficAdded: 0, fuel: 20,
+    windTurn: 0, windDone: false, belt: false, range: 4, msg: null,
+  };
+}
+
+export const rounds = (s: FlightState): number => s.startAlt / 1000 + 1;
+export const altitude = (s: FlightState): number => Math.max(0, s.startAlt - (s.round - 1) * 1000);
+export const lastRound = (s: FlightState): boolean => s.round >= rounds(s);
+export const toGo = (s: FlightState): number => s.traffic.length - 1 - s.pos;
+
+export function windIndex(turn: number): number {
+  return ((turn % WIND_SPACES) + WIND_SPACES) % WIND_SPACES;
+}
+export function windValue(turn: number): number {
+  const i = windIndex(turn);
+  return WIND_VALUES[Math.min(i, WIND_SPACES - i)] as number;
+}
+
+export function speed(s: FlightState, windOn: boolean): number {
+  return s.engB + s.engO + (windOn ? windValue(s.windTurn) : 0);
+}
+
+export function moves(s: FlightState, windOn: boolean): 0 | 1 | 2 {
+  const v = speed(s, windOn);
+  return v < s.blue ? 0 : v <= s.orange ? 1 : 2;
+}
+
+/** Ideal altitude for the profile: a straight descent to 0 at the last round. */
+export function idealAltitude(s: FlightState): number {
+  const n = rounds(s);
+  return Math.round((s.startAlt * (1 - (s.round - 1) / (n - 1))) / 100) * 100;
+}
+
+export type Patch = Partial<FlightState>;
+
+/** Move along the approach. Returns the patch, or a message if the move is blocked. */
+export function fly(s: FlightState, windOn: boolean): Patch {
+  const n = moves(s, windOn);
+  if (n === 0) return { msg: 'HOLD · NO MOVE' };
+  for (let k = 1; k <= n; k++) {
+    if (s.pos + k > s.traffic.length - 1) return { msg: 'OVERSHOOT' };
+    if (s.traffic[s.pos + k]) return { msg: 'COLLISION · CLEAR TRAFFIC FIRST' };
+  }
+  return { pos: s.pos + n, msg: null };
+}
+
+export function endRound(s: FlightState): Patch {
+  if (lastRound(s)) return { msg: 'FINAL · LANDING CHECKS' };
+  return { round: s.round + 1, windDone: false, trafficAdded: 0, msg: null };
+}
+
+export function setAxis(s: FlightState, delta: number): Patch {
+  return { axis: Math.max(-3, Math.min(3, s.axis + delta)), msg: null };
+}
+
+export function clearTraffic(s: FlightState, index: number): Patch {
+  if (!s.traffic[index]) return {};
+  const traffic = s.traffic.slice();
+  traffic[index] = (traffic[index] as number) - 1;
+  return { traffic, msg: 'RADIO · TRAFFIC CLEARED' };
+}
+
+/** Wind module: after the Axis phase, turn one space per Axis step toward that side. */
+export function turnWind(s: FlightState): Patch {
+  if (s.windDone) return {};
+  return { windTurn: s.windTurn + s.axis, windDone: true };
+}
+
+/** Kerosene: spend the die placed on kerosene, or 6 with no die. */
+export function spendKerosene(s: FlightState, die: number | null): Patch {
+  return { fuel: Math.max(0, s.fuel - (die ?? 6)) };
+}
+
+/** Kerosene leak: lose the gap between the engine dice, plus 1. */
+export function leakLoss(s: FlightState): number {
+  return Math.abs(s.engB - s.engO) + 1;
+}
+
+export type Annunciation = { text: string; level: 'normal' | 'caution' | 'warning' };
+
+export function annunciate(s: FlightState, windOn: boolean): Annunciation {
+  const text = s.msg ?? (
+    Math.abs(s.axis) >= 3 ? 'AXIS LIMIT · CRASH'
+    : s.fuel === 0 ? 'OUT OF FUEL'
+    : Math.abs(s.axis) === 2 ? 'BANK ANGLE'
+    : (s.traffic[s.pos + 1] ?? 0) > 0 && moves(s, windOn) > 0 ? 'TRAFFIC NEXT SPACE'
+    : altitude(s) > idealAltitude(s) + 500 ? 'ABOVE PROFILE'
+    : lastRound(s) ? 'FINAL APPROACH'
+    : 'APPROACH NORMAL');
+  const level = /CRASH|COLLISION|OVERSHOOT|OUT OF FUEL/.test(text) ? 'warning'
+    : /BANK|TRAFFIC NEXT|ABOVE|FINAL|HOLD|SEATBELT|LOW FUEL/.test(text) ? 'caution' : 'normal';
+  return { text, level };
+}
+
+/** Traffic icons on the current space: roll that many traffic dice at the start of the round. */
+export const trafficToRoll = (s: FlightState): number => Math.max(0, (s.trafficDice[s.pos] ?? 0) - s.trafficAdded);
+
+/**
+ * Traffic die: each roll adds a plane on the space the die shows, counting the current
+ * position as 1. Past the end of the track, the plane goes on the last space (the airport).
+ */
+export function rollTraffic(s: FlightState, rolls: number[]): Patch {
+  const traffic = s.traffic.slice();
+  const last = traffic.length - 1;
+  for (const r of rolls) {
+    const i = Math.min(last, s.pos + r - 1);
+    traffic[i] = (traffic[i] ?? 0) + 1;
+  }
+  return { traffic, trafficAdded: s.trafficAdded + rolls.length, msg: `TRAFFIC ${rolls.join(' · ')} · PLANE ADDED` };
+}
+
+/** Track editing (match your physical approach track). */
+export function setTrackLength(s: FlightState, spacesToGo: number): Patch {
+  const len = Math.max(1, Math.min(14, spacesToGo)) + s.pos + 1;
+  const fit = (a: number[]): number[] => Array.from({ length: len }, (_, i) => a[i] ?? 0);
+  return { traffic: fit(s.traffic), trafficDice: fit(s.trafficDice) };
+}
+
+export function setSpace(s: FlightState, index: number, key: 'traffic' | 'trafficDice', delta: number): Patch {
+  const a = s[key].slice();
+  a[index] = Math.max(0, Math.min(key === 'traffic' ? 4 : 3, (a[index] ?? 0) + delta));
+  return { [key]: a };
+}

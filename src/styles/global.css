@@ -1,103 +1,119 @@
-/* Glass-cockpit palette. Colour meaning is fixed across the app:
-   green = active, cyan = armed / next / info, amber = caution, red = warning, magenta = target (runway). */
+/* Flight Bag design tokens.
+   Pages: warm paper (cream) with ink blue, like the box art.
+   Instrument panels: dark glass cockpit, B612 (Airbus open cockpit font).
+   Panel colour meaning: green = active, cyan = next / info, amber = caution, red = warning, magenta = target. */
 :root {
-  --bg: #05070a;
-  --panel: #0c1218;
-  --panel-2: #121a23;
-  --line: #233140;
-  --text: #e8eef5;
-  --muted: #8b9cb0;
-  --green: #4ade80;
-  --cyan: #38d6f5;
-  --amber: #ffb627;
-  --red: #ff5a5a;
-  --magenta: #f06bff;
-  --white: #ffffff;
-  --pilot: #4c8dff;
-  --copilot: #ff8f3f;
+  --paper: #f7f4ec;
+  --paper-2: #ebe5d6;
+  --card: #ffffff;
+  --line: #e3dccb;
+  --line-2: #d8d0bd;
+  --ink: #1b2a5c;
+  --title: #2f58a8;
+  --accent: #2e5bd8;
+  --accent-ink: #1d3f9e;
+  --muted: #6b6553;
+  --faint: #9a927c;
+  --amber: #f6c343;
+  --orange: #f08a24;
+  --red: #d8262c;
+  --green: #4fa83a;
+  --teal: #1d8fb8;
 
-  /* B612 has no CJK glyphs: Chinese falls back to the system font. Fixed line-height and
-     font-size-adjust keep mixed EN/繁中 rows from jumping. */
-  --font: 'B612', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
-  --mono: 'B612 Mono', 'B612', ui-monospace, 'PingFang TC', 'Noto Sans TC', monospace;
-  --radius: 10px;
-  --tap: 44px;
-  --safe-l: env(safe-area-inset-left, 0px);
-  --safe-r: env(safe-area-inset-right, 0px);
+  --diff-green: #7fbf3f;
+  --diff-yellow: #e2a514;
+  --diff-red: #d8262c;
+  --diff-black: #15181c;
+  --diff-cs: #1d8fb8;
+
+  --glass: #000;
+  --bezel: #3a4450;
+  --key: #3a4652;
+  --g-green: #49d17d;
+  --g-cyan: #39c8f0;
+  --g-amber: #f6c343;
+  --g-red: #ff5a4f;
+  --g-magenta: #ff4fd8;
+
+  --font: 'Archivo Variable', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --cockpit: 'B612', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --mono: 'B612 Mono', ui-monospace, 'PingFang TC', monospace;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font);
-  font-size-adjust: 0.5;
-  line-height: 1.45;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.35;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
+:root[data-text='s'] { font-size: 15px; }
+:root[data-text='m'] { font-size: 16px; }
+:root[data-text='l'] { font-size: 18px; }
+:root[lang='zh-Hant'][data-text='s'] { font-size: 16px; }
+:root[lang='zh-Hant'][data-text='m'] { font-size: 17px; }
+:root[lang='zh-Hant'][data-text='l'] { font-size: 19px; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: var(--bg); }
+html, body { margin: 0; min-height: 100%; background: var(--paper); }
 body { overscroll-behavior: none; }
 #app { min-height: 100dvh; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent); }
+img { display: block; }
+h1, h2, h3, p { margin: 0; }
 
-a { color: var(--cyan); }
-h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1.15rem; }
-h3 { font-size: 1rem; }
-p { margin: 0 0 0.75em; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 
-button, .btn {
-  font: inherit;
-  color: var(--text);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  min-height: var(--tap);
-  min-width: var(--tap);
-  padding: 0 14px;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-decoration: none;
-}
-button:hover:not(:disabled), .btn:hover { border-color: var(--muted); }
-button:active:not(:disabled) { transform: translateY(1px); }
-button:disabled { opacity: 0.4; cursor: default; }
-button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.btn-primary { background: #0f3b2a; border-color: var(--green); color: var(--green); font-weight: 700; }
-.btn-warn { background: #3b1010; border-color: var(--red); color: var(--red); font-weight: 700; }
-.btn-ghost { background: transparent; }
-
+/* A phone-width page column; centred on tablets and desktop. */
 .page {
-  max-width: 760px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(32px + var(--safe-b)) calc(16px + var(--safe-l));
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--safe-b);
 }
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-}
+.page-body { flex: 1; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.title { font: italic 900 1.6rem/1 var(--font); color: var(--title); letter-spacing: -0.01em; }
+.eyebrow { font: 800 0.76rem var(--font); letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
 .muted { color: var(--muted); }
-.small { font-size: 0.85rem; }
-.mono { font-family: var(--mono); }
-.c-green { color: var(--green); }
-.c-cyan { color: var(--cyan); }
-.c-amber { color: var(--amber); }
-.c-red { color: var(--red); }
-.c-magenta { color: var(--magenta); }
-.stack { display: flex; flex-direction: column; gap: 12px; }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.small { font-size: 0.82rem; line-height: 1.4; }
+
+.icon-btn {
+  width: 44px; height: 44px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px; border: 0; background: var(--card); box-shadow: 0 1px 0 var(--line);
+  color: var(--ink); cursor: pointer; text-decoration: none;
+}
+.btn {
+  min-height: 48px; padding: 0 18px; border-radius: 14px; border: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 800 0.95rem var(--font); cursor: pointer; text-decoration: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.btn[aria-disabled='true'] { background: #9aa6b2; cursor: not-allowed; }
+
+.card { background: var(--card); border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.list { background: var(--card); border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line); overflow: hidden; }
+.list > * + * { border-top: 1px solid #efe9da; }
+
+.seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--paper-2); }
+.seg button, .seg a {
+  flex: 1; min-width: 0; min-height: 40px; border: 0; border-radius: 9px; background: transparent;
+  font: 800 0.85rem/1.15 var(--font); color: var(--muted); cursor: pointer; padding: 4px 6px;
+  display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; overflow-wrap: anywhere;
+}
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'], .seg a[aria-selected='true'] { color: var(--ink); background: #fff; box-shadow: 0 1px 3px #0002; }
+.seg.dark button { color: var(--ink); }
+.seg.dark button[aria-pressed='true'] { background: var(--ink); color: #fff; box-shadow: none; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }

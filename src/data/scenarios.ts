@@ -1,0 +1,104 @@
+import { Scenario, type SetupStep } from '../content/schema';
+
+export type Difficulty = 'green' | 'yellow' | 'red' | 'black' | 'cs';
+export type Box = 'base' | 'rtp' | 'turbulence' | 'promo' | 'cs';
+
+export interface Card {
+  id: string;
+  box: Box;
+  code: string;
+  name: string;
+  difficulty: Difficulty;
+  abilities: number;
+  modules: string[];
+  altitudeTrack?: string;
+  /** ADDITIONAL SETUP on the card. */
+  setup?: SetupStep[];
+  blurb: string;
+  ref: string;
+  /** Clear Skies routes. */
+  dep?: string;
+  arr?: string;
+}
+
+const files = import.meta.glob('/content/scenarios/*/*.json', { eager: true, import: 'default' });
+
+const BOX_ORDER: Box[] = ['base', 'rtp', 'turbulence', 'promo'];
+const DIFF_ORDER = ['green', 'yellow', 'red', 'black'];
+
+const official: Card[] = Object.values(files)
+  .map((raw) => Scenario.parse(raw))
+  .map((s) => ({
+    id: s.id,
+    box: s.id.split('/')[0] as Box,
+    code: s.code,
+    name: s.name.en,
+    difficulty: s.difficulty,
+    abilities: s.abilities,
+    modules: s.modules.map((m) => m.split('@')[0] as string),
+    altitudeTrack: s.altitudeTrack,
+    setup: s.setup,
+    blurb: s.blurb.en,
+    ref: s.rulesRef.page,
+  }))
+  .sort((a, b) =>
+    BOX_ORDER.indexOf(a.box) - BOX_ORDER.indexOf(b.box) ||
+    DIFF_ORDER.indexOf(a.difficulty) - DIFF_ORDER.indexOf(b.difficulty) ||
+    a.code.localeCompare(b.code));
+
+/** Sample Clear Skies routes; any two airport cards make a custom route. */
+export const CS_ROUTES: Card[] = [
+  { id: 'cs/YUL-KEF', box: 'cs', code: 'YUL-KEF', dep: 'YUL', arr: 'KEF', name: 'Montréal → Keflavík', difficulty: 'cs', abilities: 0,
+    modules: ['planes', 'pilots'], blurb: 'Climb out over the river, cruise the North Atlantic, land on the snowy peninsula.', ref: 'Clear Skies' },
+  { id: 'cs/OSL-LHR', box: 'cs', code: 'OSL-LHR', dep: 'OSL', arr: 'LHR', name: 'Oslo → Heathrow', difficulty: 'cs', abilities: 0,
+    modules: ['planes', 'pilots', 'seatbelt'], blurb: 'Out over the fjords, across the North Sea, into London.', ref: 'Clear Skies' },
+];
+
+/** Only the base box is playable for now; every other box shows "Coming soon". */
+export const isReady = (c: Card): boolean => c.box === 'base';
+
+export const CARDS: Card[] = [...CS_ROUTES, ...official];
+export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id);
+
+/** Every airport code with its name, for Clear Skies custom routes. */
+export const AIRPORTS: [string, string][] = [...new Map(official.map((c) => [c.code, c.name])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+export const DIFF_COLOUR: Record<Difficulty, string> = {
+  green: '#7fbf3f', yellow: '#e2a514', red: '#d8262c', black: '#15181c', cs: '#1d8fb8',
+};
+export const DIFF_NAME: Record<Difficulty, [string, string]> = {
+  green: ['Routine', '例行'], yellow: ['Exceptional', '特殊'], red: ['Elite', '精英'], black: ['Heroic', '英雄'], cs: ['Full flight', '完整航程'],
+};
+export const BOX_NAME: Record<Box, [string, string]> = {
+  base: ['Base game', '基本遊戲'], rtp: ['Ready to Play', 'Ready to Play'], turbulence: ['Turbulence', '亂流擴充'], promo: ['Promo', '推廣機場'], cs: ['Clear Skies', 'Clear Skies'],
+};
+
+/** The canonical JSON of a scenario card, for export. */
+export function rawCard(id: string): unknown {
+  return Object.values(files).find((raw) => (raw as { id?: string }).id === id);
+}
+
+/** Minimal YAML writer for plain JSON data (strings, numbers, booleans, arrays, objects). */
+export function toYaml(v: unknown, indent = ''): string {
+  const scalar = (x: unknown): string =>
+    typeof x === 'string' ? (/^[\w .,'()/@→-]*$/.test(x) && x.trim() === x && x !== '' && !/^(true|false|null|[\d.-]+)$/.test(x) ? x : JSON.stringify(x)) : String(x);
+  if (Array.isArray(v)) {
+    if (v.length === 0) return '[]';
+    return v.map((x) => {
+      if (x && typeof x === 'object') {
+        const body = toYaml(x, indent + '  ');
+        return `${indent}- ${body.trimStart()}`;
+      }
+      return `${indent}- ${scalar(x)}`;
+    }).join('\n');
+  }
+  if (v && typeof v === 'object') {
+    return Object.entries(v).map(([k, x]) => {
+      if (x && typeof x === 'object' && (Array.isArray(x) ? x.length : Object.keys(x).length)) {
+        return `${indent}${k}:\n${toYaml(x, indent + '  ')}`;
+      }
+      return `${indent}${k}: ${x && typeof x === 'object' ? (Array.isArray(x) ? '[]' : '{}') : scalar(x)}`;
+    }).join('\n');
+  }
+  return scalar(v);
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "rtp/ATL-black",
+  "version": 1,
+  "source": "official",
+  "box": "Ready to Play",
+  "code": "ATL",
+  "name": {
+    "en": "Hartsfield-Jackson"
+  },
+  "difficulty": "black",
+  "abilities": 1,
+  "modules": [
+    "kerosene@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/ATL@1"
+    }
+  ],
+  "blurb": {
+    "en": "The world's busiest airport, and the jam starts before you even begin."
+  },
+  "rulesRef": {
+    "doc": "Ready to Play",
+    "page": "RTP p.2"
+  }
+}

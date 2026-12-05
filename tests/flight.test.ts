@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnWind, windValue } from '../src/engine/flight';
+
+describe('flight rules', () => {
+  it('counts rounds and altitude from the start altitude', () => {
+    const s = newFlight();
+    expect(rounds(s)).toBe(7);
+    expect(rounds(newFlight({ startAlt: 5000 }))).toBe(6);
+    expect(altitude({ ...s, round: 3 })).toBe(4000);
+    expect(idealAltitude({ ...s, round: 7 })).toBe(0);
+  });
+
+  it('maps speed to moves with the blue and orange markers', () => {
+    const s = { ...newFlight(), blue: 5, orange: 9 };
+    expect(moves({ ...s, engB: 2, engO: 2 }, false)).toBe(0);
+    expect(moves({ ...s, engB: 2, engO: 3 }, false)).toBe(1);
+    expect(moves({ ...s, engB: 4, engO: 5 }, false)).toBe(1);
+    expect(moves({ ...s, engB: 5, engO: 5 }, false)).toBe(2);
+  });
+
+  it('adds wind to the engines when the module is on', () => {
+    const s = { ...newFlight(), engB: 5, engO: 3, windTurn: 2 };
+    expect(windValue(2)).toBe(2);
+    expect(speed(s, true)).toBe(10);
+    expect(speed(s, false)).toBe(8);
+  });
+
+  it('wind ring is symmetric and wraps', () => {
+    expect(windValue(0)).toBe(3);
+    expect(windValue(10)).toBe(-3);
+    expect(windValue(-2)).toBe(windValue(2));
+    expect(windValue(22)).toBe(windValue(2));
+  });
+
+  it('turns the wind once per round by the Axis offset', () => {
+    const s = { ...newFlight(), axis: -2 };
+    const p = turnWind(s);
+    expect(p).toEqual({ windTurn: -2, windDone: true });
+    expect(turnWind({ ...s, ...p })).toEqual({});
+    expect(endRound({ ...s, ...p }).windDone).toBe(false);
+  });
+
+  it('blocks moves into traffic and past the airport', () => {
+    const s = { ...newFlight({ spaces: 2 }), engB: 6, engO: 6 };
+    expect(fly({ ...s, traffic: [0, 1, 0] }, false).msg).toMatch(/COLLISION/);
+    expect(fly({ ...s, pos: 1 }, false).msg).toBe('OVERSHOOT');
+    expect(fly(s, false)).toEqual({ pos: 2, msg: null });
+  });
+
+  it('clears one plane at a time', () => {
+    const s = { ...newFlight(), traffic: [0, 2, 0] };
+    expect(clearTraffic(s, 1).traffic).toEqual([0, 1, 0]);
+    expect(clearTraffic(s, 0)).toEqual({});
+  });
+
+  it('keeps the Axis within ±3 and warns at the ends', () => {
+    let s = newFlight();
+    for (let i = 0; i < 5; i++) s = { ...s, ...setAxis(s, -1) };
+    expect(s.axis).toBe(-3);
+    expect(annunciate(s, false)).toEqual({ text: 'AXIS LIMIT · CRASH', level: 'warning' });
+  });
+
+  it('spends kerosene and leak', () => {
+    const s = newFlight();
+    expect(spendKerosene(s, 4).fuel).toBe(16);
+    expect(spendKerosene(s, null).fuel).toBe(14);
+    expect(spendKerosene({ ...s, fuel: 3 }, null).fuel).toBe(0);
+    expect(leakLoss({ ...s, engB: 6, engO: 3 })).toBe(4);
+  });
+
+  it('stops at the last round', () => {
+    const s = { ...newFlight(), round: 7 };
+    expect(endRound(s).msg).toMatch(/FINAL/);
+  });
+
+  it('rolls traffic from the current position, capped at the airport', () => {
+    const s = { ...newFlight({ spaces: 4 }), pos: 1 };
+    const withDice = { ...s, trafficDice: [0, 2, 0, 0, 0] };
+    expect(trafficToRoll(withDice)).toBe(2);
+    const p = rollTraffic(withDice, [3, 6]);
+    expect(p.traffic).toEqual([0, 0, 0, 1, 1]);
+    expect(trafficToRoll({ ...withDice, ...p })).toBe(0);
+    expect(endRound({ ...withDice, ...p }).trafficAdded).toBe(0);
+    expect(trafficToRoll({ ...withDice, ...rollTraffic(withDice, [1]) })).toBe(1);
+  });
+
+  it('resizes the track keeping what is set', () => {
+    const s = { ...newFlight({ spaces: 3 }), traffic: [0, 1, 0, 0] };
+    expect(setTrackLength(s, 5).traffic).toEqual([0, 1, 0, 0, 0, 0]);
+    expect(setTrackLength(s, 1).traffic).toEqual([0, 1]);
+  });
+});

@@ -1,109 +1,114 @@
-import { getAirport, getPreset } from '../content';
-import type { Airport } from '../content/schema';
-import * as engine from '../engine/game';
-import { decodeAnyCode, encodeLongCode, encodeShortCode, randomSeed } from '../engine/sync';
-import type { GameState } from '../engine/types';
+import { newFlight, type FlightState, type Patch } from '../engine/flight';
+import { encodeRoom, type RoomData, type Setup } from '../engine/room';
+import { MODULES } from '../data/modules';
+import { AIRPORTS, CARDS, cardById, type Card } from '../data/scenarios';
 
-const KEY = 'stc.flight';
-const UNDO_LIMIT = 50;
+const KEY = 'fb.flight';
+const MAX_UNDO = 100;
 
-export interface FlightSetup {
-  seed: number;
-  presetNum?: number;
-  airportId: string;
-  modules: string[];
-}
+export const roomData: RoomData = {
+  cards: CARDS.map((c) => c.id),
+  airports: AIRPORTS.map(([code]) => code),
+  modules: MODULES.map((m) => ({ id: m.id, version: m.version })),
+};
 
 interface Stored {
-  setup: FlightSetup;
-  game: GameState;
-  undo: GameState[];
+  setup: Setup | null;
+  code: string | null;
+  s: FlightState;
+  hist: FlightState[];
 }
 
-function load(): Stored | null {
+function load(): Stored {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw) as Stored;
-    return getAirport(data.setup.airportId) ? data : null;
-  } catch {
-    return null;
-  }
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Stored | null;
+    if (raw?.s) return { ...raw, s: { ...newFlight(), ...raw.s } };
+  } catch { /* fall through */ }
+  return { setup: null, code: null, s: newFlight(), hist: [] };
 }
 
-/** The flight on this device. The console plays it; other roles only read its setup. */
-export const flight = $state<{ current: Stored | null }>({ current: load() });
+export const flight = $state<Stored>(load());
 
 $effect.root(() => {
   $effect(() => {
-    const snap = $state.snapshot(flight.current);
-    if (snap) localStorage.setItem(KEY, JSON.stringify(snap));
-    else localStorage.removeItem(KEY);
+    localStorage.setItem(KEY, JSON.stringify($state.snapshot(flight)));
   });
 });
 
-export function airportOf(setup: FlightSetup): Airport {
-  const a = getAirport(setup.airportId);
-  if (!a) throw new Error(`unknown airport ${setup.airportId}`);
-  return a;
+export function cardOf(setup: Setup | null): Card | undefined {
+  return setup?.card ? cardById(setup.card) : undefined;
 }
 
-export function shareCode(setup: FlightSetup): string {
-  return setup.presetNum !== undefined ? encodeShortCode(setup.presetNum, setup.seed) : encodeLongCode(setup);
+/** Modules the scenario locks on (Clear Skies custom routes use planes + pilots). */
+export function lockedModules(setup: Setup | null): string[] {
+  if (!setup) return [];
+  if (setup.card === null) return ['planes', 'pilots'];
+  return cardOf(setup)?.modules ?? [];
 }
 
-export function startFlight(setup: FlightSetup): void {
-  const game = engine.createGame({ ...setup, airport: airportOf(setup) });
-  flight.current = { setup, game, undo: [] };
+export function activeModules(setup: Setup | null = flight.setup): string[] {
+  if (!setup) return [];
+  return [...new Set([...lockedModules(setup), ...setup.extras])];
 }
 
-export function newPresetFlight(presetNum: number): void {
-  const p = getPreset(presetNum);
-  if (!p) throw new Error(`unknown preset ${presetNum}`);
-  startFlight({ seed: randomSeed(), presetNum, airportId: p.airportId, modules: p.modules });
+export function hasModule(id: string): boolean {
+  return activeModules().includes(id);
 }
 
-export type JoinResult = 'ok' | 'invalid' | 'unknown';
+/** "NZIR · Ice Runway" or "YUL → KEF". */
+export function flightTitle(setup: Setup | null = flight.setup): { code: string; name: string } {
+  if (!setup) return { code: '—', name: 'No flight' };
+  if (setup.card === null && setup.route) return { code: `${setup.route.dep} → ${setup.route.arr}`, name: 'Custom route' };
+  const c = cardOf(setup);
+  if (!c) return { code: '—', name: '' };
+  return c.dep ? { code: `${c.dep} → ${c.arr}`, name: c.name } : { code: c.code, name: c.name };
+}
 
-/** Rebuilds the same setup from a short or long code. */
-export function joinFlight(code: string): JoinResult {
-  const d = decodeAnyCode(code);
-  if (!d) return 'invalid';
-  let setup: FlightSetup;
-  if (d.preset !== undefined) {
-    const p = getPreset(d.preset);
-    if (!p) return 'unknown';
-    setup = { seed: d.seed, presetNum: d.preset, airportId: p.airportId, modules: p.modules };
-  } else {
-    setup = { seed: d.seed, airportId: d.airportId ?? '', modules: d.modules ?? [] };
+export function startFlight(setup: Setup): string {
+  const code = encodeRoom(setup, roomData);
+  const mods = activeModules(setup);
+  flight.setup = setup;
+  flight.code = code;
+  const s = newFlight({ startAlt: mods.includes('alt5000') ? 5000 : 6000 });
+  // The card's ADDITIONAL SETUP: planes on given spaces (space 1 = start), lower start altitude.
+  for (const step of cardOf(setup)?.setup ?? []) {
+    if (step.op === 'traffic') for (const n of step.spaces) if (n - 1 < s.traffic.length) s.traffic[n - 1] = (s.traffic[n - 1] ?? 0) + 1;
+    if (step.op === 'startAltitude') s.startAlt = step.feet;
   }
-  if (!getAirport(setup.airportId)) return 'unknown';
+  flight.s = s;
+  flight.hist = [];
+  return code;
+}
+
+/** Join a flight decoded from a room code (keeps local progress if it's the same flight). */
+export function joinFlight(setup: Setup, code: string): void {
+  if (flight.code === code) return;
   startFlight(setup);
-  return 'ok';
 }
 
-export function endFlight(): void {
-  flight.current = null;
+export function apply(patch: Patch): void {
+  if (Object.keys(patch).length === 0) return;
+  flight.hist = [...flight.hist.slice(-MAX_UNDO + 1), $state.snapshot(flight.s)];
+  Object.assign(flight.s, patch);
 }
 
-/** Applies a change to the game with an undo snapshot. */
-export function act(change: (game: GameState, airport: Airport) => void): void {
-  const cur = flight.current;
-  if (!cur) return;
-  const before = $state.snapshot(cur.game) as GameState;
-  change(cur.game, airportOf(cur.setup));
-  cur.undo = [...cur.undo, before].slice(-UNDO_LIMIT);
+/** Change without an undo step (view settings such as radar range). */
+export function setView(patch: Patch): void {
+  Object.assign(flight.s, patch);
 }
 
-export function undo(): void {
-  const cur = flight.current;
-  if (!cur || cur.undo.length === 0) return;
-  const prev = cur.undo[cur.undo.length - 1] as GameState;
-  cur.undo = cur.undo.slice(0, -1);
-  cur.game = prev;
+export function undo(): boolean {
+  const prev = flight.hist.at(-1);
+  if (!prev) return false;
+  flight.hist = flight.hist.slice(0, -1);
+  flight.s = prev;
+  return true;
 }
 
-/** Setup as first drawn (for pilot / info screens, which don't follow live play). */
-export function initialState(setup: FlightSetup): GameState {
-  return engine.createGame({ ...setup, airport: airportOf(setup) });
+/** Toggle an optional module during a flight. The room code changes, so other devices must re-join. */
+export function toggleExtra(id: string): void {
+  if (!flight.setup || lockedModules(flight.setup).includes(id)) return;
+  const extras = flight.setup.extras.includes(id) ? flight.setup.extras.filter((x) => x !== id) : [...flight.setup.extras, id];
+  flight.setup = { ...flight.setup, extras };
+  flight.code = encodeRoom(flight.setup, roomData);
 }
