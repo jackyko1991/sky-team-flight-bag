@@ -24,7 +24,7 @@
 </script>
 
 <div class="page">
-  <PageHeader title={tx('MODULES', '模組')} sub={flight.setup ? tx(`${active.length} on this flight`, `本航班 ${active.length} 個`) : undefined} />
+  <PageHeader back="" title={tx('MODULES', '模組')} sub={flight.setup ? tx(`${active.length} on this flight`, `本航班 ${active.length} 個`) : undefined} />
   <div class="chips" role="group" aria-label={tx('Filter', '篩選')}>
     {#each CHIPS as [key, name] (key)}
       <button class="chip" aria-pressed={filter === key} onclick={() => (filter = key)}>{tx(...name)}</button>

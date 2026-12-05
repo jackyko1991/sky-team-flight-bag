@@ -54,6 +54,9 @@ export const CS_ROUTES: Card[] = [
     modules: ['planes', 'pilots', 'seatbelt'], blurb: 'Out over the fjords, across the North Sea, into London.', ref: 'Clear Skies' },
 ];
 
+/** Only the base box is playable for now; every other box shows "Coming soon". */
+export const isReady = (c: Card): boolean => c.box === 'base';
+
 export const CARDS: Card[] = [...CS_ROUTES, ...official];
 export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id);
 

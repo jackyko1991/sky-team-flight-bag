@@ -1,6 +1,6 @@
 <script lang="ts">
   import { apply, flight, hasModule } from '../app/flight.svelte';
-  import { href } from '../app/router.svelte';
+  import { go, href, route } from '../app/router.svelte';
   import { speed, turnWind, setAxis, windIndex, windValue, WIND_SPACES } from '../engine/flight';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
@@ -27,7 +27,7 @@
 </script>
 
 <div class="page dark">
-  <PageHeader title={tx('WIND', '風')} back="panel" />
+  <PageHeader title={tx('WIND', '風')} onback={() => go(route.prev ?? (flight.setup ? 'panel' : ''))} />
   <main class="page-body">
     {#if !s}
       <p>{tx('No flight.', '沒有航班。')} <a href={href('new')}>{tx('Start one', '開始')}</a></p>

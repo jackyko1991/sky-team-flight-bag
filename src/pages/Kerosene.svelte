@@ -1,6 +1,6 @@
 <script lang="ts">
   import { apply, flight, hasModule, undo } from '../app/flight.svelte';
-  import { href } from '../app/router.svelte';
+  import { go, href, route } from '../app/router.svelte';
   import { leakLoss, rounds } from '../engine/flight';
   import { iconOf } from '../data/modules';
   import { tx } from '../i18n/i18n.svelte';
@@ -33,7 +33,7 @@
 </script>
 
 <div class="page">
-  <PageHeader title={tx('KEROSENE', '燃油')} back="panel" icon={iconOf('kerosene')}
+  <PageHeader title={tx('KEROSENE', '燃油')} onback={() => go(route.prev ?? (flight.setup ? 'panel' : ''))} icon={iconOf('kerosene')}
     sub={flight.setup ? tx(`Official module · round ${s.round}/${rounds(s)}`, `官方模組 · 第 ${s.round}/${rounds(s)} 回合`) : tx('Official module', '官方模組')} />
 
   <main>

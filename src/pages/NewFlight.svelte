@@ -2,7 +2,7 @@
   import { go, href } from '../app/router.svelte';
   import { lockedModules, startFlight } from '../app/flight.svelte';
   import { MODULES, iconOf, moduleById } from '../data/modules';
-  import { AIRPORTS, CARDS, CS_ROUTES, DIFF_COLOUR, DIFF_NAME, type Card } from '../data/scenarios';
+  import { AIRPORTS, CARDS, CS_ROUTES, isReady, DIFF_COLOUR, DIFF_NAME, type Card } from '../data/scenarios';
   import type { Mode, Setup } from '../engine/room';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
@@ -39,7 +39,7 @@
   $effect.pre(() => {
     const c = preset ? CARDS.find((x) => x.id === preset) : undefined;
     // Turbulence and Clear Skies are coming soon: only base-box cards can be pre-filled.
-    if (!c || c.box === 'cs' || c.box === 'turbulence') return;
+    if (!c || !isReady(c)) return;
     mode = 'base';
     card = c.id; custom = false; customGame = false; extras = []; step = 3;
   });
@@ -112,10 +112,10 @@
       <div class="bar"><p class="q">{MODES.find((m) => m.key === mode)?.name} · {mode === 'cs' ? tx('pick a route', '選擇航線') : tx('pick an airport', '選擇機場')}</p><a href={href('scenarios')} class="small">{tx('Card view', '卡片檢視')}</a></div>
       <div class="aps">
         {#each list as c (c.id)}
-          <button class="ap" aria-pressed={!custom && card === c.id} onclick={() => { custom = false; card = c.id; }}>
+          <button class="ap" class:soon={!isReady(c)} aria-disabled={!isReady(c)} aria-pressed={!custom && card === c.id} onclick={() => { if (!isReady(c)) return; custom = false; card = c.id; }}>
             <span class="stripe" style="background: {DIFF_COLOUR[c.difficulty]}"></span>
             <span class="code">{c.dep ? `${c.dep} → ${c.arr}` : c.code}</span>
-            <span class="nm"><b>{c.name}{c.box === 'promo' ? ' · promo' : c.box === 'rtp' ? ' · Ready to Play' : ''}</b><span class="muted small">{tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span></span>
+            <span class="nm"><b>{c.name}{c.box === 'promo' ? ' · promo' : c.box === 'rtp' ? ' · Ready to Play' : ''}</b>{#if !isReady(c)}<span class="soont">{tx('COMING SOON', '即將推出')}</span>{/if}<span class="muted small">{tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span></span>
             <span class="ics">{#each c.modules as k (k)}<img src={iconOf(k)} alt={lt(moduleById(k)?.name)} width="24" height="24" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
           </button>
         {/each}
@@ -230,6 +230,8 @@
   .ap { border: 0; padding: 0; border-radius: 12px; overflow: hidden; display: flex; align-items: stretch; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; text-align: left; color: var(--ink); }
   .ap[aria-pressed='true'], .customcard.on { box-shadow: 0 0 0 3px var(--accent); }
   .stripe { width: 8px; flex: none; }
+  .ap.soon { filter: grayscale(1); opacity: 0.5; cursor: not-allowed; }
+  .soont { font: 800 0.6rem var(--font); letter-spacing: 0.08em; color: var(--muted); }
   .ap > .code, .chead .code { min-width: 84px; padding: 0 0 0 12px; display: flex; align-items: center; font: 900 1.15rem/1 var(--font); white-space: nowrap; }
   .ap > .nm, .chead .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 10px 6px; font-size: 0.85rem; }
   .ap > .nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

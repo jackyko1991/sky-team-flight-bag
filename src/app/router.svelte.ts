@@ -3,12 +3,14 @@ function parse(): string[] {
   return location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
 }
 
-export const route = $state<{ parts: string[] }>({ parts: parse() });
+/** prev = the route before this one, for back buttons that return where you came from. */
+export const route = $state<{ parts: string[]; prev: string | null }>({ parts: parse(), prev: null });
 
 /** Shared UI state that lives above pages (the slide-in menu). */
 export const ui = $state<{ menu: boolean }>({ menu: false });
 
 window.addEventListener('hashchange', () => {
+  route.prev = route.parts.join('/');
   route.parts = parse();
   ui.menu = false;
   window.scrollTo(0, 0);
