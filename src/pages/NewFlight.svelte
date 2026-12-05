@@ -14,7 +14,7 @@
     { key: 'solo', name: 'Solo', sub: ['One pilot, partner dice', '一人駕駛，夥伴骰'], tag: ['FAN', '粉絲'], icon: 'pilots', art: 'linear-gradient(160deg, #ffd29a, #f08a24 55%, #8a3d06)' },
   ];
   const OPTIONAL: Record<Mode, string[]> = {
-    base: ['kerosene', 'intern', 'wind', 'realtime', 'heading'],
+    base: ['kerosene', 'intern', 'wind', 'leak', 'realtime', 'ice'],
     turbulence: ['realtime', 'alarms', 'heading'],
     cs: ['seatbelt', 'kerosene', 'wind', 'heading'],
     solo: ['kerosene', 'wind', 'heading'],
@@ -170,7 +170,7 @@
 
       {#if !custom}
         <div class="cg card">
-          <span><b>{tx('Custom game', '自訂遊戲')}</b><span class="small muted">{tx('Add modules the card does not use, including homebrew. Off = play the card as printed.', '加入卡片沒有的模組（含自製）。關閉 = 照卡片設定。')}</span></span>
+          <span><b>{tx('Custom game', '自訂遊戲')}</b><span class="small muted">{tx('Add other base-game modules the card does not use. Off = play the card as printed.', '加入卡片沒有的其他基本遊戲模組。關閉 = 照卡片設定。')}</span></span>
           <button role="switch" class="switch" aria-checked={customGame} aria-label={tx('Custom game', '自訂遊戲')} onclick={() => { customGame = !customGame; if (!customGame) extras = []; }}><span></span></button>
         </div>
       {/if}

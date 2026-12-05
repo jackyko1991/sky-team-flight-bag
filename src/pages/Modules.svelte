@@ -1,6 +1,6 @@
 <script lang="ts">
   import { activeModules, flight, lockedModules, toggleExtra } from '../app/flight.svelte';
-  import { href } from '../app/router.svelte';
+  import { go } from '../app/router.svelte';
   import { GROUPS, MODULES, iconOf, type ModuleDef, type ModuleGroup } from '../data/modules';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
@@ -11,8 +11,11 @@
 
   const active = $derived(activeModules());
   const locked = $derived(lockedModules(flight.setup));
-  /** Only a custom game (extras chosen, or a Clear Skies custom route) can add modules mid-flight. */
-  const customGame = $derived(!!flight.setup && (flight.setup.card === null || flight.setup.extras.length > 0));
+  /** Tap a card: open its panel if it has one, otherwise its rules sheet. */
+  function openModule(m: ModuleDef): void {
+    if (m.page && m.group === 'official') go(m.page);
+    else info = m;
+  }
   const list = $derived(filter === 'all' ? MODULES : MODULES.filter((m) => m.group === filter));
   const groupOf = (g: ModuleGroup) => GROUPS.find((x) => x.id === g)!;
   const CHIPS: ['all' | ModuleGroup, [string, string]][] = [
@@ -28,30 +31,30 @@
     {/each}
   </div>
   <main class="page-body">
-    {#if flight.setup && !customGame}
-      <p class="note">{tx('This flight plays the card as printed, so its modules are fixed. To add others, start a ', '此航班依卡片設定，模組固定。要加入其他模組，請開始')}<a href={href('new')}>{tx('custom game', '自訂遊戲')}</a>.</p>
-    {/if}
+    <p class="note">{flight.setup
+      ? tx('Tap a module to open it. Switch extra ones on yourself: the card’s own modules stay on, and adding others makes this a custom game (other devices join again).', '點選模組即可開啟。可自行開啟其他模組：卡片指定的模組保持開啟，加入其他模組會成為自訂遊戲（其他裝置需重新加入）。')
+      : tx('Tap a module to open it. Start a flight to switch modules on.', '點選模組即可開啟。開始航班後可開啟模組。')}</p>
     <div class="grid">
       {#each list as m (m.id)}
         {@const on = active.includes(m.id)}
         {@const fixed = locked.includes(m.id)}
-        <article class="mod" class:on style="background: {groupOf(m.group).art}">
+        {@const soon = m.group !== 'official'}
+        <article class="mod" class:on class:soon style="background: {groupOf(m.group).art}">
+          <button class="hit" onclick={() => openModule(m)} aria-label={tx(`Open ${lt(m.name)}`, `開啟${lt(m.name)}`)}></button>
           <img src={iconOf(m.id)} alt="" width="64" height="64" class="ic" />
           <span class="grp">{lt(groupOf(m.group).name)}{m.label ? ` · ${m.label}` : ''}</span>
           <h2>{lt(m.name)}</h2>
           <p>{lt(m.short)}</p>
           <div class="acts">
             <button class="i" onclick={() => (info = m)} aria-label={tx(`About ${lt(m.name)}`, `關於${lt(m.name)}`)}>ⓘ</button>
-            {#if on}<span class="badge">{fixed ? tx('ON THE CARD', '卡片指定') : tx('ADDED', '已加入')}</span>{/if}
-            {#if customGame && !fixed}
-              <button class="tg" aria-pressed={on} onclick={() => toggleExtra(m.id)}>{on ? tx('Remove', '移除') : tx('Add', '加入')}</button>
+            {#if soon}<span class="badge soonb">{tx('COMING SOON', '即將推出')}</span>{:else if on}<span class="badge">{fixed ? tx('ON THE CARD', '卡片指定') : tx('ADDED', '已加入')}</span>{/if}
+            {#if flight.setup && !fixed && !soon}
+              <button class="sw" role="switch" aria-checked={on} aria-label={tx(`${lt(m.name)} on this flight`, `本航班${lt(m.name)}`)} onclick={() => toggleExtra(m.id)}><span></span></button>
             {/if}
-            {#if on && m.page}<a class="tg" href={href(m.page)}>{tx('Open', '開啟')} ›</a>{/if}
           </div>
         </article>
       {/each}
     </div>
-    {#if customGame}<p class="small muted">{tx('Adding or removing a module changes the room code: other devices need to join again.', '加入或移除模組會改變房間代碼，其他裝置需重新加入。')}</p>{/if}
   </main>
 </div>
 
@@ -77,6 +80,19 @@
   .note { padding: 10px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font: 600 0.8rem/1.4 var(--font); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
   .mod { position: relative; overflow: hidden; min-height: 190px; border-radius: 18px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 6px #0002; }
+  .hit { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; border-radius: inherit; }
+  .hit:focus-visible { outline: 3px solid var(--amber); }
+  .mod > :not(.hit) { position: relative; pointer-events: none; }
+  .mod .acts, .mod .acts * { pointer-events: auto; }
+  .mod > .ic { position: absolute; }
+  .mod h2, .mod p { padding-right: 56px; }
+  .acts { margin-top: auto; }
+  .sw { margin-left: auto; flex: none; width: 46px; height: 28px; border-radius: 14px; border: 0; padding: 3px; background: #0005; cursor: pointer; display: flex; }
+  .sw span { width: 22px; height: 22px; border-radius: 11px; background: #fff; transition: transform .2s; }
+  .sw[aria-checked='true'] { background: var(--amber); }
+  .sw[aria-checked='true'] span { transform: translateX(18px); }
+  .mod.soon { filter: grayscale(1); opacity: 0.55; }
+  .soonb { background: #0006; color: #fff; }
   .mod.on { box-shadow: 0 0 0 3px var(--amber), 0 4px 12px #0003; }
   .ic { position: absolute; right: 10px; top: 10px; width: 52px; height: 52px; opacity: 0.35; }
   .grp { font: 800 0.6rem var(--font); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
@@ -85,8 +101,6 @@
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .i { width: 32px; height: 32px; border: 0; border-radius: 16px; background: #ffffff33; color: #fff; font-size: 1rem; cursor: pointer; }
   .badge { padding: 3px 7px; border-radius: 7px; background: #ffffff; color: var(--ink); font: 800 0.58rem var(--font); letter-spacing: 0.06em; }
-  .tg { min-height: 32px; padding: 0 10px; border-radius: 9px; border: 0; background: #0006; color: #fff; font: 800 0.72rem var(--font); cursor: pointer; display: flex; align-items: center; text-decoration: none; }
-  .tg[aria-pressed='true'] { background: #fff; color: var(--ink); }
   .sheet-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
   .sh { display: flex; align-items: center; gap: 10px; }
   .sh h2 { color: var(--title); text-shadow: none; }
