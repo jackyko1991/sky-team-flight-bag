@@ -31,7 +31,8 @@
   /** Standard games use only the card's modules. A custom game (or a custom route) may add more. */
   let customGame = $state(false);
   const canAdd = $derived(custom || customGame);
-  let printed = $state<string[]>([]);
+  /** The player's Digital/Board pick per module; unset = the module's recommended default. */
+  let choice = $state<Record<string, 'digital' | 'board'>>({});
   let devices = $state(2);
 
   // Pre-filled from a scenario card ("Fly this"): jump to the modules step.
@@ -49,10 +50,11 @@
   );
   const chosen = $derived(custom ? null : list.find((c) => c.id === card) ?? null);
   const ready2 = $derived(custom || chosen !== null);
-  const setup = $derived<Setup>({ mode, card: custom ? null : card, route: custom ? { dep, arr } : undefined, extras, printed, devices });
-  const locked = $derived(ready2 ? lockedModules(setup) : []);
+  const locked = $derived(ready2 ? lockedModules({ mode, card: custom ? null : card, route: custom ? { dep, arr } : undefined, extras: [], printed: [], devices }) : []);
   const optional = $derived(canAdd ? OPTIONAL[mode].filter((k) => !locked.includes(k)) : []);
   const active = $derived([...locked, ...extras.filter((k) => optional.includes(k))]);
+  const printed = $derived(active.filter((k) => (choice[k] ?? (moduleById(k)?.boardFirst ? 'board' : 'digital')) === 'board'));
+  const setup = $derived<Setup>({ mode, card: custom ? null : card, route: custom ? { dep, arr } : undefined, extras, printed, devices });
   const digital = $derived(active.filter((k) => moduleById(k)?.panel && !printed.includes(k)));
   // Screen plan: device 1 shows the flight panel + 1 module; every other device 2 modules.
   const plan = $derived.by(() => {
@@ -74,7 +76,7 @@
   function next(): void {
     if (step === 2 && !ready2) return;
     if (step < 3) { step++; window.scrollTo(0, 0); return; }
-    startFlight({ ...setup, extras: extras.filter((k) => optional.includes(k)), printed: printed.filter((k) => active.includes(k)) });
+    startFlight({ ...setup, extras: extras.filter((k) => optional.includes(k)), printed });
     go('boarding');
   }
   function back(): void { if (step > 1) step--; else go(''); }
@@ -164,6 +166,7 @@
         <p class="fit" class:warn={over > 0}>
           {over > 0
             ? tx(`${over} digital panel${over > 1 ? 's' : ''} without a screen. Add a device or switch a module to Board.`, `${over} 個數位儀表沒有螢幕。增加裝置或改用實體板。`)
+            : digital.length === 0 ? tx('Only the flight panel is digital. Any number of extra devices can still join.', '只有飛行儀表是數位的。仍可加入更多裝置。')
             : tx(`All ${digital.length} digital panels have a screen. Any number of extra devices can still join.`, `全部 ${digital.length} 個數位儀表都有螢幕。仍可加入更多裝置。`)}
         </p>
       </section>
@@ -181,11 +184,11 @@
           {@const on = fixed || extras.includes(k)}
           <div class="mod" class:dim={!on}>
             <img src={iconOf(k)} alt="" width="34" height="34" />
-            <span class="nm"><b>{lt(m?.name)}</b><span class="mt" class:lk={fixed} class:ad={!fixed && on}>{fixed ? (custom ? tx('ROUTE · LOCKED ON', '航線 · 固定開啟') : tx('ON THE CARD', '卡片指定')) : on ? tx('ADDED', '已加入') : tx('OPTIONAL', '選用')}</span></span>
+            <span class="nm"><b>{lt(m?.name)}</b><span class="mt" class:lk={fixed} class:ad={!fixed && on}>{fixed ? (custom ? tx('ROUTE · LOCKED ON', '航線 · 固定開啟') : tx('ON THE CARD', '卡片指定')) : on ? tx('ADDED', '已加入') : tx('OPTIONAL', '選用')}</span>{#if m?.boardFirst}<span class="tip">★ {tx('Printed version recommended', '建議使用實體版本')}</span>{/if}</span>
             {#if on && m?.panel}
               <div class="seg dark sm" role="group" aria-label={tx('Digital or board', '數位或實體')}>
-                <button aria-pressed={!printed.includes(k)} onclick={() => (printed = printed.filter((x) => x !== k))}>{tx('Digital', '數位')}</button>
-                <button aria-pressed={printed.includes(k)} onclick={() => (printed = [...printed.filter((x) => x !== k), k])}>{tx('Board', '實體')}</button>
+                <button aria-pressed={!printed.includes(k)} onclick={() => (choice[k] = 'digital')}>{tx('Digital', '數位')}</button>
+                <button aria-pressed={printed.includes(k)} onclick={() => (choice[k] = 'board')}>{tx('Board', '實體')}{#if m?.boardFirst}<span class="rec"> ★</span>{/if}</button>
               </div>
             {/if}
             {#if !fixed}
@@ -265,6 +268,8 @@
   .mt.lk { color: var(--red); }
   .mt.ad { color: var(--accent); }
   .seg.sm button { min-height: 30px; flex: none; }
+  .rec { color: var(--amber); }
+  .tip { font: 700 0.72rem var(--font); color: #a2520c; }
   .add { width: 34px; height: 34px; border-radius: 17px; border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font: 800 1rem var(--font); cursor: pointer; }
   .add[aria-pressed='true'] { background: var(--accent); color: #fff; }
 

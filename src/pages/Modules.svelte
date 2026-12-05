@@ -66,7 +66,7 @@
       <dl>
         <dt>{tx('Rules', '規則')}</dt><dd>{info.ref}</dd>
         <dt>{tx('Version', '版本')}</dt><dd class="mono">v{info.version}{info.label ? ` (${info.label})` : ''}</dd>
-        <dt>{tx('In the app', 'App 內')}</dt><dd>{info.panel ? tx('Digital panel', '數位儀表') : tx('Reminder only: use the box component', '僅提醒：請用盒裝配件')}</dd>
+        <dt>{tx('In the app', 'App 內')}</dt><dd>{info.boardFirst ? tx('Printed version recommended; a digital panel is optional', '建議使用實體版本；數位儀表可選') : info.panel ? tx('Digital panel', '數位儀表') : tx('Reminder only: use the box component', '僅提醒：請用盒裝配件')}</dd>
       </dl>
       <p class="small muted">{tx('Our own summary. The rulebook always wins.', '我們自己的摘要，以規則書為準。')}</p>
     </div>
