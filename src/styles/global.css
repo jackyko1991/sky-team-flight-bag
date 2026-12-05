@@ -1,0 +1,103 @@
+/* Glass-cockpit palette. Colour meaning is fixed across the app:
+   green = active, cyan = armed / next / info, amber = caution, red = warning, magenta = target (runway). */
+:root {
+  --bg: #05070a;
+  --panel: #0c1218;
+  --panel-2: #121a23;
+  --line: #233140;
+  --text: #e8eef5;
+  --muted: #8b9cb0;
+  --green: #4ade80;
+  --cyan: #38d6f5;
+  --amber: #ffb627;
+  --red: #ff5a5a;
+  --magenta: #f06bff;
+  --white: #ffffff;
+  --pilot: #4c8dff;
+  --copilot: #ff8f3f;
+
+  /* B612 has no CJK glyphs: Chinese falls back to the system font. Fixed line-height and
+     font-size-adjust keep mixed EN/繁中 rows from jumping. */
+  --font: 'B612', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --mono: 'B612 Mono', 'B612', ui-monospace, 'PingFang TC', 'Noto Sans TC', monospace;
+  --radius: 10px;
+  --tap: 44px;
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: dark;
+  font-family: var(--font);
+  font-size-adjust: 0.5;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); }
+body { overscroll-behavior: none; }
+#app { min-height: 100dvh; }
+
+a { color: var(--cyan); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: 0 0 0.75em; }
+
+button, .btn {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+button:hover:not(:disabled), .btn:hover { border-color: var(--muted); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.btn-primary { background: #0f3b2a; border-color: var(--green); color: var(--green); font-weight: 700; }
+.btn-warn { background: #3b1010; border-color: var(--red); color: var(--red); font-weight: 700; }
+.btn-ghost { background: transparent; }
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(32px + var(--safe-b)) calc(16px + var(--safe-l));
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.mono { font-family: var(--mono); }
+.c-green { color: var(--green); }
+.c-cyan { color: var(--cyan); }
+.c-amber { color: var(--amber); }
+.c-red { color: var(--red); }
+.c-magenta { color: var(--magenta); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

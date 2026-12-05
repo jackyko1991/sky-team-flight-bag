@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "promo/CDG-yellow",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "CDG",
+  "name": {
+    "en": "Paris-Charles de Gaulle"
+  },
+  "difficulty": "yellow",
+  "abilities": 0,
+  "modules": [
+    "wind@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/CDG@1"
+    }
+  ],
+  "blurb": {
+    "en": "Strong winds, dense traffic and an intern on board."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

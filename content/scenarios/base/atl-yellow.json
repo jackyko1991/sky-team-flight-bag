@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/ATL-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "ATL",
+  "name": {
+    "en": "Hartsfield-Jackson"
+  },
+  "difficulty": "yellow",
+  "abilities": 1,
+  "modules": [
+    "leak@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/ATL@1"
+    }
+  ],
+  "blurb": {
+    "en": "Holiday traffic and a fuel leak. Push through."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.7"
+  }
+}

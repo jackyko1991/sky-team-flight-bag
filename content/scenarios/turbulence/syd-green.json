@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/SYD-green",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "SYD",
+  "name": {
+    "en": "Kingsford Smith"
+  },
+  "difficulty": "green",
+  "abilities": 1,
+  "modules": [
+    "alarms@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/SYD@1"
+    }
+  ],
+  "blurb": {
+    "en": "After 14 hours, the systems start to glitch on approach."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.7"
+  }
+}

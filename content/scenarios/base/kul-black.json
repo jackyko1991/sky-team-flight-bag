@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "base/KUL-black",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "KUL",
+  "name": {
+    "en": "Kuala Lumpur"
+  },
+  "difficulty": "black",
+  "abilities": 2,
+  "modules": [
+    "kerosene@1",
+    "realtime@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/KUL@1"
+    }
+  ],
+  "blurb": {
+    "en": "Lightning all around and the clock running."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.8"
+  }
+}

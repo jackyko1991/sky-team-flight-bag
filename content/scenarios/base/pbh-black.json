@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "base/PBH-black",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "PBH",
+  "name": {
+    "en": "Paro"
+  },
+  "difficulty": "black",
+  "abilities": 2,
+  "modules": [
+    "kerosene@1",
+    "realtime@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/PBH@1"
+    }
+  ],
+  "blurb": {
+    "en": "Back to the hardest runway there is. Clear weather, steady hands."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.8"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/SYD-red",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "SYD",
+  "name": {
+    "en": "Kingsford Smith"
+  },
+  "difficulty": "red",
+  "abilities": 2,
+  "modules": [
+    "altitudes@1",
+    "alarms@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/SYD@1"
+    }
+  ],
+  "altitudeTrack": "C",
+  "blurb": {
+    "en": "Turbulence all the way, then rain and failing electronics."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.9"
+  }
+}

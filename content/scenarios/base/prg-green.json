@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/PRG-green",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "PRG",
+  "name": {
+    "en": "Václav Havel"
+  },
+  "difficulty": "green",
+  "abilities": 2,
+  "modules": [
+    "kerosene@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/PRG@1"
+    }
+  ],
+  "blurb": {
+    "en": "First flight with special abilities. Use them well."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.6"
+  }
+}

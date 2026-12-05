@@ -1,0 +1,32 @@
+{
+  "kind": "scenario",
+  "id": "promo/NZIR-black",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "NZIR",
+  "name": {
+    "en": "Ice Runway"
+  },
+  "difficulty": "black",
+  "abilities": 0,
+  "modules": [
+    "wind@1",
+    "ice@1",
+    "kerosene@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/NZIR@1"
+    }
+  ],
+  "blurb": {
+    "en": "The promo Ice Runway: the wind is head-on."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

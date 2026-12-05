@@ -1,0 +1,27 @@
+{
+  "kind": "scenario",
+  "id": "base/YUL-green",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "YUL",
+  "name": {
+    "en": "Montréal-Trudeau"
+  },
+  "difficulty": "green",
+  "abilities": 0,
+  "modules": [],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/YUL@1"
+    }
+  ],
+  "blurb": {
+    "en": "Sunrise over the snow and the river. A calm first flight."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.6"
+  }
+}

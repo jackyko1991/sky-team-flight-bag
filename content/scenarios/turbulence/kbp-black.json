@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/KBP-black",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "KBP",
+  "name": {
+    "en": "Boryspil"
+  },
+  "difficulty": "black",
+  "abilities": 2,
+  "modules": [
+    "trust@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/KBP@1"
+    }
+  ],
+  "blurb": {
+    "en": "A loud buzz in the cockpit drowns out every word."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.11"
+  }
+}

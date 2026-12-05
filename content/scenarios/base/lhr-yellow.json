@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/LHR-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "LHR",
+  "name": {
+    "en": "Heathrow"
+  },
+  "difficulty": "yellow",
+  "abilities": 0,
+  "modules": [
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/LHR@1"
+    }
+  ],
+  "blurb": {
+    "en": "Fog and planes stacked in holding. Stay sharp from the start."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.7"
+  }
+}

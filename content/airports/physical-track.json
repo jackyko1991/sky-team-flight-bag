@@ -1,0 +1,13 @@
+{
+  "id": "physical-track",
+  "code": "BOX",
+  "name": { "en": "Physical approach track (any airport)", "zh-Hant": "實體進場軌（任何機場）" },
+  "source": "manual",
+  "author": "Flight Bag contributors",
+  "license": "CC-BY-SA-4.0",
+  "altitudes": [6000, 5000, 4000, 3000, 2000, 1000, 0],
+  "notes": {
+    "en": "Play any airport from your box on the physical approach track. The app tracks rounds, altitude and modules only.",
+    "zh-Hant": "用盒內任何機場的實體進場軌遊玩。App 只追蹤回合、高度與模組。"
+  }
+}

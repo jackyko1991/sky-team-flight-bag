@@ -1,0 +1,27 @@
+{
+  "kind": "scenario",
+  "id": "base/HND-green",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "HND",
+  "name": {
+    "en": "Haneda"
+  },
+  "difficulty": "green",
+  "abilities": 0,
+  "modules": [],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/HND@1"
+    }
+  ],
+  "blurb": {
+    "en": "A wide left turn over the bay to line up with the runway."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.6"
+  }
+}

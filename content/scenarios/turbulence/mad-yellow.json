@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/MAD-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "MAD",
+  "name": {
+    "en": "Madrid–Barajas"
+  },
+  "difficulty": "yellow",
+  "abilities": 1,
+  "modules": [
+    "alt5000@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/MAD@1"
+    }
+  ],
+  "blurb": {
+    "en": "Late clearance at 5,000 feet. Work fast."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.8"
+  }
+}

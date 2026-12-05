@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/GIG-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "GIG",
+  "name": {
+    "en": "Galeão"
+  },
+  "difficulty": "yellow",
+  "abilities": 1,
+  "modules": [
+    "wind@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/GIG@1"
+    }
+  ],
+  "blurb": {
+    "en": "No word from the tower and a strong tail wind. Turn to slow down."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.7"
+  }
+}

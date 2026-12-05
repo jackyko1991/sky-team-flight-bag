@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/HND-red",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "HND",
+  "name": {
+    "en": "Haneda"
+  },
+  "difficulty": "red",
+  "abilities": 1,
+  "modules": [
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/HND@1"
+    }
+  ],
+  "blurb": {
+    "en": "Cherry blossom season: a tight corridor packed with planes."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.8"
+  }
+}

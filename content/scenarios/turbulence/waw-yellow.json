@@ -1,0 +1,31 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/WAW-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "WAW",
+  "name": {
+    "en": "Warsaw Chopin"
+  },
+  "difficulty": "yellow",
+  "abilities": 1,
+  "modules": [
+    "scenario@1",
+    "alarms@1",
+    "kerosene@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/WAW@1"
+    }
+  ],
+  "blurb": {
+    "en": "The gear won’t come down. Burn fuel, then a belly landing."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.9"
+  }
+}

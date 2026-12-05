@@ -1,0 +1,27 @@
+{
+  "kind": "scenario",
+  "id": "base/LHR-green",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "LHR",
+  "name": {
+    "en": "Heathrow"
+  },
+  "difficulty": "green",
+  "abilities": 0,
+  "modules": [],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/LHR@1"
+    }
+  ],
+  "blurb": {
+    "en": "Night over the Thames with traffic waiting at the end."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.6"
+  }
+}

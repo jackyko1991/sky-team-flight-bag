@@ -1,0 +1,32 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/SXM-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "SXM",
+  "name": {
+    "en": "Princess Juliana"
+  },
+  "difficulty": "yellow",
+  "abilities": 0,
+  "modules": [
+    "altitudes@1",
+    "alt5000@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/SXM@1"
+    }
+  ],
+  "altitudeTrack": "B",
+  "blurb": {
+    "en": "The famous beach runway. Easy on the bumps for the crowd."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.8"
+  }
+}

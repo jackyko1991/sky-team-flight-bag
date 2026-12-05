@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "promo/LGA-yellow",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "LGA",
+  "name": {
+    "en": "LaGuardia"
+  },
+  "difficulty": "yellow",
+  "abilities": 2,
+  "modules": [
+    "ice@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/LGA@1"
+    }
+  ],
+  "blurb": {
+    "en": "An icy runway in New York."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

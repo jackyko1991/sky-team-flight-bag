@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.pixi/
+*.log
+.DS_Store
+.vite/
+
+# Local copies of publisher PDFs for reference only (not redistributed)
+references/
+
+# Design mockup working files (published as a Claude artifact)
+.mock/
+
+# Blender render outputs (regenerate with art/blender/hero.py)
+art/out/

@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/TGU-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "TGU",
+  "name": {
+    "en": "Toncontín"
+  },
+  "difficulty": "yellow",
+  "abilities": 2,
+  "modules": [
+    "kerosene@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/TGU@1"
+    }
+  ],
+  "blurb": {
+    "en": "A runway in a bowl of mountains. Drop fast, turn tight."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.7"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "base/KEF-black",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "KEF",
+  "name": {
+    "en": "Keflavík"
+  },
+  "difficulty": "black",
+  "abilities": 2,
+  "modules": [
+    "wind@1",
+    "ice@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/KEF@1"
+    }
+  ],
+  "blurb": {
+    "en": "A blizzard hides the runway lights. Focus."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.8"
+  }
+}

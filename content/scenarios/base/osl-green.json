@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/OSL-green",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "OSL",
+  "name": {
+    "en": "Gardermoen"
+  },
+  "difficulty": "green",
+  "abilities": 0,
+  "modules": [
+    "kerosene@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/OSL@1"
+    }
+  ],
+  "blurb": {
+    "en": "A long lake on one side, the city on the other. Mind the fuel."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.6"
+  }
+}

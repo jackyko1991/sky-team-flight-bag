@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "promo/TER-yellow",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "TER",
+  "name": {
+    "en": "Lajes, Azores"
+  },
+  "difficulty": "yellow",
+  "abilities": 2,
+  "modules": [
+    "ice@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/TER@1"
+    }
+  ],
+  "blurb": {
+    "en": "Emergency landing on the island, promo version."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "promo/DUS-black",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "DUS",
+  "name": {
+    "en": "Düsseldorf"
+  },
+  "difficulty": "black",
+  "abilities": 1,
+  "modules": [
+    "realtime@1",
+    "leak@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/DUS@1"
+    }
+  ],
+  "blurb": {
+    "en": "Fuel trouble on the way into Düsseldorf."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

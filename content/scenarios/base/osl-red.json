@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "base/OSL-red",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "OSL",
+  "name": {
+    "en": "Gardermoen"
+  },
+  "difficulty": "red",
+  "abilities": 2,
+  "modules": [
+    "leak@1",
+    "ice@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/OSL@1"
+    }
+  ],
+  "blurb": {
+    "en": "A frozen runway and a gauge that has read low for too long."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.8"
+  }
+}

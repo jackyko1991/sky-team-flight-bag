@@ -1,0 +1,33 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/SXM-red",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "SXM",
+  "name": {
+    "en": "Princess Juliana"
+  },
+  "difficulty": "red",
+  "abilities": 0,
+  "modules": [
+    "altitudes@1",
+    "alt5000@1",
+    "kerosene@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/SXM@1"
+    }
+  ],
+  "altitudeTrack": "D",
+  "blurb": {
+    "en": "A storm over the beach and poor visibility at the end."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.9"
+  }
+}

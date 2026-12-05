@@ -1,0 +1,31 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/DUS-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "DUS",
+  "name": {
+    "en": "Düsseldorf"
+  },
+  "difficulty": "yellow",
+  "abilities": 2,
+  "modules": [
+    "altitudes@1",
+    "leak@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/DUS@1"
+    }
+  ],
+  "altitudeTrack": "A",
+  "blurb": {
+    "en": "A fuel leak and patchy storms over the Rhine."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.8"
+  }
+}

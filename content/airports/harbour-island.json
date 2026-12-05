@@ -1,0 +1,18 @@
+{
+  "id": "harbour-island",
+  "code": "HBRI",
+  "name": { "en": "Harbour Island", "zh-Hant": "海港島" },
+  "source": "original",
+  "author": "Flight Bag contributors",
+  "license": "CC-BY-SA-4.0",
+  "altitudes": [6000, 5000, 4000, 3000, 2000, 1000, 0],
+  "spaces": [
+    { "traffic": 0 }, { "traffic": 1 }, { "traffic": 1 }, { "traffic": 0 }, { "traffic": 2 },
+    { "traffic": 1 }, { "traffic": 0 }, { "traffic": 1 }, { "traffic": 0 }, { "traffic": 0 }
+  ],
+  "runwayHeading": 4,
+  "notes": {
+    "en": "A busy island strip with one east-facing runway (09). 9 spaces in 7 rounds: you must keep up speed while clearing traffic.",
+    "zh-Hant": "繁忙的海島機場，只有一條朝東的跑道（09）。7 回合要飛 9 格：一邊清空交通一邊保持速度。"
+  }
+}

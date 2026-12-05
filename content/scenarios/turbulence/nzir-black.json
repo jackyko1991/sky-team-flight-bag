@@ -1,0 +1,33 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/NZIR-black",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "NZIR",
+  "name": {
+    "en": "Ice Runway"
+  },
+  "difficulty": "black",
+  "abilities": 0,
+  "modules": [
+    "scenario@1",
+    "kerosene@1",
+    "wind@1",
+    "ice@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/NZIR@1"
+    }
+  ],
+  "blurb": {
+    "en": "Snow over the Ross Sea and an intern who wants this landing."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.11"
+  }
+}

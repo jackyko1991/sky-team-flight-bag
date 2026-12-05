@@ -1,0 +1,57 @@
+{
+  "id": "setup",
+  "title": { "en": "Setup guide", "zh-Hant": "開局指南" },
+  "summary": {
+    "en": "A short checklist to get the table and the app ready. It reminds you of the steps; your rulebook has the details.",
+    "zh-Hant": "準備桌面與 App 的簡短清單。這裡只提醒步驟，細節請以規則書為準。"
+  },
+  "checklist": true,
+  "sections": [
+    {
+      "title": { "en": "At the table", "zh-Hant": "桌面準備" },
+      "steps": [
+        {
+          "title": { "en": "Pick seats", "zh-Hant": "決定座位" },
+          "body": { "en": "Sit side by side. The Pilot (blue) sits on the left, the Co-pilot (orange) on the right.", "zh-Hant": "兩人並肩而坐。正機長（藍色）坐左邊，副機長（橘色）坐右邊。" },
+          "who": "both"
+        },
+        {
+          "title": { "en": "Choose an airport", "zh-Hant": "選擇機場" },
+          "body": { "en": "For a first game use the introductory airport. Set its approach track and altitude track on the board, with traffic planes where the track shows them. Using a digital airport from the app? Skip the paper approach track.", "zh-Hant": "第一次遊玩請用入門機場。把它的進場軌與高度軌放到圖板上，並依軌道標示放上交通飛機。若使用 App 的電子機場，就不用放紙本進場軌。" },
+          "ref": { "en": "Rulebook: Setup", "zh-Hant": "規則書：遊戲準備" },
+          "who": "both"
+        },
+        {
+          "title": { "en": "Reset the controls", "zh-Hant": "重設控制面板" },
+          "body": { "en": "Axis level at 0, landing gear and flaps all off, engine and brake markers on their start spaces, coffee tokens in the reserve.", "zh-Hant": "傾斜軸歸零、起落架與襟翼全部未放、引擎與煞車標記放在起始位置、咖啡標記放回供應區。" },
+          "who": "both"
+        },
+        {
+          "title": { "en": "Take your dice", "zh-Hant": "拿取骰子" },
+          "body": { "en": "Each player takes the 4 dice of their colour and a screen.", "zh-Hant": "每人拿取自己顏色的 4 顆骰子與一塊屏風。" },
+          "who": "both"
+        }
+      ]
+    },
+    {
+      "title": { "en": "In the app", "zh-Hant": "App 設定" },
+      "steps": [
+        {
+          "title": { "en": "Start the console", "zh-Hant": "開啟中控台" },
+          "body": { "en": "On the device above the board (landscape), open Console → New flight and pick a preset. The screen stays on while the console is open.", "zh-Hant": "在圖板上方的設備（橫放）開啟「中控台 → 新航班」並選擇預設。中控台開啟期間螢幕會保持常亮。" },
+          "who": "app"
+        },
+        {
+          "title": { "en": "Join on the other devices", "zh-Hant": "其他設備加入" },
+          "body": { "en": "Phones can join with the 6-character flight code or by scanning the QR code, then pick Pilot, Co-pilot or Info board. Each device works offline after that.", "zh-Hant": "手機可輸入 6 碼航班代碼或掃描 QR Code 加入，再選擇正機長、副機長或資訊板。之後每台設備都能離線運作。" },
+          "who": "app"
+        },
+        {
+          "title": { "en": "Match the module setup", "zh-Hant": "依模組完成設定" },
+          "body": { "en": "With the Heading module, note the runway, the wind and your starting heading on the console. Set traffic on the physical track only if you use your own airport.", "zh-Hant": "使用航向模組時，請確認中控台上的跑道、風向與起始航向。只有使用盒內機場時，才需要在實體進場軌放交通飛機。" },
+          "who": "app"
+        }
+      ]
+    }
+  ]
+}

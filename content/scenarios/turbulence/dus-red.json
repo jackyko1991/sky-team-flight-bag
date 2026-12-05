@@ -1,0 +1,32 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/DUS-red",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "DUS",
+  "name": {
+    "en": "Düsseldorf"
+  },
+  "difficulty": "red",
+  "abilities": 1,
+  "modules": [
+    "altitudes@1",
+    "leak@1",
+    "realtime@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/DUS@1"
+    }
+  ],
+  "altitudeTrack": "C",
+  "blurb": {
+    "en": "A tank alarm on a busy summer day. Land now."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.10"
+  }
+}

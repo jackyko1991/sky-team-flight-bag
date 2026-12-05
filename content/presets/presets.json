@@ -1,0 +1,37 @@
+[
+  {
+    "num": 0,
+    "id": "heading-training",
+    "name": { "en": "Heading · Training Field", "zh-Hant": "航向 · 訓練機場" },
+    "airportId": "training-field",
+    "modules": ["heading"]
+  },
+  {
+    "num": 1,
+    "id": "heading-harbour",
+    "name": { "en": "Heading · Harbour Island", "zh-Hant": "航向 · 海港島" },
+    "airportId": "harbour-island",
+    "modules": ["heading"]
+  },
+  {
+    "num": 2,
+    "id": "heading-physical",
+    "name": { "en": "Heading · your own airport (physical track)", "zh-Hant": "航向 · 盒內機場（實體進場軌）" },
+    "airportId": "physical-track",
+    "modules": ["heading"]
+  },
+  {
+    "num": 3,
+    "id": "digital-training",
+    "name": { "en": "Digital approach · Training Field", "zh-Hant": "電子進場 · 訓練機場" },
+    "airportId": "training-field",
+    "modules": []
+  },
+  {
+    "num": 4,
+    "id": "digital-harbour",
+    "name": { "en": "Digital approach · Harbour Island", "zh-Hant": "電子進場 · 海港島" },
+    "airportId": "harbour-island",
+    "modules": []
+  }
+]

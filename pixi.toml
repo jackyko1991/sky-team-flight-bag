@@ -1,0 +1,34 @@
+[workspace]
+name = "sky-team-flight-bag"
+description = "Unofficial open-source PWA companion for the Sky Team board game"
+channels = ["conda-forge"]
+platforms = ["win-64", "win-arm64", "linux-64", "osx-64", "osx-arm64"]
+
+[dependencies]
+nodejs = ">=24,<25"
+pnpm = ">=10"
+
+[tasks]
+deps = "pnpm install"
+dev = { cmd = "pnpm exec vite --host", depends-on = ["deps"] }
+build = { cmd = "pnpm exec vite build", depends-on = ["deps", "validate"] }
+preview = { cmd = "pnpm exec vite preview --host", depends-on = ["build"] }
+test = { cmd = "pnpm exec vitest run", depends-on = ["deps"] }
+check = { cmd = "pnpm exec svelte-check --tsconfig ./tsconfig.json", depends-on = ["deps"] }
+validate = { cmd = "pnpm exec tsx scripts/validate-content.ts", depends-on = ["deps"] }
+screenshots = { cmd = "pnpm exec tsx scripts/screenshots.ts", depends-on = ["deps"] }
+smoke = { cmd = "pnpm exec tsx scripts/smoke.ts", depends-on = ["deps"] }
+
+# Optional tools for reading local reference PDFs in references/ (gitignored).
+[feature.ref.dependencies]
+python = ">=3.12"
+pypdf = ">=5"
+yt-dlp = "*"
+
+[feature.ref.tasks]
+ref-text = "python -I scripts/ref_text.py references"
+# Captions only (no video) of the fan solo-variant video, for summarising in our own words.
+ref-solo = "yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs 'en.*' --sub-format vtt -o 'references/solo-video.%(ext)s' 'https://www.youtube.com/watch?v=cljEiw7Jo4M' && python -I scripts/vtt_to_text.py references/solo-video.en.vtt"
+
+[environments]
+ref = { features = ["ref"], no-default-feature = true }

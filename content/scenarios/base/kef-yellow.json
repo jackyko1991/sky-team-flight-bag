@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/KEF-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "KEF",
+  "name": {
+    "en": "Keflavík"
+  },
+  "difficulty": "yellow",
+  "abilities": 1,
+  "modules": [
+    "ice@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/KEF@1"
+    }
+  ],
+  "blurb": {
+    "en": "Fresh snow on the runway. Brake gently and early."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.7"
+  }
+}

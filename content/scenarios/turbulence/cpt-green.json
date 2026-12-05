@@ -1,0 +1,31 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/CPT-green",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "CPT",
+  "name": {
+    "en": "Cape Town"
+  },
+  "difficulty": "green",
+  "abilities": 1,
+  "modules": [
+    "altitudes@1",
+    "kerosene@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/CPT@1"
+    }
+  ],
+  "altitudeTrack": "B",
+  "blurb": {
+    "en": "Second try at the cape after a loop over the bay. Choppy air."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.7"
+  }
+}

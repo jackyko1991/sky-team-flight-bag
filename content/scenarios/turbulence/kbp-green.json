@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/KBP-green",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "KBP",
+  "name": {
+    "en": "Boryspil"
+  },
+  "difficulty": "green",
+  "abilities": 2,
+  "modules": [
+    "trust@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/KBP@1"
+    }
+  ],
+  "blurb": {
+    "en": "A bird strike: no damage that matters, but too loud to talk."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.7"
+  }
+}

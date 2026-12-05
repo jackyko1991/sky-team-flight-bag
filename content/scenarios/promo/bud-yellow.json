@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "promo/BUD-yellow",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "BUD",
+  "name": {
+    "en": "Budapest Ferenc Liszt"
+  },
+  "difficulty": "yellow",
+  "abilities": 0,
+  "modules": [
+    "wind@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/BUD@1"
+    }
+  ],
+  "blurb": {
+    "en": "A strong wind from behind over Lake Balaton."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

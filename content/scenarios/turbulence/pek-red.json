@@ -1,0 +1,31 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/PEK-red",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "PEK",
+  "name": {
+    "en": "Beijing Capital"
+  },
+  "difficulty": "red",
+  "abilities": 1,
+  "modules": [
+    "altitudes@1",
+    "wind@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/PEK@1"
+    }
+  ],
+  "altitudeTrack": "C",
+  "blurb": {
+    "en": "A storm front rolls in. Very bumpy, very low cloud."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.10"
+  }
+}

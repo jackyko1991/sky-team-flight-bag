@@ -1,0 +1,30 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/PEK-green",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "PEK",
+  "name": {
+    "en": "Beijing Capital"
+  },
+  "difficulty": "green",
+  "abilities": 1,
+  "modules": [
+    "altitudes@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/PEK@1"
+    }
+  ],
+  "altitudeTrack": "A",
+  "blurb": {
+    "en": "Thick cloud over the city. Trust the instruments."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.7"
+  }
+}

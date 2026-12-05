@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/ATL-green",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "ATL",
+  "name": {
+    "en": "Hartsfield-Jackson"
+  },
+  "difficulty": "green",
+  "abilities": 0,
+  "modules": [
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/ATL@1"
+    }
+  ],
+  "blurb": {
+    "en": "Crowded skies, and a new intern to train before landing."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.6"
+  }
+}

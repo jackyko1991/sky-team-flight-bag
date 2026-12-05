@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "promo/BLQ-green",
+  "version": 1,
+  "source": "official-promo",
+  "box": "Promo",
+  "code": "BLQ",
+  "name": {
+    "en": "Guglielmo Marconi"
+  },
+  "difficulty": "green",
+  "abilities": 0,
+  "modules": [
+    "leak@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "promo/BLQ@1"
+    }
+  ],
+  "blurb": {
+    "en": "Past the lakes and down towards Bologna. Clear skies."
+  },
+  "rulesRef": {
+    "doc": "Print & Play",
+    "page": "Print & Play"
+  }
+}

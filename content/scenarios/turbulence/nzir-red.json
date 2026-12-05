@@ -1,0 +1,31 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/NZIR-red",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "NZIR",
+  "name": {
+    "en": "Ice Runway"
+  },
+  "difficulty": "red",
+  "abilities": 1,
+  "modules": [
+    "scenario@1",
+    "wind@1",
+    "ice@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/NZIR@1"
+    }
+  ],
+  "blurb": {
+    "en": "Headwind off the Pole and a runway made of ice."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.10"
+  }
+}

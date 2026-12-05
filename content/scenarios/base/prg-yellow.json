@@ -1,0 +1,29 @@
+{
+  "kind": "scenario",
+  "id": "base/PRG-yellow",
+  "version": 1,
+  "source": "official",
+  "box": "Base game",
+  "code": "PRG",
+  "name": {
+    "en": "Václav Havel"
+  },
+  "difficulty": "yellow",
+  "abilities": 2,
+  "modules": [
+    "leak@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "base/PRG@1"
+    }
+  ],
+  "blurb": {
+    "en": "An alarm and a fuel leak on a clear day. Watch your speed."
+  },
+  "rulesRef": {
+    "doc": "Flight log",
+    "page": "Log p.7"
+  }
+}

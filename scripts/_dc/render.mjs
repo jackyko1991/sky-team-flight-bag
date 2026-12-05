@@ -1,0 +1,28 @@
+import { chromium } from 'playwright-core';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import path from 'node:path';
+const [,, file, out, clicks = ''] = process.argv;
+const src = readFileSync(file, 'utf8');
+const dc = src.match(/<x-dc>([\s\S]*?)<\/x-dc>/)[1];
+const helmet = (dc.match(/<helmet>([\s\S]*?)<\/helmet>/) || [, ''])[1];
+const body = dc.replace(/<helmet>[\s\S]*?<\/helmet>/, '');
+const script = src.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/)[1];
+const props = JSON.parse((src.match(/data-props='([^']*)'/) || [, '{}'])[1]);
+const w = props.$preview?.width || 800, h = props.$preview?.height || 600;
+const runtime = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'runtime.js'), 'utf8');
+const html = `<!doctype html><html><head><meta charset="utf-8"><base href="${pathToFileURL(path.dirname(path.resolve(file))).href}/">${helmet}</head><body style="margin:0"><template id="tpl">${body}</template><div id="root"></div></body></html>`;
+const b = await chromium.launch({ channel: 'msedge' });
+const p = await b.newPage({ viewport: { width: w, height: h } });
+p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+const tmp = path.join(path.dirname(path.resolve(file)), '_render.tmp.html');
+writeFileSync(tmp, html.replace(/<base[^>]*>/, ''));
+await p.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle' });
+await p.addScriptTag({ content: runtime });
+await p.addScriptTag({ content: script + '\nwindow.__boot(Component);' });
+await p.waitForTimeout(900);
+for (const sel of clicks.split('|').filter(Boolean)) { await p.locator(sel).first().click(); await p.waitForTimeout(700); }
+await p.screenshot({ path: out });
+await b.close();
+unlinkSync(tmp);
+console.log('ok', out);

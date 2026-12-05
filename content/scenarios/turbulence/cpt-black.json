@@ -1,0 +1,33 @@
+{
+  "kind": "scenario",
+  "id": "turbulence/CPT-black",
+  "version": 1,
+  "source": "official",
+  "box": "Turbulence",
+  "code": "CPT",
+  "name": {
+    "en": "Cape Town"
+  },
+  "difficulty": "black",
+  "abilities": 0,
+  "modules": [
+    "altitudes@1",
+    "alarms@1",
+    "wind@1",
+    "intern@1"
+  ],
+  "legs": [
+    {
+      "phase": "landing",
+      "track": "turbulence/CPT@1"
+    }
+  ],
+  "altitudeTrack": "D",
+  "blurb": {
+    "en": "Low ceiling, mountains around, and an intern spotting faults."
+  },
+  "rulesRef": {
+    "doc": "Turbulence rulebook",
+    "page": "Turb. p.11"
+  }
+}
