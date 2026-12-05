@@ -39,7 +39,7 @@ export const MODULES: ModuleDef[] = [
     name: { en: 'Kerosene leak', 'zh-Hant': '燃油洩漏' },
     short: { en: 'Lose fuel from the engine gap', 'zh-Hant': '依引擎差值扣燃油' },
     long: { en: 'You lose the difference between your two engine dice, plus 1, each round.', 'zh-Hant': '每回合扣除兩顆引擎骰的差值再加 1。' } },
-  { id: 'realtime', group: 'official', version: 1, panel: true, ref: 'Flight log p.5',
+  { id: 'realtime', group: 'official', version: 1, panel: true, page: 'realtime', ref: 'Flight log p.5',
     name: { en: 'Real-time', 'zh-Hant': '即時' },
     short: { en: '60 seconds per round', 'zh-Hant': '每回合 60 秒' },
     long: { en: 'A timer limits each round: place your dice before time runs out.', 'zh-Hant': '每回合限時，時間到前放好骰子。' } },

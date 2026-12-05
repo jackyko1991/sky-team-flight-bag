@@ -54,10 +54,21 @@ export const CS_ROUTES: Card[] = [
     modules: ['planes', 'pilots', 'seatbelt'], blurb: 'Out over the fjords, across the North Sea, into London.', ref: 'Clear Skies' },
 ];
 
+/** City for each airport code (EN, 繁中), for search. */
+export const CITY: Record<string, [string, string]> = {
+  ATL: ['Atlanta', '亞特蘭大'], BLQ: ['Bologna', '波隆那'], BUD: ['Budapest', '布達佩斯'], CDG: ['Paris', '巴黎'],
+  CPT: ['Cape Town', '開普敦'], DUS: ['Düsseldorf', '杜塞道夫'], GIG: ['Rio de Janeiro', '里約熱內盧'], HND: ['Tokyo', '東京'],
+  KBP: ['Kyiv', '基輔'], KEF: ['Reykjavík', '雷克雅維克'], KUL: ['Kuala Lumpur', '吉隆坡'], LGA: ['New York', '紐約'],
+  LHR: ['London', '倫敦'], MAD: ['Madrid', '馬德里'], NZIR: ['Antarctica McMurdo', '南極 麥克默多'], OSL: ['Oslo', '奧斯陸'],
+  PBH: ['Paro Bhutan', '帕羅 不丹'], PEK: ['Beijing', '北京'], PRG: ['Prague', '布拉格'], SXM: ['Sint Maarten', '聖馬丁'],
+  SYD: ['Sydney', '悉尼 雪梨'], TER: ['Terceira Azores', '亞速爾 特塞拉'], TGU: ['Tegucigalpa', '德古西加巴'], WAW: ['Warsaw', '華沙'],
+  YUL: ['Montreal', '蒙特婁'],
+};
+
 /** Only the base box is playable for now; every other box shows "Coming soon". */
 export const isReady = (c: Card): boolean => c.box === 'base';
 
-export const CARDS: Card[] = [...CS_ROUTES, ...official];
+export const CARDS: Card[] = [...official, ...CS_ROUTES];
 export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id);
 
 /** Every airport code with its name, for Clear Skies custom routes. */

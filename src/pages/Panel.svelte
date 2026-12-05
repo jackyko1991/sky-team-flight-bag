@@ -1,6 +1,7 @@
 <script lang="ts">
   import { apply, flight, flightTitle, hasModule, roomData, setView, undo } from '../app/flight.svelte';
   import { formatRoom, matchCode } from '../engine/room';
+  import { timer as rtTimer } from '../app/timer.svelte';
   import { href, ui } from '../app/router.svelte';
   import { buzz, settings } from '../app/settings.svelte';
   import { keepScreenOn } from '../app/wakeLock.svelte';
@@ -152,6 +153,11 @@
       <span class="ttl">{title.code} · {title.name.toUpperCase()} · RND {s.round}/{nRounds}</span>
       {#if !flight.setup}<a class="nofl" href={href('new')}>{tx('NO FLIGHT · START ONE', '尚無航班 · 開始')}</a>{/if}
       <span class="grow"></span>
+      {#if hasModule('realtime')}
+        <a class="bz tmr" class:hot={rtTimer.state === 'running' && rtTimer.left <= 10_000} class:dead={rtTimer.state === 'expired'} href={href('realtime')} aria-label={tx('Real-time timer', '即時計時器')}>
+          ⏱ {rtTimer.state === 'expired' ? tx('TIME UP', '時間到') : rtTimer.state === 'idle' ? '60″' : `${Math.ceil(rtTimer.left / 1000)}″`}
+        </a>
+      {/if}
       {#if flight.code}
         <a class="bz room" href={href('boarding')} aria-label={tx(`Room ${formatRoom(flight.code)}`, `房間 ${formatRoom(flight.code)}`)}>
           <span class="rdot" aria-hidden="true"></span>ROOM <b>{formatRoom(flight.code)}</b><i>{matchCode(flight.code, roomData)}</i>
@@ -402,6 +408,9 @@
   .bezel { display: flex; align-items: center; gap: 8px; height: 26px; }
   .bz { height: 26px; min-width: 34px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 0; border-radius: 6px; background: #2b333c; color: #cfd8e0; font: 700 11px var(--cockpit); letter-spacing: 0.08em; cursor: pointer; }
   .ttl { font: 700 11px var(--cockpit); color: #cfd8e0; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
+  .tmr { text-decoration: none; font: 700 12px var(--mono); color: #f6a623; min-width: 58px; }
+  .tmr.hot { color: #ff5a4f; }
+  .tmr.dead { background: #d8262c; color: #fff; }
   .room { text-decoration: none; font-size: 10px; gap: 6px; }
   .room b { font: 700 11px var(--mono); color: #fff; letter-spacing: 0.06em; }
   .room i { font: 700 10px var(--mono); font-style: normal; padding: 1px 4px; border-radius: 4px; background: #2e5bd8; color: #fff; }
