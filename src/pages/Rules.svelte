@@ -71,7 +71,7 @@
       sections: [
         { title: 'PRINT & PLAY · OFFICIAL', href: SITE, cta: ['Publisher site ↗', '出版社網站 ↗'], items: [
           link(RTP, ['Ready to Play', 'Ready to Play'], ['2 pages · a first flight with no setup', '2 頁 · 免設置的第一次飛行']),
-          link(PP, ['Print & Play', 'Print & Play'], ['14 pages · promo airports and extras', '14 頁 · 推廣機場與額外內容']),
+          link(PP, ['Print & Play', 'Print & Play'], ['14 pages · promotional scenarios and extra airports', '14 頁 · 推廣情境與額外機場']),
         ] },
         { title: 'PRINTING TIPS', href: PP, items: [
           link(PP, ['Print at actual size', '以實際大小列印'], ['Turn off “fit to page”', '關閉「符合頁面大小」']),

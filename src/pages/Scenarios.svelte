@@ -9,6 +9,7 @@
 
   let box = $state<'all' | Box>('all');
   let diff = $state<'all' | Difficulty>('all');
+  const PP = 'https://www.scorpionmasque.com/Skyteam/documents/ST_Print%26Play_EN.pdf';
   let q = $state('');
   let status = $state<'all' | 'todo' | 'done'>('all');
   /** Lower-case without accents, so "montreal" finds "Montréal". */
@@ -31,7 +32,7 @@
   const list = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff) && matches(c, q) && (status === 'all' || (status === 'done') === progress.done.includes(c.id))));
   const open = $derived(list.find((c) => c.id === openId) ?? list[0]);
 
-  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['turbulence', ['Turbulence', '亂流']], ['promo', ['Promo', '推廣']], ['cs', ['CS', 'CS']]];
+  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['promo', ['Print & Play', '列印遊玩']], ['turbulence', ['Turbulence', '亂流']], ['cs', ['CS', 'CS']]];
   const DIFFS: ('all' | Difficulty)[] = ['all', 'green', 'yellow', 'red', 'black'];
 
   function exportData(c: Card): unknown {
@@ -99,6 +100,7 @@
           <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
+            {#if c.box === 'promo'}<span class="rtp">{tx('Promotional scenario with an extra airport: print its approach track from the ', '推廣情境與額外機場：請從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印進場軌。')}</span>{/if}
             {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
             <p>{c.blurb}</p>
             <div class="mods">
@@ -124,7 +126,7 @@
         <div class="card-head" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
           {@render tick(c)}
           <button class="open" onclick={() => { openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
-          <span class="code">{head(c)}</span><span class="nm">{c.name}{c.box === 'promo' ? ' · promo' : ''}</span>{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
+          <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
           <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
         </div>
       {/if}
