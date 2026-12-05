@@ -1,5 +1,6 @@
 <script lang="ts">
   import { href } from '../app/router.svelte';
+  import { REPO_URL } from '../app/links';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
 
@@ -13,6 +14,9 @@
   const SITE = 'https://www.scorpionmasque.com/Skyteam/';
   const CS = 'https://guthrieallen.itch.io/clear-skies';
   const SOLO = href('solo');
+  const MODS = href('modules');
+  const REPO = REPO_URL || 'https://github.com/jackyko1991/sky-team-flight-bag';
+  const FORMAT = `${REPO}/blob/main/content/scenarios/README.md`;
 
   type Item = { page?: number; name: [string, string]; desc: [string, string]; href: string };
   type Section = { title: string; href: string; cta?: [string, string]; items: Item[] };
@@ -46,6 +50,10 @@
           row(TB, 3, ['Scenario-specific rules', '情境專屬規則'], ['Gliding, belly landing, penguins', '滑翔、機腹著陸、企鵝']),
           row(TB, 4, ['Scenarios', '情境'], ['New airports and their setups', '新機場與設置']),
         ] },
+        { title: 'PRINT & PLAY · OFFICIAL', href: SITE, cta: ['Publisher site ↗', '出版社網站 ↗'], items: [
+          link(RTP, ['Ready to Play', 'Ready to Play'], ['2 pages · 4 scenarios that revisit the base-box airports', '2 頁 · 重訪基本遊戲機場的 4 個情境']),
+          link(PP, ['Print & Play', 'Print & Play'], ['14 pages · promotional scenarios and extra airports', '14 頁 · 推廣情境與額外機場']),
+        ] },
       ],
       foot: ['Links open the official PDF at the page. Wording here is ours: the rulebook always wins.', '連結會開啟官方 PDF 對應頁。此處文字為我們自行撰寫，以規則書為準。'],
     },
@@ -64,31 +72,32 @@
           link(SOLO, ['Reroll token', '重擲標記'], ['Only dice already rolled can be rerolled', '只能重擲已擲出的骰子']),
           link(SOLO, ['Open the solo helper', '開啟單人助手'], ['Partner dice roller in this app', 'App 內的夥伴擲骰器']),
         ] },
+        { title: 'HOMEBREW · THIS APP', href: MODS, cta: ['Modules ›', '模組 ›'], items: [
+          link(MODS, ['Heading v0.1 · coming soon', '航向 v0.1 · 即將推出'], ['Runway alignment and crosswind on top of Wind; still being play-tested', '在風模組上加入對準跑道與側風；仍在試玩中']),
+          link(FORMAT, ['Make your own scenario', '自製情境'], ['Card format (JSON or YAML) and how to share it', '卡片格式（JSON 或 YAML）與分享方式']),
+          link(REPO, ['Suggest or share homebrew', '建議或分享自製規則'], ['Open an issue or pull request on GitHub', '在 GitHub 開 issue 或 pull request']),
+        ] },
       ],
-      foot: ['Fan-made rules. Clear Skies is by Guthrie Allen and the solo variant by Sylvain Couture: get the PDFs from their pages; we only summarise.', '粉絲規則。Clear Skies 由 Guthrie Allen 製作，單人變體由 Sylvain Couture 製作：請從作者頁面取得 PDF，我們只做摘要。'],
+      foot: ['Fan-made rules. Clear Skies is by Guthrie Allen and the solo variant by Sylvain Couture: get the PDFs from their pages; we only summarise. Homebrew rules are this app’s own and not official.', '粉絲規則。Clear Skies 由 Guthrie Allen 製作，單人變體由 Sylvain Couture 製作：請從作者頁面取得 PDF，我們只做摘要。自製規則為本 App 自創，非官方。'],
     },
     print: {
       sections: [
-        { title: 'PRINT & PLAY · OFFICIAL', href: SITE, cta: ['Publisher site ↗', '出版社網站 ↗'], items: [
-          link(RTP, ['Ready to Play', 'Ready to Play'], ['2 pages · a first flight with no setup', '2 頁 · 免設置的第一次飛行']),
-          link(PP, ['Print & Play', 'Print & Play'], ['14 pages · promotional scenarios and extra airports', '14 頁 · 推廣情境與額外機場']),
-        ] },
         { title: 'PRINTING TIPS', href: PP, items: [
           link(PP, ['Print at actual size', '以實際大小列印'], ['Turn off “fit to page”', '關閉「符合頁面大小」']),
           link(PP, ['Heavy paper for tiles', '板塊用厚紙'], ['160–250 g/m² card stock', '160–250 g/m² 卡紙']),
           link(PP, ['Double-sided pages', '雙面頁'], ['Flip on the long edge', '沿長邊翻頁']),
         ] },
       ],
-      foot: ['Files stay on the publisher’s site. We link to them and don’t copy them.', '檔案留在出版社網站。我們只提供連結，不複製。'],
+      foot: ['For the Ready to Play and Print & Play files (Official tab). Files stay on the publisher’s site: we link to them and don’t copy them.', '適用於 Ready to Play 與 Print & Play 檔案（官方分頁）。檔案留在出版社網站：我們只提供連結，不複製。'],
     },
   };
   const cur = $derived(DATA[tab] ?? DATA.official!);
-  const TABS: [string, [string, string]][] = [['official', ['Official', '官方']], ['fan', ['Fan', '粉絲']], ['print', ['Print & play', '列印遊玩']]];
+  const TABS: [string, [string, string]][] = [['official', ['Official', '官方']], ['fan', ['Fan', '粉絲']], ['print', ['Printing tips', '列印提示']]];
   const ext = (h: string): boolean => h.startsWith('http');
 </script>
 
 <div class="page">
-  <PageHeader title={tx('RULES & LINKS', '規則與連結')} />
+  <PageHeader title={tx('RULES', '規則')} sub={tx('Rulebooks, fan rules and printing', '規則書、粉絲規則與列印')} />
   <div class="seg tabs" role="tablist">
     {#each TABS as [key, name] (key)}
       <a role="tab" aria-selected={tab === key || (key === 'official' && !DATA[tab])} href={href(`rules/${key}`)}>{tx(...name)}</a>
