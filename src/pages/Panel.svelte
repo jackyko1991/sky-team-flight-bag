@@ -298,8 +298,9 @@
         </svg>
       </div>
 
-      {#if fuelOn}
-        <a class="glass fuel" href={href('kerosene')} aria-label="Kerosene {s.fuel} of 20">
+      <!-- Every cockpit has the fuel gauge; it is greyed out when the scenario has no Kerosene. -->
+      <svelte:element this={fuelOn ? 'a' : 'div'} class="glass fuel" class:off={!fuelOn} href={fuelOn ? href('kerosene') : undefined}
+        aria-label={fuelOn ? `Kerosene ${s.fuel} of 20` : tx('Fuel: not used in this scenario', '燃油：此情境不使用')}>
           <span class="fl"><img src={iconOf('kerosene')} alt="" width="18" height="18" />FUEL</span>
           <svg width="30" height="206" viewBox="0 0 30 206" aria-hidden="true">
             <defs><linearGradient id="fuelg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa83a" /><stop offset=".35" stop-color="#e8d33a" /><stop offset=".7" stop-color="#ee6a2a" /><stop offset="1" stop-color="#d8262c" /></linearGradient></defs>
@@ -308,9 +309,8 @@
             {#each [0, 5, 10, 15, 20] as v (v)}<line x1="3" x2="7" y1={2 + 202 * (1 - v / 20)} y2={2 + 202 * (1 - v / 20)} stroke="#fff" stroke-width="1.4" />{/each}
             <path d="M2 {2 + 202 * (1 - s.fuel / 20)} l6 -5 v10 z M28 {2 + 202 * (1 - s.fuel / 20)} l-6 -5 v10 z" fill="#fff" />
           </svg>
-          <span class="mono fv" style="color: {s.fuel <= 6 ? '#ff5a4f' : '#fff'}">{s.fuel}</span>
-        </a>
-      {/if}
+          <span class="mono fv" style="color: {fuelOn && s.fuel <= 6 ? '#ff5a4f' : '#fff'}">{fuelOn ? s.fuel : 'OFF'}</span>
+      </svelte:element>
     </div>
 
     <!-- control strip -->
@@ -404,6 +404,7 @@
   .nd { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
   .nd svg { width: 100%; height: 100%; }
   .adi { transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
+  .fuel.off { filter: grayscale(1); opacity: 0.35; }
   .fuel { width: 52px; flex: none; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
   .fl { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 9.5px var(--cockpit); color: #cfd8e0; }
   .fv { font: 700 15px var(--mono); }
