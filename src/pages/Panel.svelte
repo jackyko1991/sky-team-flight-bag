@@ -64,7 +64,9 @@
     return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
   };
   const HALF = 55, ROSE = 186;
-  const RING = $derived(168 / s.range);
+  /** Outer range ring stays inside the compass labels (r ≈ 157–171) so the runway never sits on them. */
+  const RMAX = 138;
+  const RING = $derived(RMAX / s.range);
   const rings = $derived(Array.from({ length: s.range }, (_, i) => i + 1).map((k) => {
     const [lx, ly] = pol(k * RING, -HALF);
     return { d: arc(k * RING, -HALF, HALF), dash: k === s.range ? '' : '4 4', lx: lx - 2, ly: ly + 4, label: s.range > 4 && k % 2 ? '' : String(k) };
@@ -261,7 +263,7 @@
             <text x={c.tx} y={c.ty} fill="#fff" font-family="B612" font-size={c.fs} text-anchor="middle" dominant-baseline="central">{c.t}</text>
           {/each}
           <path d="M0 -180 l-4 -8 h8 z" fill="#f6c343" />
-          <line x1="0" y1="-176" x2="0" y2="-12" stroke="#f6c343" stroke-width="1" opacity=".5" />
+          <line x1="0" y1="-150" x2="0" y2="-12" stroke="#f6c343" stroke-width="1" opacity=".5" />
           {#if rwyIn}
             <g transform="translate({rwy[0]} {rwy[1]})">
               <rect x="-4" y="-16" width="8" height="32" fill="none" stroke="#fff" stroke-width="2" />
