@@ -33,15 +33,18 @@
   const active = $derived([...locked, ...added]);
   const printed = $derived(active.filter((k) => (choice[k] ?? (moduleById(k)?.boardFirst ? 'board' : 'digital')) === 'board'));
   const digital = $derived(active.filter((k) => moduleById(k)?.panel && !printed.includes(k)));
-  // Screen plan: device 1 shows the flight panel + 1 module; every other device 2 modules.
+  // Screen plan: the host's device runs the flight panel alone; each joining device shows one module (as picked on Join).
   const plan = $derived.by(() => {
     const q = digital.slice();
     return Array.from({ length: devices }, (_, i) => {
-      const cap = i === 0 ? 1 : 2;
+      const cap = i === 0 ? 0 : 1;
       return { id: `DEV ${i + 1}`, panel: i === 0, items: q.splice(0, cap), cap };
     });
   });
-  const over = $derived(digital.length - (1 + (devices - 1) * 2));
+  const over = $derived(digital.length - (devices - 1));
+  // One device per digital module plus the host's, until the players set the count themselves.
+  let devicesTouched = $state(false);
+  $effect(() => { if (!devicesTouched) devices = Math.max(2, 1 + digital.length); });
 
   const toggle = (k: string): void => { extras = extras.includes(k) ? extras.filter((x) => x !== k) : [...extras, k]; };
   /** Back to the catalogue, where you left it. */
@@ -136,9 +139,9 @@
         <div class="dh">
           <span><span class="eyebrow">{tx('Devices at the table', '桌上裝置')}</span><span class="small muted">{tx('Phones and tablets that will show panels', '顯示儀表的手機和平板')}</span></span>
           <div class="dc">
-            <button onclick={() => (devices = Math.max(1, devices - 1))} aria-label={tx('Fewer devices', '減少裝置')}>−</button>
+            <button onclick={() => { devicesTouched = true; devices = Math.max(1, devices - 1); }} aria-label={tx('Fewer devices', '減少裝置')}>−</button>
             <span class="mono">{devices}</span>
-            <button onclick={() => (devices = Math.min(16, devices + 1))} aria-label={tx('More devices', '增加裝置')}>+</button>
+            <button onclick={() => { devicesTouched = true; devices = Math.min(16, devices + 1); }} aria-label={tx('More devices', '增加裝置')}>+</button>
           </div>
         </div>
         {#each plan as d (d.id)}
