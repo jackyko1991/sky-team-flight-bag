@@ -74,6 +74,7 @@
         <p class="ios small">{tx('In Safari, tap Share, then Add to Home Screen.', '在 Safari 按「分享」，再選「加入主畫面」。')}</p>
       {/if}
     {/if}
+    <a class="coffee" href="https://buymeacoffee.com/jackyko1991" target="_blank" rel="noreferrer">☕ {tx('Buy me a coffee', '請我喝杯咖啡')}</a>
     <div class="row">
       <a href={href('settings')}>{tx('Settings', '設定')}</a>
       <a href={href('settings/about')}>{tx('About', '關於')}</a>
@@ -109,6 +110,8 @@
   .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }
   .install span:first-of-type { flex: 1; }
   .ios { padding: 8px 10px; border-radius: 10px; background: #26313c; color: #fff; }
+  .coffee { align-self: center; margin-top: 2px; padding: 6px 14px; border-radius: 999px; background: #fde047; color: #1f2937; text-decoration: none; font: 700 0.82rem var(--font); }
+  .coffee:hover { background: #facc15; }
   .row { display: flex; }
   .row a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; font: 700 0.82rem var(--font); }
 </style>
