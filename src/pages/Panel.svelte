@@ -107,7 +107,7 @@
       for (let m = 0; m < n; m++) {
         // Diamonds run right from the centreline (the left side holds Turn tabs); one label per space, after the last.
         const x = k === 0 ? 24 + m * 22 : m * 22, y = -k * RING, near = k <= 1, last = m === n - 1;
-        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10, call: last && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (k === 0 ? 'ON POS' : near ? 'NEXT' : k + ' SP') + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
+        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10 + (k === ghostK ? 22 : 0), call: last && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (k === 0 ? 'ON POS' : near ? 'NEXT' : k + ' SP') + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
       }
     }
     return out;
@@ -140,12 +140,14 @@
     touchTimer = setTimeout(() => (dieTouched = false), 6000);
   }
   /** Spaces ahead of the Current Position (0 = on it) where the plane would go; past the end it goes on the Airport. */
+  /** Row of the preview (spaces ahead, 0 = Current Position), or -1 when hidden. */
+  const ghostK = $derived(toRoll > 0 || dieTouched ? Math.min(toGo(s), die - 1) : -1);
   const ghost = $derived.by(() => {
-    if (!(toRoll > 0 || dieTouched)) return null;
-    const k = Math.min(toGo(s), die - 1), n = s.traffic[s.pos + k] ?? 0;
+    if (ghostK < 0) return null;
+    const k = ghostK, n = s.traffic[s.pos + k] ?? 0;
     if (k > s.range) return { out: true, k, x: 0, y: -s.range * RING - 10 };
-    // After any planes and their label on that space.
-    return { out: false, k, x: (k === 0 ? 24 : 0) + (n ? (n - 1) * 22 + 76 : 0), y: -k * RING };
+    // The next diamond in that space's row; the row's label moves past it.
+    return { out: false, k, x: (k === 0 ? 24 : 0) + n * 22, y: -k * RING };
   });
 
   function act(patch: Parameters<typeof apply>[0], sound?: () => void): void {
@@ -359,7 +361,7 @@
                 <text x="0" y={ghost.y} fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle">▲ TFC +{ghost.k}</text>
               {:else}
                 <path d="M{ghost.x} {ghost.y - 8} L{ghost.x + 8} {ghost.y} L{ghost.x} {ghost.y + 8} L{ghost.x - 8} {ghost.y} Z" fill="#39c8f033" stroke="#39c8f0" stroke-width="1.6" stroke-dasharray="3 2" />
-                <text x={ghost.x + 11} y={ghost.y + 3} fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="9">TFC {die}</text>
+                {#if !(s.traffic[s.pos + ghost.k] ?? 0)}<text x={ghost.x + 11} y={ghost.y + 3} fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="9">TFC {die}</text>{/if}
               {/if}
             </g>
           {/if}
