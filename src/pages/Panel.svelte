@@ -207,7 +207,7 @@
         <svg width="382" height="290" viewBox="0 0 382 290" role="img" aria-label="Primary flight display: speed {spd}, altitude {alt}, axis {axisTxt}">
           <defs>
             <clipPath id="adiclip"><path d="M118 70 Q191 40 264 70 V214 Q191 244 118 214 Z" /></clipPath>
-            <clipPath id="spdclip"><rect x="14" y="56" width="62" height="190" /></clipPath>
+            <clipPath id="spdclip"><rect x="14" y="56" width="70" height="190" /></clipPath>
             <clipPath id="altclip"><rect x="300" y="56" width="62" height="190" /></clipPath>
           </defs>
           {#each fma as f (f.x)}
@@ -238,15 +238,15 @@
           <g role="button" tabindex="0" aria-label={tx('Enter engine dice', '輸入引擎骰')} onclick={() => (diePick = 'both')} onkeydown={(e) => e.key === 'Enter' && (diePick = 'both')} style="cursor: pointer">
             <rect x="14" y="56" width="62" height="190" fill="#4b5560" />
             <g clip-path="url(#spdclip)">
-              <rect x="68" y={sY(s.blue - 0.5)} width="8" height="400" fill="#cfd8e0" />
-              <rect x="68" y={sY(s.orange + 0.5)} width="8" height={(s.orange - s.blue + 1) * SPX} fill="#39c8f0" />
-              <rect x="68" y={sY(24)} width="8" height={(24 - s.orange - 0.5) * SPX} fill="#f6c343" />
+              <rect x="68" y="56" width="8" height="190" fill="#9aa6b2" />
               {#each Array.from({ length: 25 }, (_, v) => v) as v (v)}
                 <line x1="58" y1={sY(v)} x2="68" y2={sY(v)} stroke="#fff" stroke-width="1.6" />
                 {#if v % 2 === 0}<text x="52" y={sY(v)} fill="#fff" font-family="B612 Mono" font-size="13" text-anchor="end" dominant-baseline="central">{v}</text>{/if}
               {/each}
-              <path d="M76 {sY(s.blue - 0.5)} l-9 -6 v12 z" fill="#2e5bd8" />
-              <path d="M76 {sY(s.orange + 0.5)} l-9 -6 v12 z" fill="#f08a24" />
+              <!-- Aerodynamics markers: tilted rounded tabs between the numbers, like the board's markers -->
+              {#each [[s.blue - 0.5, '#2e5bd8'], [s.orange + 0.5, '#f08a24']] as [v, c] (c)}
+                <rect x="57" y={sY(v as number) - 5.5} width="25" height="11" rx="4" fill={c as string} stroke="#fff" stroke-width="1.3" transform="rotate(-12 69 {sY(v as number)})" />
+              {/each}
             </g>
           </g>
           <line x1="8" y1="151" x2="82" y2="151" stroke="#f6c343" stroke-width="2.4" />
