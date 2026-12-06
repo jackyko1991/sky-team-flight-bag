@@ -163,6 +163,19 @@
     act({ [k]: v, msg: null }, click);
     if (diePick !== 'both') diePick = null;
   }
+  /** Closed polygon with each corner rounded by r (SVG path). */
+  function roundPoly(pts: [number, number][], r: number): string {
+    const n = pts.length, out: string[] = [];
+    for (let i = 0; i < n; i++) {
+      const [px, py] = pts[(i + n - 1) % n]!, [cx, cy] = pts[i]!, [nx, ny] = pts[(i + 1) % n]!;
+      const a = Math.hypot(px - cx, py - cy), b = Math.hypot(nx - cx, ny - cy), k = Math.min(r, a / 2, b / 2);
+      const p1 = [cx + ((px - cx) / a) * k, cy + ((py - cy) / a) * k], p2 = [cx + ((nx - cx) / b) * k, cy + ((ny - cy) / b) * k];
+      out.push(`${i ? 'L' : 'M'}${p1[0]!.toFixed(2)} ${p1[1]!.toFixed(2)} Q${cx} ${cy} ${p2[0]!.toFixed(2)} ${p2[1]!.toFixed(2)}`);
+    }
+    return out.join(' ') + ' Z';
+  }
+  /** Speed-tape marker: rectangle + triangle tip pointing left at y, small rounded corners. */
+  const markerPath = (y: number): string => roundPoly([[57, y], [64, y - 4.5], [83, y - 4.5], [83, y + 4.5], [64, y + 4.5]], 1.5);
   /** Aerodynamics markers: − / + on each engine gauge. Blue never passes orange. */
   function nudgeMarker(k: 'blue' | 'orange', d: number): void {
     const v = Math.max(2, Math.min(18, s[k] + d));
@@ -243,9 +256,9 @@
                 <line x1="58" y1={sY(v)} x2="68" y2={sY(v)} stroke="#fff" stroke-width="1.6" />
                 {#if v % 2 === 0}<text x="52" y={sY(v)} fill="#fff" font-family="B612 Mono" font-size="13" text-anchor="end" dominant-baseline="central">{v}</text>{/if}
               {/each}
-              <!-- Aerodynamics markers: tilted rounded tabs between the numbers, like the board's markers -->
+              <!-- Aerodynamics markers: rectangle + triangle tip pointing at the boundary between numbers -->
               {#each [[s.blue - 0.5, '#2e5bd8'], [s.orange + 0.5, '#f08a24']] as [v, c] (c)}
-                <rect x="57" y={sY(v as number) - 5.5} width="25" height="11" rx="4" fill={c as string} stroke="#fff" stroke-width="1.3" transform="rotate(-12 69 {sY(v as number)})" />
+                <path d={markerPath(sY(v as number))} fill={c as string} stroke="#fff" stroke-width="1.3" stroke-linejoin="round" />
               {/each}
             </g>
           </g>
