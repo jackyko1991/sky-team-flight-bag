@@ -74,12 +74,19 @@
   /** Turn tab on the Current Position screen: permitted Axis positions, or null. */
   const turn = $derived(turnAt(s, s.pos));
   const TURN_OK = '#49d17d', TURN_NO = '#ff5a4f';
-  const bankTicks = $derived([-45, -30, -15, 15, 30, 45].map((a) => {
+  /** Bank scale: plain ticks, except where the current space's Turn tab puts its marks (Axis −2 … +2). */
+  const bankTicks = $derived([-45, -30, -15, 15, 30, 45].filter((a) => !(turn && Math.abs(a) <= 30)).map((a) => {
     const r0 = 82, r1 = Math.abs(a) === 45 ? 94 : 90, rad = (a * Math.PI) / 180;
-    const p = a / 15, onTab = turn && Math.abs(p) <= 2;
-    const c = onTab ? (turn!.includes(p) ? TURN_OK : TURN_NO) : Math.abs(a) === 45 ? '#ff5a4f' : Math.abs(a) === 30 ? '#f6c343' : '#fff';
-    return { x1: 191 + r0 * Math.sin(rad), y1: 142 - r0 * Math.cos(rad), x2: 191 + r1 * Math.sin(rad), y2: 142 - r1 * Math.cos(rad), c, w: onTab ? 4 : 2 };
+    const c = Math.abs(a) === 45 ? '#ff5a4f' : Math.abs(a) === 30 ? '#f6c343' : '#fff';
+    return { x1: 191 + r0 * Math.sin(rad), y1: 142 - r0 * Math.cos(rad), x2: 191 + r1 * Math.sin(rad), y2: 142 - r1 * Math.cos(rad), c, w: 2 };
   }));
+  /** The Turn tab of the space you are leaving, on the bank scale: ▽ allowed, ✕ not (same marks as the radar). */
+  const pfdMarks = $derived(turn ? [-2, -1, 0, 1, 2].map((p) => {
+    const rad = (p * 15 * Math.PI) / 180;
+    return { p, x: 191 + 87 * Math.sin(rad), y: 142 - 87 * Math.cos(rad), rot: p * 15, ok: turn.includes(p), here: p === s.axis };
+  }) : []);
+  /** The bank pointer turns red when the Axis sits under a ✕. */
+  const turnBad = $derived(!!turn && !turn.includes(s.axis));
   /** Turn marks ahead sit TAB_OFF px outside their ring (clear of the Airplane diamonds on it), TAB_SP px apart along it. */
   const TIGHT = (): boolean => RING < 24;
   const tabOff = (): number => Math.min(12, RING * 0.5), TAB_SP = 11;
@@ -94,7 +101,7 @@
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const t = turnAt(s, s.pos + k);
       // Close rings (range 6 and 8): turn marks for the next two spaces only, so they never sit on the next ring's diamonds.
-      if (!t || (TIGHT() && k > 2)) continue;
+      if (!t || k === 0 || (TIGHT() && k > 2)) continue;
       if (k === 0) {
         out.push({ k, band: null, x0: -68, y: 0, marks: [-2, -1, 0, 1, 2].map((p, i) => ({ key: p, x: -62 + i * 9, y: 0, rot: 0, ok: t.includes(p), mid: p === 0 })) });
       } else {
@@ -117,11 +124,10 @@
     const [x, y] = pol(r, a);
     return { x, y };
   };
-  /** Traffic die icons on ring k: along the arc, left of that ring's diamonds. */
-  const iconAt = (k: number, m: number, planes: number): { x: number; y: number } => {
-    const r = k * RING, step = (gap() / r) * DEG;
-    const a = Math.max(-(HALF - 4), -((planes ? ((planes - 1) / 2) * step + step * 0.8 : step * 0.6) + m * (13 / r) * DEG));
-    const [x, y] = pol(r, a);
+  /** Traffic icons on ring k: at the left end of the ring, just outside the arc, clear of its planes and their names. */
+  const iconAt = (k: number, m: number): { x: number; y: number } => {
+    const r = k * RING + 10;
+    const [x, y] = pol(r, -(HALF - 5) + m * (13 / r) * DEG);
     return { x, y };
   };
   /** Diamonds drawn on ring k, counting the TFC preview when it joins that row. */
@@ -186,8 +192,8 @@
     const out: { key: string; x: number; y: number }[] = [];
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const n = s.trafficDice[s.pos + k] ?? 0;
-      const tabbed = !!turnAt(s, s.pos + k), x0 = tabbed ? -80 : -24;
-      for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, ...(k === 0 ? { x: x0 - m * 13, y: 0 } : iconAt(k, m, rowCount(k))) });
+      const x0 = -24;
+      for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, ...(k === 0 ? { x: x0 - m * 13, y: 0 } : iconAt(k, m)) });
     }
     return out;
   });
@@ -346,11 +352,21 @@
             </g>
           </g>
           {#each bankTicks as b (b.x1)}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} stroke={b.c} stroke-width={b.w} />{/each}
-          <path d="M185 52 L197 52 L191 62 Z" fill={turn ? (turn.includes(0) ? TURN_OK : TURN_NO) : '#f6c343'} />
-          <g class="adi" style="transform: rotate({bank}deg); transform-origin: 191px 142px"><path d="M184 74 L198 74 L191 64 Z" fill="none" stroke="#f6c343" stroke-width="2" /></g>
+          {#if turn}
+            {#each pfdMarks as m (m.p)}
+              <g transform="translate({m.x} {m.y}) rotate({m.rot}) scale(1.35)" aria-hidden="true">
+                {#if m.ok}<path d="M-3.4 -3 h6.8 l-3.4 6 z" fill={m.here ? TURN_OK : '#000'} stroke={TURN_OK} stroke-width="1.5" stroke-linejoin="round" />
+                {:else}<path d="M-2.6 -2.6 l5.2 5.2 M2.6 -2.6 l-5.2 5.2" stroke={TURN_NO} stroke-width="1.9" stroke-linecap="round" />{/if}
+              </g>
+            {/each}
+          {:else}
+            <path d="M185 52 L197 52 L191 62 Z" fill="#f6c343" />
+          {/if}
+          <g class="adi" style="transform: rotate({bank}deg); transform-origin: 191px 142px"><path d="M184 74 L198 74 L191 64 Z" fill={turnBad ? TURN_NO : 'none'} stroke={turnBad ? TURN_NO : '#f6c343'} stroke-width="2" /></g>
           <path d="M140 140 H172 V152 H166 V146 H140 Z M242 140 H210 V152 H216 V146 H242 Z" fill="#000" stroke="#f6c343" stroke-width="2.2" />
           <rect x="187" y="138" width="8" height="8" fill="#000" stroke="#f6c343" stroke-width="2" />
-          <text x="191" y="226" fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}{#if turn}<tspan fill={turn.includes(s.axis) ? TURN_OK : TURN_NO}> · TURN {turn.includes(s.axis) ? 'OK' : '✕'}</tspan>{/if}</text>
+          <text x="191" y="226" fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}</text>
+          {#if turn}<text x="191" y="239" fill={turnBad ? TURN_NO : TURN_OK} font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle">TURN {turnBad ? '✕' : 'OK'}</text>{/if}
 
           <!-- speed tape (tap to enter the engine dice) -->
           <g role="button" tabindex="0" aria-label={tx('Enter engine dice', '輸入引擎骰')} onclick={() => (diePick = 'both')} onkeydown={(e) => e.key === 'Enter' && (diePick = 'both')} style="cursor: pointer">
