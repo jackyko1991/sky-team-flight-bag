@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, type FlightState } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -152,5 +152,29 @@ describe('Advance the Approach Track (Collision / Overshoot)', () => {
     expect(fly({ ...base(), pos: 3 }, false).pos).toBe(4);
     expect(fly({ ...base(), pos: 4 }, false).msg).toBe('OVERSHOOT');
     expect(fly({ ...base(), pos: 3, engB: 6, engO: 6 }, false).msg).toBe('OVERSHOOT');
+  });
+});
+
+describe('Reroll tokens and first player (Altitude Track)', () => {
+  it('green/yellow side: token at 6000 taken in round 1, the 2000 one in round 5', () => {
+    let s = newFlight();
+    expect(s.rerolls).toBe(1);
+    expect(s.rerollAt).toEqual([2000]);
+    for (let r = 0; r < 4; r++) s = { ...s, ...endRound(s) };
+    expect(altitude(s)).toBe(2000);
+    expect(s.rerolls).toBe(2);
+    s = { ...s, ...spendReroll(s) };
+    expect(s.rerolls).toBe(1);
+  });
+  it('red/black side has only the 6000 token; a 5000 start has none', () => {
+    expect(newFlight({ rerollAt: REROLL_ALTS.redBlack }).rerollAt).toEqual([]);
+    const f = newFlight({ startAlt: 5000 });
+    expect(f.rerolls).toBe(0);
+    expect(spendReroll(f).msg).toBe('NO REROLL TOKEN');
+  });
+  it('Pilot first at 6000, Co-Pilot at 5000', () => {
+    const s = newFlight();
+    expect(firstPlayer(s)).toBe('pilot');
+    expect(firstPlayer({ ...s, ...endRound(s) })).toBe('copilot');
   });
 });

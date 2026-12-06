@@ -1,4 +1,4 @@
-import { newFlight, type FlightState, type Patch } from '../engine/flight';
+import { newFlight, REROLL_ALTS, type FlightState, type Patch } from '../engine/flight';
 import { encodeRoom, type RoomData, type Setup } from '../engine/room';
 import { MODULES } from '../data/modules';
 import { AIRPORTS, CARDS, cardById, type Card } from '../data/scenarios';
@@ -72,7 +72,12 @@ export function startFlight(setup: Setup): string {
   flight.code = code;
   const card = cardOf(setup);
   const track = approachByRef(card?.track);
-  const s = newFlight({ startAlt: mods.includes('alt5000') ? 5000 : 6000, spaces: track ? track.spaces.length - 1 : undefined });
+  // Start altitude first: the round-1 Reroll token depends on it.
+  let startAlt = mods.includes('alt5000') ? 5000 : 6000;
+  for (const step of card?.setup ?? []) if (step.op === 'startAltitude') startAlt = step.feet;
+  // Altitude Track side: red/black scenarios use the side with fewer Reroll tokens.
+  const dark = /-(red|black)(@|$)/.test(card?.track ?? '');
+  const s = newFlight({ startAlt, spaces: track ? track.spaces.length - 1 : undefined, rerollAt: dark ? REROLL_ALTS.redBlack : REROLL_ALTS.greenYellow });
   // The card's Approach Track: Airplane tokens, Traffic icons and Turn tabs, space 1 = start.
   if (track) {
     s.traffic = track.spaces.map((sp) => sp.airplanes ?? 0);
@@ -82,7 +87,6 @@ export function startFlight(setup: Setup): string {
   // The card's ADDITIONAL SETUP: planes on given spaces (space 1 = start), lower start altitude.
   for (const step of card?.setup ?? []) {
     if (step.op === 'traffic') for (const n of step.spaces) if (n - 1 < s.traffic.length) s.traffic[n - 1] = (s.traffic[n - 1] ?? 0) + 1;
-    if (step.op === 'startAltitude') s.startAlt = step.feet;
   }
   flight.s = s;
   flight.hist = [];

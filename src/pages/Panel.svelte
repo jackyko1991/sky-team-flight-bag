@@ -8,7 +8,7 @@
   import { radioCleared, alarm, click } from '../app/sound';
   import {
     altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, moves, rollTraffic, rounds,
-    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound,
+    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound, spendReroll, firstPlayer,
   } from '../engine/flight';
   import { iconOf } from '../data/modules';
   import { tx } from '../i18n/i18n.svelte';
@@ -202,6 +202,9 @@
     act({ [k]: v, msg: null }, click);
   }
   /** Pips for a die face on a 3×3 grid (index 0 … 8). */
+  /** Reroll icon (24×24): two curved arrows around a die. */
+  const RR_ARROWS = 'M4.2 10.5A8 8 0 0 1 17.6 5.4 M20 3.5v3.6h-3.6 M19.8 13.5A8 8 0 0 1 6.4 18.6 M4 20.5v-3.6h3.6';
+  const first = $derived(firstPlayer(s));
   const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 </script>
 
@@ -215,6 +218,9 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cfd8e0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
       <span class="ttl">{title.code} · {title.name.toUpperCase()} · RND {s.round}/{nRounds}</span>
+      <span class="first {first}" aria-label={first === 'pilot' ? tx('Pilot plays first this round', '本回合機長先行') : tx('Co-Pilot plays first this round', '本回合副機長先行')}>
+        {#if first === 'pilot'}◀ {tx('PILOT FIRST', '機長先')}{:else}{tx('CO-PILOT FIRST', '副機長先')} ▶{/if}
+      </span>
       {#if !flight.setup}<a class="nofl" href={href('new')}>{tx('NO FLIGHT · START ONE', '尚無航班 · 開始')}</a>{/if}
       <span class="grow"></span>
       {#if hasModule('realtime')}
@@ -227,6 +233,10 @@
           <span class="rdot" aria-hidden="true"></span>ROOM <b>{formatRoom(flight.code)}</b><i>{matchCode(flight.code, roomData)}</i>
         </a>
       {/if}
+      <button class="bz rr" disabled={!s.rerolls} onclick={() => act(spendReroll(s), click)} aria-label={tx(`Spend a Reroll token (${s.rerolls ?? 0} left)`, `使用重擲標記（剩 ${s.rerolls ?? 0}）`)}>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={RR_ARROWS} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="12" cy="12" r="1.1" fill="currentColor" /></svg>
+        REROLL <b>{s.rerolls ?? 0}</b>
+      </button>
       <button class="bz undo" onclick={() => { if (undo()) click(); }} aria-label={tx('Undo last action', '復原')}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>UNDO
       </button>
@@ -292,6 +302,9 @@
             {#each Array.from({ length: 15 }, (_, i) => i * 500) as ft (ft)}
               <line x1="300" y1={aY(ft)} x2={ft % 1000 ? 306 : 312} y2={aY(ft)} stroke="#fff" stroke-width="1.6" />
               {#if ft % 1000 === 0}<text x="316" y={aY(ft)} fill="#fff" font-family="B612 Mono" font-size="11" dominant-baseline="central">{ft}</text>{/if}
+            {/each}
+            {#each s.rerollAt ?? [] as ft (ft)}
+              <g transform="translate(348 {aY(ft) - 6.5}) scale(0.54)" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1d232a" /><path d={RR_ARROWS} fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#fff" /></g>
             {/each}
             <rect x="300" y={aY(0)} width="62" height="300" fill="#e5383b" opacity=".55" />
             <path d="M300 {aY(ideal) - 7} l9 7 l-9 7" fill="none" stroke="#ff4fd8" stroke-width="2.4" />
@@ -520,6 +533,11 @@
   .room b { font: 700 11px var(--mono); color: #fff; letter-spacing: 0.06em; }
   .room i { font: 700 10px var(--mono); font-style: normal; padding: 1px 4px; border-radius: 4px; background: #2e5bd8; color: #fff; }
   .rdot { width: 7px; height: 7px; border-radius: 4px; background: #49d17d; }
+  .first { font: 700 10px var(--cockpit); letter-spacing: 0.08em; padding: 3px 8px; border-radius: 5px; white-space: nowrap; color: #fff; }
+  .first.pilot { background: #2e5bd8; }
+  .first.copilot { background: #f08a24; color: #1a1206; }
+  .rr b { color: #f6c343; font-size: 13px; }
+  .rr:disabled { opacity: 0.4; cursor: default; }
   .nofl { font: 700 10px var(--cockpit); color: #f6c343; text-decoration: none; padding: 3px 8px; border: 1px solid #f6c343; border-radius: 5px; }
   .grow { flex: 1; }
   .mid { flex: 1; display: flex; gap: 8px; min-height: 0; }

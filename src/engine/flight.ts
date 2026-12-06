@@ -28,6 +28,10 @@ export interface FlightState {
   /** Wind already turned this round. */
   windDone: boolean;
   belt: boolean;
+  /** Reroll tokens in the supply (top left of the Control Panel). Optional for flights saved before rerolls. */
+  rerolls?: number;
+  /** Altitudes (feet) whose Reroll token is still on the Altitude Track. */
+  rerollAt?: number[];
   /** Radar range in spaces. */
   range: number;
   msg: string | null;
@@ -38,14 +42,36 @@ export const WIND_SPACES = 20;
 /** Wind ring values by distance from the top (white) space, read from the physical ring: +3 at top, -3 at bottom. */
 export const WIND_VALUES = [3, 3, 2, 2, 1, 0, -1, -2, -2, -3, -3];
 
-export function newFlight(opts: { startAlt?: number; spaces?: number } = {}): FlightState {
+/** Reroll icons on each side of the Altitude Track. */
+export const REROLL_ALTS = { greenYellow: [6000, 2000], redBlack: [6000] } as const;
+
+export function newFlight(opts: { startAlt?: number; spaces?: number; rerollAt?: readonly number[] } = {}): FlightState {
   const spaces = opts.spaces ?? 7;
-  return {
+  const s: FlightState = {
     round: 1, startAlt: opts.startAlt ?? 6000, axis: 0, engB: 3, engO: 3, blue: 5, orange: 9,
     pos: 0, traffic: Array.from({ length: spaces + 1 }, () => 0), trafficDice: Array.from({ length: spaces + 1 }, () => 0), trafficAdded: 0, fuel: 20,
     windTurn: 0, windDone: false, belt: false, range: 4, msg: null,
+    rerolls: 0, rerollAt: [...(opts.rerollAt ?? REROLL_ALTS.greenYellow)],
   };
+  // Round 1: take the token on the starting altitude, if there is one.
+  return { ...s, ...collectReroll(s) };
 }
+
+/** Start of a round: a Reroll token on the Current Altitude goes to the supply. */
+export function collectReroll(s: FlightState): Patch {
+  const a = altitude(s);
+  if (!s.rerollAt?.includes(a)) return {};
+  return { rerolls: (s.rerolls ?? 0) + 1, rerollAt: s.rerollAt.filter((x) => x !== a) };
+}
+
+/** Spend one Reroll token: both players may reroll any of the dice still behind their screens. */
+export function spendReroll(s: FlightState): Patch {
+  if (!s.rerolls) return { msg: 'NO REROLL TOKEN' };
+  return { rerolls: s.rerolls - 1, msg: 'REROLL · BOTH PLAYERS' };
+}
+
+/** Who plays first this round, from the arrow on the Current Altitude: Pilot at 6000, 4000, 2000 and 0. */
+export const firstPlayer = (s: FlightState): 'pilot' | 'copilot' => ((altitude(s) / 1000) % 2 === 0 ? 'pilot' : 'copilot');
 
 export const rounds = (s: FlightState): number => s.startAlt / 1000 + 1;
 export const altitude = (s: FlightState): number => Math.max(0, s.startAlt - (s.round - 1) * 1000);
@@ -105,7 +131,8 @@ export function fly(s: FlightState, windOn: boolean): Patch {
 
 export function endRound(s: FlightState): Patch {
   if (lastRound(s)) return { msg: 'FINAL · LANDING CHECKS' };
-  return { round: s.round + 1, windDone: false, trafficAdded: 0, msg: null };
+  const next = { ...s, round: s.round + 1 };
+  return { round: next.round, windDone: false, trafficAdded: 0, msg: null, ...collectReroll(next) };
 }
 
 export function setAxis(s: FlightState, delta: number): Patch {
