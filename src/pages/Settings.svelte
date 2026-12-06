@@ -10,7 +10,7 @@
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
 
-  type BoolKey = 'keepAwake' | 'holdToEnd' | 'sound' | 'vibration' | 'touchLock';
+  type BoolKey = 'keepAwake' | 'confirmEnd' | 'sound' | 'vibration' | 'touchLock';
   const homebrew = MODULES.filter((m) => m.group === 'homebrew');
   const version = __APP_VERSION__;
   let confirmReset = $state(false);
@@ -74,7 +74,7 @@
       <h2 class="eyebrow">{tx('At the table', '桌邊')}</h2>
       <div class="list">
         {@render sw('keepAwake', tx('Keep screen on', '保持螢幕常亮'), tx('While a flight panel or module is open', '開著飛行儀表或模組時'))}
-        {@render sw('holdToEnd', tx('Hold to end round', '長按結束回合'), tx('Press END RND for a moment so a stray tap doesn’t count', '按住 END RND 一下，避免誤觸'))}
+        {@render sw('confirmEnd', tx('Ask before ending a round', '結束回合前確認'), tx('END RND asks “End round?” so a stray tap doesn’t count', 'END RND 會先問「結束回合？」，避免誤觸'))}
         {@render sw('sound', tx('Sounds', '音效'), tx('Radio chatter, alarms, gear clunk', '無線電、警報、起落架聲'))}
         {@render sw('vibration', tx('Vibration', '震動'), tx('On warnings and button presses', '警告及按鍵時'))}
       </div>

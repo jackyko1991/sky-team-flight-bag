@@ -1,10 +1,14 @@
 <script lang="ts">
-  import { go, route, ui } from '../app/router.svelte';
+  import { go, route } from '../app/router.svelte';
   import { ADDABLE, buildSetup, lockedModules, modeOf, startFlight } from '../app/flight.svelte';
   import { iconOf, moduleById } from '../data/modules';
   import { AIRPORTS, BOX_NAME, cardById, isReady, DIFF_COLOUR, DIFF_NAME } from '../data/scenarios';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import AbilityStar from '../components/AbilityStar.svelte';
+  import RerollIcon from '../components/RerollIcon.svelte';
+  import { boardSetup } from '../data/boardSetup';
+  import { altitudeSide, REROLL_ALTS } from '../engine/flight';
 
   /** Card id from the catalogue's "Fly this", or "route" for a Clear Skies custom route. */
   let { id }: { id: string } = $props();
@@ -53,8 +57,7 @@
     if (!flyable) return;
     startFlight(buildSetup({ card: card?.id ?? null, route: custom ? { dep, arr } : undefined, extras: added, printed, devices }));
     // Straight to the panel, with the room (QR, code, share) open on top.
-    go('panel');
-    ui.room = true;
+    go('panel', { room: true });
   }
   const CREW: { k: 'solo' | 'two' | 'three'; en: string; zh: string; soon: boolean }[] = [
     { k: 'solo', en: 'Solo', zh: '單人', soon: true },
@@ -74,9 +77,20 @@
       <div class="strip" style="--c: {card ? DIFF_COLOUR[card.difficulty] : '#1d8fb8'}">
         <span class="code">{card ? (card.dep ? `${card.dep} → ${card.arr}` : card.code) : `${dep} → ${arr}`}</span>
         <span class="nm"><b>{card ? card.name : tx('Custom route', '自訂航線')}</b><span>{card ? `${tx(...BOX_NAME[card.box])} · ${tx(...DIFF_NAME[card.difficulty])}` : 'Clear Skies'}</span></span>
-        {#if card?.abilities}<span class="star">★{card.abilities}</span>{/if}
+        {#if card?.abilities}<span class="star"><AbilityStar n={card.abilities} /></span>{/if}
         <button class="chg" onclick={back}>{tx('Change', '更換')}</button>
       </div>
+      {#if card && boardSetup(card).length}
+        {@const tokens = card.setup?.some((x) => x.op === 'startAltitude' && !x.reroll) ? REROLL_ALTS[altitudeSide(card.track, card.altitudeSide)].length - 1 : REROLL_ALTS[altitudeSide(card.track, card.altitudeSide)].length}
+        <section class="board">
+          <span class="eyebrow">{tx('Set up your board', '擺放棋盤')}</span>
+          <ul>
+            {#each boardSetup(card) as l, i (i)}
+              <li>{#if l[0].startsWith('Altitude Track') && tokens > 0}<span class="rr">{#each Array.from({ length: Math.max(tokens, 0) }) as _, k (k)}<RerollIcon />{/each}</span>{/if}<span>{tx(l[0], l[1])}</span></li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
       {#if !flyable}<p class="soon small">{tx('This scenario is coming soon.', '此情境即將推出。')}</p>{/if}
 
       {#if custom}
@@ -172,12 +186,17 @@
 </div>
 
 <style>
+  .board { padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .board ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font: 600 0.88rem/1.35 var(--font); }
+  .board li { display: flex; align-items: center; gap: 8px; }
+  .board li::before { content: ''; width: 6px; height: 6px; border-radius: 3px; background: var(--accent); flex: none; }
+  .board .rr { display: inline-flex; gap: 2px; }
   .strip { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-radius: 14px; background: var(--c); color: #fff; box-shadow: 0 1px 3px #0002; }
   .strip .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
   .strip .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .strip .nm b { font: 800 0.9rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .strip .nm span { font: 700 0.68rem var(--font); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
-  .star { font: 900 0.8rem var(--font); padding: 2px 6px; border-radius: 6px; background: #fff; color: #3559a8; }
+  .star { display: inline-flex; padding: 0; background: none; }
   .chg { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #ffffff33; color: #fff; font: 800 0.78rem var(--font); cursor: pointer; }
   .soon { padding: 8px 10px; border-radius: 10px; background: #fbefc9; color: #7a5600; font-weight: 700; }
 

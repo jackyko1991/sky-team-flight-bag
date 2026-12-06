@@ -6,6 +6,9 @@
   import { BOX_NAME, CARDS, CITY, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, TUTORIAL, type Box, type Card, type Difficulty } from '../data/scenarios';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import AbilityStar from '../components/AbilityStar.svelte';
+  import RerollIcon from '../components/RerollIcon.svelte';
+  import { approachByRef } from '../data/approach';
   import { isDone, progress, toggleDone } from '../app/progress.svelte';
   import Sheet from '../components/Sheet.svelte';
 
@@ -36,9 +39,18 @@
   const base = $derived(CARDS.filter((c) => (catalog.box === 'all' || c.box === catalog.box) && (catalog.diff === 'all' || c.difficulty === catalog.diff) && matches(c, catalog.q)));
   const counts = $derived({ all: base.length, done: base.filter((c) => progress.done.includes(c.id)).length, todo: base.filter((c) => !progress.done.includes(c.id)).length });
   let exporting = $state<Card | null>(null);
+  /** Approach length (spaces, start to Airport) and start altitude, for the open card. */
+  const spacesOf = (c: Card): number | undefined => approachByRef(c.track)?.spaces.length;
+  const startAltOf = (c: Card): number => {
+    let ft = 6000;
+    for (const st of c.setup ?? []) if (st.op === 'startAltitude') ft = st.feet;
+    return ft;
+  };
+  /** The card's lower start takes no Reroll token (it is off the Altitude Track). */
+  const noRerollOf = (c: Card): boolean => (c.setup ?? []).some((st) => st.op === 'startAltitude' && !st.reroll);
   /** Tap a Module icon or the ★ on a card to explain it (hover shows a short hint on a PC). */
   let explain = $state<string | null>(null);
-  const explained = $derived(explain && explain !== 'abilities' ? moduleById(explain) : undefined);
+  const explained = $derived(explain && explain !== 'abilities' && explain !== 'noReroll' ? moduleById(explain) : undefined);
   let fmt = $state<'json' | 'yaml'>('json');
   let copied = $state(false);
 
@@ -108,19 +120,27 @@
   </div>
   </div>
 
+{#snippet icons(c: Card)}
+  <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<button class="ic" title={lt(moduleById(k)?.name)} aria-label={lt(moduleById(k)?.name)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="28" height="28" /></button>{/each}{#if c.abilities}<button class="star" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}><AbilityStar n={c.abilities} size={32} /></button>{/if}</span>
+{/snippet}
+
   <main class="page-body wallet">
     <!-- The tapped card opens where it is in the list; the page does not jump. -->
     {#each list as c (c.id)}
       {#if c.id === open?.id}
         <article class="card-open" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
-          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if c.abilities}<button class="star" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}>★{c.abilities}</button>{/if}</header>
+          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{@render icons(c)}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
             {#if c.box === 'promo'}<span class="rtp">{tx('Promotional scenario with an extra airport: print its approach track from the ', '推廣情境與額外機場：請從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印進場軌。')}</span>{/if}
             {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
+            <div class="facts">
+              {#if spacesOf(c)}<span><i>{tx('Approach', '進場軌')}</i><em><b>{spacesOf(c)}</b> {tx('spaces', '格')}</em></span>{/if}
+              {#if !c.altitudeTrack}<span><i>{tx('Start altitude', '起始高度')}</i><em><b>{startAltOf(c)}</b> ft{#if noRerollOf(c)}<button class="nrr" title={tx('No Reroll token', '沒有重擲標記')} aria-label={tx('No Reroll token', '沒有重擲標記')} onclick={() => (explain = 'noReroll')}><RerollIcon size={20} crossed /></button>{/if}</em></span>{/if}
+            </div>
             <p>{c.blurb}</p>
             <div class="mods">
-              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
+              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{/each}{#if c.abilities}<button class="m" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}><AbilityStar n={c.abilities} size={26} />{tx('Special Abilities', '特殊能力')}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{/if}{#if !c.modules.length && !c.abilities}<span class="small muted">{tx('No modules', '無模組')}</span>{/if}
             </div>
             {#if c.setup?.length}
               <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
@@ -143,7 +163,7 @@
           {@render tick(c)}
           <button class="open" onclick={() => { catalog.openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
           <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
-          <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<button class="ic" title={lt(moduleById(k)?.name)} aria-label={lt(moduleById(k)?.name)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="20" height="20" /></button>{/each}{#if c.abilities}<button class="star" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}>★{c.abilities}</button>{/if}</span>
+          {@render icons(c)}
         </div>
       {/if}
     {:else}
@@ -159,15 +179,19 @@
   </main>
 </div>
 
-<Sheet open={explain !== null} onclose={() => (explain = null)} label={explained ? lt(explained.name) : tx('Special Abilities', '特殊能力')}>
+<Sheet open={explain !== null} onclose={() => (explain = null)} label={explained ? lt(explained.name) : explain === 'noReroll' ? tx('No Reroll token', '沒有重擲標記') : tx('Special Abilities', '特殊能力')}>
   <div class="ex">
     {#if explained}
       <div class="lg-head"><img src={iconOf(explained.id)} alt="" width="40" height="40" /><h2 class="title">{lt(explained.name)}</h2></div>
       <p>{lt(explained.long)}</p>
       <p class="small muted">{explained.panel ? tx('Digital module in this app, or use the physical one.', '本 App 有數位模組，也可使用實體配件。') : tx('Physical card only: use the component from the box.', '僅限實體：請使用盒內配件。')} · {explained.ref}</p>
       {#if explained.page}<button class="btn btn-ghost" onclick={() => { const p = explained.page!; explain = null; go(p); }}>{tx('Open the module', '開啟模組')} ›</button>{/if}
+    {:else if explain === 'noReroll'}
+      <div class="lg-head"><RerollIcon size={38} crossed /><h2 class="title">{tx('No Reroll token', '沒有重擲標記')}</h2></div>
+      <p>{tx('This card starts lower on the Altitude Track, so the Reroll token on the 6000 space is never reached: leave it off the board and start the flight with none. Tokens lower down the track are still collected as usual.', '此卡在高度軌上起始較低，6000 格的重擲標記永遠不會到達：不要放上棋盤，開局沒有重擲標記。軌道較低處的標記照常收集。')}</p>
+      <p class="small muted">{tx('The app starts the flight with 0 Reroll tokens.', 'App 會以 0 個重擲標記開始飛行。')}</p>
     {:else}
-      <div class="lg-head"><span class="lg-star big">★</span><h2 class="title">{tx('Special Abilities', '特殊能力')}</h2></div>
+      <div class="lg-head"><AbilityStar size={34} /><h2 class="title">{tx('Special Abilities', '特殊能力')}</h2></div>
       <p>{tx('The star on a scenario shows how many Special Ability cards you choose before setup. Each card gives you one ability; try different combinations to find what helps most. No star: no Special Ability cards.', '情境上的星星代表設置前可選的特殊能力卡數量。每張卡提供一種能力，可嘗試不同組合。沒有星星：不使用特殊能力卡。')}</p>
       <p class="small muted">Flight Log p.2</p>
     {/if}
@@ -214,8 +238,6 @@
   .chip { flex: none; min-height: 32px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 800 0.75rem var(--font); cursor: pointer; display: flex; align-items: center; gap: 5px; }
   .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .wallet { gap: 6px; }
-  .lg-star { padding: 2px 6px; border-radius: 6px; background: #3559a8; color: #fff; font: 900 0.78rem var(--font); }
-  .lg-star.big { font-size: 1.4rem; padding: 4px 10px; }
   .lg-head { display: flex; align-items: center; gap: 10px; }
   .card-open { scroll-margin-top: 240px; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin: 2px 0 6px; }
   .card-open header, .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c); color: #fff; }
@@ -232,8 +254,15 @@
   .open { position: absolute; inset: 0; border: 0; background: none; border-radius: inherit; cursor: pointer; }
   .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
   .nm { flex: 1; min-width: 0; font: 800 0.82rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-  .star { font: 900 0.8rem var(--font); padding: 2px 6px; border-radius: 6px; background: #fff; color: #3559a8; }
+  .star { display: inline-flex; padding: 0; background: none; }
   .body { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .facts:empty { display: none; }
+  .facts span { display: flex; align-items: center; gap: 8px; font: 700 0.95rem var(--font); color: var(--ink); }
+  .facts b { font: 900 0.95rem var(--font); }
+  .facts em { font-style: normal; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .nrr { display: grid; padding: 0; border: 0; background: none; cursor: pointer; }
+  .facts i { font: 800 0.95rem var(--font); font-style: normal; white-space: nowrap; color: var(--muted); }
   .meta { font: 800 0.65rem var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .body p { font: 500 0.9rem/1.45 var(--font); }
   .mods { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -249,8 +278,8 @@
   .tut { flex: none; padding: 2px 7px; border-radius: 6px; background: #fff; color: var(--c); font: 800 0.62rem var(--font); letter-spacing: 0.06em; text-transform: uppercase; }
   .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: #0005; color: #fff; font: 800 0.58rem var(--font); letter-spacing: 0.08em; }
   .card-head { border: 0; border-radius: 14px; cursor: pointer; box-shadow: 0 1px 3px #0002; }
-  .ics { display: flex; align-items: center; gap: 3px; }
-  .ics img { background: #fff; border-radius: 5px; }
+  .ics { display: flex; align-items: center; gap: 5px; }
+  .ics img { display: block; }
   .ex { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
   pre { margin: 0; max-height: 46vh; overflow: auto; padding: 10px; border-radius: 10px; background: #16202b; color: #cfe8f5; font: 0.72rem/1.4 var(--mono); white-space: pre; }
 </style>

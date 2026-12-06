@@ -59,6 +59,12 @@ export const WIND_VALUES = [3, 3, 2, 2, 1, 0, -1, -2, -2, -3, -3];
 
 /** Reroll icons on each side of the Altitude Track. */
 export const REROLL_ALTS = { greenYellow: [6000, 2000], redBlack: [6000] } as const;
+export type AltitudeSide = keyof typeof REROLL_ALTS;
+
+/** Altitude Track side: the card's own choice (Ready to Play names it), else red/black tracks use the red/black side. */
+export function altitudeSide(track?: string, side?: AltitudeSide): AltitudeSide {
+  return side ?? (/-(red|black)(@|$)/.test(track ?? '') ? 'redBlack' : 'greenYellow');
+}
 
 export function newFlight(opts: { startAlt?: number; spaces?: number; rerollAt?: readonly number[] } = {}): FlightState {
   const spaces = opts.spaces ?? 7;
@@ -66,7 +72,8 @@ export function newFlight(opts: { startAlt?: number; spaces?: number; rerollAt?:
     v: FLIGHT_SCHEMA, round: 1, startAlt: opts.startAlt ?? 6000, axis: 0, engB: 3, engO: 3, blue: 5, orange: 9,
     pos: 0, traffic: Array.from({ length: spaces + 1 }, () => 0), trafficDice: Array.from({ length: spaces + 1 }, () => 0), trafficAdded: 0, fuel: 20,
     windTurn: 0, windDone: false, belt: false, coffee: 0, range: 4, msg: null,
-    rerolls: 0, rerollAt: [...(opts.rerollAt ?? REROLL_ALTS.greenYellow)],
+    // Spaces above the start altitude are never reached, so their tokens stay off the tape.
+    rerolls: 0, rerollAt: (opts.rerollAt ?? REROLL_ALTS.greenYellow).filter((ft) => ft <= (opts.startAlt ?? 6000)),
   };
   // Round 1: take the token on the starting altitude, if there is one.
   return { ...s, ...collectReroll(s) };

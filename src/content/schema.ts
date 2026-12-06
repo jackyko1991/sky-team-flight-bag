@@ -34,6 +34,8 @@ export const Scenario = z.object({
   modules: z.array(PartRef),
   legs: z.array(Leg).min(1),
   altitudeTrack: z.enum(['A', 'B', 'C', 'D']).optional(),
+  /** Altitude Track side when the card names one (Ready to Play); otherwise it follows the track colour. */
+  altitudeSide: z.enum(['greenYellow', 'redBlack']).optional(),
   setup: z.array(SetupStep).optional(),
   blurb: Text,
   rulesRef: z.object({ doc: z.string(), page: z.string() }),

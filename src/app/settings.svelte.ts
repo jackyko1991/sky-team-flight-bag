@@ -4,8 +4,8 @@ const KEY = 'fb.settings';
 
 export interface Settings {
   keepAwake: boolean;
-  /** END RND needs a short hold so a stray tap doesn't count. */
-  holdToEnd: boolean;
+  /** END RND asks "End round?" first, so a stray tap doesn't count. */
+  confirmEnd: boolean;
   sound: boolean;
   vibration: boolean;
   dice: 'buttons' | 'slots';
@@ -22,7 +22,7 @@ export interface Settings {
 }
 
 const defaults: Settings = {
-  keepAwake: true, holdToEnd: true, sound: true, vibration: true,
+  keepAwake: true, confirmEnd: true, sound: true, vibration: true,
   dice: 'buttons', dieMm: 16, touchLock: true, text: 'm', installDismissed: false,
   syncMode: 'official', syncUrl: '',
 };

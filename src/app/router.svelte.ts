@@ -10,15 +10,24 @@ export const route = $state<{ parts: string[]; prev: string | null }>({ parts: p
 /** menu: the drawer; room: the room QR modal. */
 export const ui = $state<{ menu: boolean; room: boolean }>({ menu: false, room: false });
 
+/** Set by go(path, { room: true }): open the room modal on arrival instead of closing it. */
+let openRoomOnArrival = false;
+
 window.addEventListener('hashchange', () => {
   route.prev = route.parts.join('/');
   route.parts = parse();
   ui.menu = false;
+  // Changing page closes the room modal, unless the navigation asked for it.
+  ui.room = openRoomOnArrival;
+  openRoomOnArrival = false;
   window.scrollTo(0, 0);
 });
 
-export function go(path: string): void {
-  location.hash = '#/' + path.replace(/^\//, '');
+export function go(path: string, o: { room?: boolean } = {}): void {
+  const hash = '#/' + path.replace(/^\//, '');
+  if (location.hash === hash) { if (o.room) ui.room = true; return; }
+  openRoomOnArrival = !!o.room;
+  location.hash = hash;
 }
 
 export function href(path: string): string {

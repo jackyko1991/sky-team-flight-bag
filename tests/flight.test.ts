@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, setCoffee, addReroll, brakeValue, ICE_BRAKE_VALUES, stops, type FlightState } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, setCoffee, addReroll, brakeValue, ICE_BRAKE_VALUES, stops, altitudeSide, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -171,6 +171,9 @@ describe('Reroll tokens and first player (Altitude Track)', () => {
     const f = newFlight({ startAlt: 5000 });
     expect(f.rerolls).toBe(0);
     expect(spendReroll(f).msg).toBe('NO REROLL TOKEN');
+    // The 6000 space is above the start, so its token is not on the tape; 2000 still is.
+    expect(f.rerollAt).toEqual([2000]);
+    expect(newFlight({ startAlt: 5000, rerollAt: REROLL_ALTS.redBlack }).rerollAt).toEqual([]);
   });
   it('Pilot first at 6000, Co-Pilot at 5000', () => {
     const s = newFlight();
@@ -280,5 +283,14 @@ describe('Brakes: the red marker sits just past the last Brake deployed (R1 p.7)
   it('all three (6): Speed 6 stops, 7 does not', () => {
     expect(stops(at(3, 6), false)).toBe(true);
     expect(stops(at(3, 7), false)).toBe(false);
+  });
+});
+
+describe('Altitude Track side', () => {
+  it('follows the track colour unless the card names a side (Ready to Play)', () => {
+    expect(altitudeSide('base/KUL-yellow@1')).toBe('greenYellow');
+    expect(altitudeSide('base/KEF-black@1')).toBe('redBlack');
+    expect(altitudeSide('base/PRG-green@1', 'redBlack')).toBe('redBlack');
+    expect(REROLL_ALTS[altitudeSide('base/ATL-green@1', 'redBlack')]).toEqual([6000]);
   });
 });

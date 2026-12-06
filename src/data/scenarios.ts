@@ -13,6 +13,8 @@ export interface Card {
   abilities: number;
   modules: string[];
   altitudeTrack?: string;
+  /** Altitude Track side named by the card (Ready to Play); otherwise it follows the track colour. */
+  altitudeSide?: 'greenYellow' | 'redBlack';
   /** ADDITIONAL SETUP on the card. */
   setup?: SetupStep[];
   /** Approach Track ref of the landing leg ("base/TGU-red@1"). */
@@ -42,6 +44,7 @@ const official: Card[] = Object.values(files)
     abilities: s.abilities,
     modules: s.modules.map((m) => m.split('@')[0] as string),
     altitudeTrack: s.altitudeTrack,
+    altitudeSide: s.altitudeSide,
     setup: s.setup,
     track: s.legs.find((l) => l.phase === 'landing')?.track,
     blurb: s.blurb.en,
@@ -72,9 +75,9 @@ export const CITY: Record<string, [string, string]> = {
   YUL: ['Montreal', '蒙特婁'],
 };
 
-/** Playable in the app now: the Flight Log scenarios. Ready to Play and Print & Play follow once their tracks are checked. */
+/** Playable in the app now: the Flight Log and Ready to Play scenarios. Print & Play follows once its tracks are transcribed. */
 export const isReady = (c: Card): boolean =>
-  c.box === 'base';
+  c.box === 'base' || c.box === 'rtp';
 
 export const CARDS: Card[] = [...official, ...CS_ROUTES];
 export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id);

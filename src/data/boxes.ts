@@ -65,19 +65,19 @@ export const BOXES: BoxDef[] = [
         page(R2, 6, t('Scenarios', '情境'), t('Airport, modules and difficulty per flight', '每次飛行的機場、模組與難度')),
       ] },
     ] },
-  { key: 'rtp', kind: 'official', name: t('Ready to Play', 'Ready to Play'), sub: t('Revisit the base-box airports', '重訪基本遊戲的機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
-    art: 'linear-gradient(160deg, #a8e0b0, #3f9f5a 55%, #1d5a2e)', ready: false, groups: [],
+  { key: 'rtp', kind: 'official', name: t('Ready to Play', 'Ready to Play'), sub: t('Revisit the base-box airports', '重訪基本遊戲的機場'), tag: t('OFFICIAL', '官方'), icon: 'scenario',
+    art: 'linear-gradient(160deg, #a8e0b0, #3f9f5a 55%, #1d5a2e)', ready: true, groups: [],
     scenarios: [{ box: 'rtp', name: t('Ready to Play', 'Ready to Play') }],
     rules: [
       { title: t('How it works', '玩法'), items: [
         tip(t('Needs the base game', '需要基本遊戲'), t('Each card names an Approach Track from the box, plus its modules and changes', '每張卡指定盒中的一條進場軌，以及模組與調整')),
         tip(t('Same airports, new challenge', '同樣機場，新挑戰'), t('PRG, ATL, YUL and LHR, played differently from their original track', 'PRG、ATL、YUL、LHR，玩法與原進場軌不同')),
+        tip(t('No printing needed', '不必列印'), t('The app sets up each card: green Approach Track, red/black Altitude side, modules and extra planes', 'App 會設定好每張卡：綠色進場軌、紅黑高度軌面、模組與額外飛機')),
       ] },
-      { title: t('File to print', '列印檔案'), items: [
+      { title: t('Official file', '官方檔案'), items: [
         link(RTP, t('Ready to Play PDF', 'Ready to Play PDF'), t('2 pages · 4 scenarios', '2 頁 · 4 個情境')),
         link(SITE, t('Publisher site', '出版社網站'), t('All official files', '所有官方檔案')),
       ] },
-      PRINT_TIPS,
     ] },
   { key: 'pnp', kind: 'official', name: t('Print & Play', 'Print & Play'), sub: t('Promo scenarios and extra airports', '推廣情境與額外機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
     art: 'linear-gradient(160deg, #f5b8c8, #c8506e 55%, #6e1f36)', ready: false, groups: [],
