@@ -1,4 +1,4 @@
-/** Scenarios the players have finished, ticked in the circle at the top left of each card. Stays on this device. */
+/** Scenarios the players have accomplished (rulebook: "check off the circle"), ticked in the circle at the top left of each card. Stays on this device. */
 const KEY = 'fb.done';
 
 function load(): string[] {
