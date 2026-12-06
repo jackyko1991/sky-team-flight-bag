@@ -1,0 +1,43 @@
+{
+  "kind": "story",
+  "id": "jal-516",
+  "airport": "HND",
+  "flight": "Japan Airlines 516",
+  "date": "2024-01-02",
+  "aircraft": "Airbus A350-900",
+  "route": "Sapporo New Chitose → Tokyo Haneda",
+  "landed": "Haneda, runway 34R",
+  "outcome": {
+    "en": "All 379 aboard got out (17 injured). Five of the six crew on the Coast Guard aircraft died.",
+    "zh-Hant": "機上 379 人全部撤離（17 人受傷）。海上保安廳飛機上 6 名機組中 5 人罹難。"
+  },
+  "summary": {
+    "en": "On landing at Haneda the A350 hit a Japan Coast Guard Dash 8 that had entered the runway. Both aircraft caught fire.",
+    "zh-Hant": "這架 A350 在羽田降落時撞上一架已進入跑道的海上保安廳 Dash 8，兩機起火。"
+  },
+  "facts": [
+    {
+      "en": "The Coast Guard aircraft was on the runway without clearance to be there.",
+      "zh-Hant": "海上保安廳飛機在未獲許可下停在跑道上。"
+    },
+    {
+      "en": "With the cabin announcements out of action, the cabin crew used only the safe exits and got everyone off before the fire took the jet.",
+      "zh-Hant": "機艙廣播失靈，乘務員只開啟安全的出口，在大火吞噬客機前讓所有人撤離。"
+    },
+    {
+      "en": "It was the first A350 ever lost.",
+      "zh-Hant": "這是 A350 首次全毀事故。"
+    }
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/2024_Haneda_Airport_runway_collision",
+  "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Japan_Airlines_516_JA13XJ_wreckage.jpg/960px-Japan_Airlines_516_JA13XJ_wreckage.jpg",
+    "file": "https://commons.wikimedia.org/wiki/File:Japan_Airlines_516_JA13XJ_wreckage.jpg",
+    "author": "Makochan12.9",
+    "license": "CC BY-SA 4.0",
+    "subject": {
+      "en": "The burnt-out A350 at Haneda the next day",
+      "zh-Hant": "翌日羽田機場上燒毀的 A350"
+    }
+  }
+}

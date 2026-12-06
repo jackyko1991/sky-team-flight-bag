@@ -55,6 +55,8 @@ export type Scenario = z.infer<typeof Scenario>;
 export const Story = z.object({
   kind: z.literal('story'),
   id: z.string().regex(/^[a-z0-9-]+$/),
+  /** Airport code of the card that plays this event (the card's `code`). A story only goes on a card whose rules match the real event. */
+  airport: z.string().regex(/^[A-Z]{3,4}$/),
   flight: z.string().min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   aircraft: z.string().min(1),

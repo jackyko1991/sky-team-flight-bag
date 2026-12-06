@@ -1,0 +1,47 @@
+{
+  "kind": "story",
+  "id": "air-transat-236",
+  "airport": "TER",
+  "flight": "Air Transat 236",
+  "date": "2001-08-24",
+  "aircraft": "Airbus A330-200",
+  "route": "Toronto → Lisbon",
+  "landed": "Lajes Air Base, Terceira, Azores",
+  "outcome": {
+    "en": "All 306 aboard survived; 18 minor injuries",
+    "zh-Hant": "機上 306 人全部生還，18 人輕傷"
+  },
+  "summary": {
+    "en": "Both engines ran out of fuel over the Atlantic at night. The crew glided the airliner to the Azores and landed at Lajes: the TER card plays this glide.",
+    "zh-Hant": "夜間飛越大西洋時兩具引擎相繼燃油耗盡熄火。機組滑翔至亞速爾群島，降落拉日什空軍基地：TER 卡正是這段滑翔。"
+  },
+  "facts": [
+    {
+      "en": "A wrong hydraulic part fitted during maintenance rubbed through a fuel line on the right engine.",
+      "zh-Hant": "維修時裝上了不匹配的液壓零件，磨穿了右引擎的燃油管。"
+    },
+    {
+      "en": "Fuel crossfeed sent even more fuel into the leak before the crew found it.",
+      "zh-Hant": "機組發現前，燃油交輸把更多燃油送進了漏點。"
+    },
+    {
+      "en": "With no engines the A330 glided about 120 km, the longest airliner glide on record.",
+      "zh-Hant": "在沒有引擎動力下滑翔約 120 公里，是客機滑翔紀錄最長的一次。"
+    },
+    {
+      "en": "A hard landing burst most of the tyres, but the aircraft stopped on the runway.",
+      "zh-Hant": "重著陸令大部分輪胎爆裂，但飛機仍停在跑道上。"
+    }
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Air_Transat_Flight_236",
+  "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Air_Transat_Flight_236_after_emergency_landing.jpg",
+    "file": "https://commons.wikimedia.org/wiki/File:Air_Transat_Flight_236_after_emergency_landing.jpg",
+    "author": "FAA",
+    "license": "Public domain",
+    "subject": {
+      "en": "The aircraft at Lajes after the landing",
+      "zh-Hant": "降落後停在拉日什的客機"
+    }
+  }
+}

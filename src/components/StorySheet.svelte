@@ -16,7 +16,7 @@
 <Sheet {open} {onclose} label={story?.flight ?? tx('Real story', '真實事件')}>
   {#if story}
     <div class="st">
-      <span class="eyebrow">{tx('The real story', '真實事件')}</span>
+      <span class="eyebrow">{tx('The real story behind this card', '這張卡背後的真實事件')}</span>
       <h2 class="title">{story.flight}</h2>
       <span class="when small muted">{day(story.date)} · {story.aircraft}</span>
       <figure>

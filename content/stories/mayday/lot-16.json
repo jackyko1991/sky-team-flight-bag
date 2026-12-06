@@ -1,0 +1,39 @@
+{
+  "kind": "story",
+  "id": "lot-16",
+  "airport": "WAW",
+  "flight": "LOT Polish Airlines 16",
+  "date": "2011-11-01",
+  "aircraft": "Boeing 767-300ER",
+  "route": "Newark → Warsaw Chopin",
+  "landed": "Runway at Warsaw Chopin, gear up",
+  "outcome": {
+    "en": "All 231 aboard survived, nobody hurt",
+    "zh-Hant": "機上 231 人全部生還，無人受傷"
+  },
+  "summary": {
+    "en": "The landing gear would not come down. The crew circled to burn fuel, then made a smooth belly landing on the runway at Warsaw.",
+    "zh-Hant": "起落架放不下。機組盤旋耗油，然後在華沙跑道上平穩地機腹著陸。"
+  },
+  "facts": [
+    {
+      "en": "A hydraulic leak just after takeoff disabled the normal gear system.",
+      "zh-Hant": "起飛後不久的液壓洩漏令正常起落架系統失效。"
+    },
+    {
+      "en": "The backup gear system failed too: its circuit breaker had tripped unnoticed.",
+      "zh-Hant": "後備系統亦失效：其斷路器跳脫了卻無人察覺。"
+    }
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/LOT_Polish_Airlines_Flight_16",
+  "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Lot_Flight_16_landing_5.jpg/960px-Lot_Flight_16_landing_5.jpg",
+    "file": "https://commons.wikimedia.org/wiki/File:Lot_Flight_16_landing_5.jpg",
+    "author": "State Commission on Aircraft Accidents Investigation (PKBWL)",
+    "license": "CC BY 3.0 pl",
+    "subject": {
+      "en": "The 767 sliding on its belly at Warsaw",
+      "zh-Hant": "767 在華沙以機腹滑行"
+    }
+  }
+}

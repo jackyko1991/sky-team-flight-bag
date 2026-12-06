@@ -1,0 +1,43 @@
+{
+  "kind": "story",
+  "id": "british-airways-38",
+  "airport": "LHR",
+  "flight": "British Airways 38",
+  "date": "2008-01-17",
+  "aircraft": "Boeing 777-200ER",
+  "route": "Beijing → London Heathrow",
+  "landed": "Grass short of runway 27L, Heathrow",
+  "outcome": {
+    "en": "All 152 aboard survived; 47 injured",
+    "zh-Hant": "機上 152 人全部生還，47 人受傷"
+  },
+  "summary": {
+    "en": "On short final both engines lost thrust. The crew stretched the glide over the airport fence and touched down on the grass short of the runway.",
+    "zh-Hant": "最後進近時兩具引擎推力盡失。機組把滑翔距離拉長，越過機場圍欄，在跑道前的草地著陸。"
+  },
+  "facts": [
+    {
+      "en": "Ice from the fuel had blocked the fuel-oil heat exchangers.",
+      "zh-Hant": "燃油中的冰晶堵塞了燃油／滑油熱交換器。"
+    },
+    {
+      "en": "The captain cut the flaps back a little to reduce drag and gain distance.",
+      "zh-Hant": "機長稍為收回襟翼，減少阻力以多滑行一段距離。"
+    },
+    {
+      "en": "The main gear broke off on touchdown; everyone got out.",
+      "zh-Hant": "著陸時主起落架斷裂，所有人安全撤離。"
+    }
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/British_Airways_Flight_38",
+  "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/British_Airways_-_Boeing_777-200ER_-_G-YMMM_-_London_Heathrow_crash_of_flight_BAW038.jpg/960px-British_Airways_-_Boeing_777-200ER_-_G-YMMM_-_London_Heathrow_crash_of_flight_BAW038.jpg",
+    "file": "https://commons.wikimedia.org/wiki/File:British_Airways_-_Boeing_777-200ER_-_G-YMMM_-_London_Heathrow_crash_of_flight_BAW038.jpg",
+    "author": "Dennis HKG",
+    "license": "CC BY 2.0",
+    "subject": {
+      "en": "The 777 on the grass at Heathrow",
+      "zh-Hant": "停在希斯路草地上的 777"
+    }
+  }
+}

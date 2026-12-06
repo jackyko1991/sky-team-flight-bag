@@ -1,0 +1,39 @@
+{
+  "kind": "story",
+  "id": "us-airways-1549",
+  "airport": "LGA",
+  "flight": "US Airways 1549",
+  "date": "2009-01-15",
+  "aircraft": "Airbus A320",
+  "route": "New York LaGuardia → Charlotte",
+  "landed": "Hudson River, Manhattan",
+  "outcome": {
+    "en": "All 155 aboard survived",
+    "zh-Hant": "機上 155 人全部生還"
+  },
+  "summary": {
+    "en": "Minutes after leaving LaGuardia, geese knocked out both engines. With no runway in reach, the pilots glided onto the Hudson River.",
+    "zh-Hant": "從拉瓜迪亞起飛數分鐘後，加拿大雁令兩具引擎失效。無法飛抵任何跑道，機師滑翔迫降哈德遜河。"
+  },
+  "facts": [
+    {
+      "en": "From the bird strike to the water took under four minutes.",
+      "zh-Hant": "由撞鳥到降落水面不足四分鐘。"
+    },
+    {
+      "en": "Ferries and boats picked everyone off the wings and slides.",
+      "zh-Hant": "渡輪和船隻從機翼和滑梯上救起所有人。"
+    }
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/US_Airways_Flight_1549",
+  "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/US_Airways_Flight_1549_%28N106US%29_after_crashing_into_the_Hudson_River_%28crop_2%29.jpg",
+    "file": "https://commons.wikimedia.org/wiki/File:US_Airways_Flight_1549_(N106US)_after_crashing_into_the_Hudson_River_(crop_2).jpg",
+    "author": "Greg L",
+    "license": "CC BY 2.0",
+    "subject": {
+      "en": "Passengers on the wings in the Hudson",
+      "zh-Hant": "乘客站在哈德遜河上的機翼"
+    }
+  }
+}

@@ -37,16 +37,20 @@ for (const box of readdirSync(adir, { withFileTypes: true }).filter((d) => d.isD
 }
 
 // Real-event stories (content/stories/<id>.json), so cards can point at them.
+// content/stories/mayday/ holds drafts for the planned Mayday homebrew: checked here, not loaded by the app.
 const stories = new Set<string>();
-const stdir = join(root, 'content', 'stories');
-for (const file of existsSync(stdir) ? readdirSync(stdir).filter((f) => f.endsWith('.json')) : []) {
-  const path = `content/stories/${file}`;
-  let data: unknown;
-  try { data = JSON.parse(readFileSync(join(root, path), 'utf8')); } catch (e) { errors.push(`${path}: invalid JSON (${(e as Error).message})`); continue; }
-  const res = Story.safeParse(data);
-  if (!res.success) { for (const issue of res.error.issues) errors.push(`${path}: ${issue.path.join('.')} ${issue.message}`); continue; }
-  if (file.replace(/\.json$/, '') !== res.data.id) errors.push(`${path}: id ${res.data.id} does not match the file name`);
-  stories.add(res.data.id);
+let drafts = 0;
+for (const sub of ['', 'mayday/']) {
+  const stdir = join(root, 'content', 'stories', sub);
+  for (const file of existsSync(stdir) ? readdirSync(stdir).filter((f) => f.endsWith('.json')) : []) {
+    const path = `content/stories/${sub}${file}`;
+    let data: unknown;
+    try { data = JSON.parse(readFileSync(join(root, path), 'utf8')); } catch (e) { errors.push(`${path}: invalid JSON (${(e as Error).message})`); continue; }
+    const res = Story.safeParse(data);
+    if (!res.success) { for (const issue of res.error.issues) errors.push(`${path}: ${issue.path.join('.')} ${issue.message}`); continue; }
+    if (file.replace(/\.json$/, '') !== res.data.id) errors.push(`${path}: id ${res.data.id} does not match the file name`);
+    if (sub) drafts++; else stories.add(res.data.id);
+  }
 }
 
 for (const box of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
@@ -89,4 +93,4 @@ if (errors.length) {
   console.error(`\n${errors.length} problem(s) in content.`);
   process.exit(1);
 }
-console.log(`Content OK: ${count} scenario cards, ${tracks.size} approach tracks, ${stories.size} stories.`);
+console.log(`Content OK: ${count} scenario cards, ${tracks.size} approach tracks, ${stories.size} stories (${drafts} Mayday drafts).`);

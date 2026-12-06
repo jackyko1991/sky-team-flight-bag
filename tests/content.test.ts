@@ -114,4 +114,20 @@ describe('Real stories', () => {
       expect(s.photo.file, id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     }
   });
+
+  it('a card only links a story that happened at its own airport', () => {
+    for (const c of official) if (c.story) expect(STORIES.get(c.story)?.airport, c.id).toBe(c.code);
+  });
+
+  it('every story is linked from at least one card', () => {
+    const used = new Set(official.map((c) => c.story).filter(Boolean));
+    for (const id of STORIES.keys()) expect(used.has(id), id).toBe(true);
+  });
+
+  it('only a card that plays the real event links it: TER = Air Transat 236', () => {
+    const linked = official.filter((c) => c.story);
+    expect(linked.map((c) => c.id).sort()).toEqual(['promo/TER-black', 'promo/TER-yellow', 'turbulence/TER-black', 'turbulence/TER-yellow']);
+    for (const c of linked) expect(c.story).toBe('air-transat-236');
+    expect([...STORIES.keys()]).toEqual(['air-transat-236']);
+  });
 });
