@@ -24,7 +24,7 @@
   });
 </script>
 
-<div class="page">
+<div class="page wide">
   <PageHeader back="" title={tx('SYNC API', '同步 API')} sub={tx('Standard v1 for fan modules and self-hosted servers', '粉絲模組與自架伺服器的 v1 標準')} />
   <main class="page-body">
     <div class="links">
@@ -54,4 +54,10 @@
   .md :global(td code) { white-space: nowrap; }
   .md :global(td) { min-width: 64px; }
   .md :global(th) { font-weight: 800; background: #f6f2e7; white-space: nowrap; }
+  @media (min-width: 760px) {
+    .page-body { padding: 8px 32px 32px; }
+    .md { font-size: 0.98rem; }
+    .md :global(table) { display: table; width: 100%; }
+    .md :global(pre code) { font-size: 0.85rem; }
+  }
 </style>
