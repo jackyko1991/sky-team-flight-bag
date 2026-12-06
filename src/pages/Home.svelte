@@ -77,7 +77,7 @@
         </div>
         {#if flight.code}
           <!-- Others scan this to join the same flight. -->
-          <a class="qr" href={href('boarding')} aria-label={tx('Share this room', '分享此房間')}><QrCode text={joinUrl(flight.code)} size={92} label={tx('QR code to join this flight', '加入航班的 QR 碼')} /><small>{tx('Scan to join', '掃描加入')}</small></a>
+          <button class="qr" onclick={() => (ui.room = true)} aria-label={tx('Show the room QR code', '顯示房間 QR 碼')}><QrCode text={joinUrl(flight.code)} size={92} label={tx('QR code to join this flight', '加入航班的 QR 碼')} /><small>{tx('Scan to join', '掃描加入')}</small></button>
         {/if}
         </div>
       </div>
@@ -155,7 +155,7 @@
   .body { display: flex; gap: 10px; align-items: stretch; }
   .left { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
   .stretch { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-  .qr { position: relative; z-index: 2; text-decoration: none; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 6px 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .qr { position: relative; z-index: 2; border: 0; cursor: pointer; font: inherit; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 6px 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
   .qr small { font: 700 0.62rem/1.2 var(--font); color: var(--muted); letter-spacing: 0.04em; }
   .code { font: 700 0.85rem var(--mono); color: var(--title); letter-spacing: 0.1em; }
   .ap { padding: 5px 12px; border-radius: 8px; font: 900 1rem var(--font); color: #fff; }

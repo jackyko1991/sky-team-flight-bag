@@ -7,7 +7,8 @@ function parse(): string[] {
 export const route = $state<{ parts: string[]; prev: string | null }>({ parts: parse(), prev: null });
 
 /** Shared UI state that lives above pages (the slide-in menu). */
-export const ui = $state<{ menu: boolean }>({ menu: false });
+/** menu: the drawer; room: the room QR modal. */
+export const ui = $state<{ menu: boolean; room: boolean }>({ menu: false, room: false });
 
 window.addEventListener('hashchange', () => {
   route.prev = route.parts.join('/');

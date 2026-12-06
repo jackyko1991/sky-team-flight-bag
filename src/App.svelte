@@ -1,6 +1,7 @@
 <script lang="ts">
   import { route } from './app/router.svelte';
   import Menu from './components/Menu.svelte';
+  import RoomModal from './components/RoomModal.svelte';
   import PwaToast from './components/PwaToast.svelte';
   import Home from './pages/Home.svelte';
   import PreFlight from './pages/PreFlight.svelte';
@@ -50,4 +51,5 @@
 {/if}
 
 <Menu />
+<RoomModal />
 <PwaToast />

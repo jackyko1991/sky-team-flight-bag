@@ -32,11 +32,11 @@
     </a>
     {#if flight.code}
       <!-- The current room: tap for the QR code so others can join. -->
-      <a href={href('boarding')} class="item" class:on={here === 'boarding'} aria-label={tx(`Room code ${formatRoom(flight.code)}, show QR to join`, `房間代碼 ${formatRoom(flight.code)}，顯示加入 QR 碼`)}>
+      <button class="item roomitem" onclick={() => { ui.menu = false; ui.room = true; }} aria-label={tx(`Room code ${formatRoom(flight.code)}, show QR to join`, `房間代碼 ${formatRoom(flight.code)}，顯示加入 QR 碼`)}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" /></svg>
         <span class="rc mono">{formatRoom(flight.code)}</span>
         <span class="tag">{tx('ROOM', '房間')}</span>
-      </a>
+      </button>
     {/if}
     <a href={href('panel')} class="item" class:on={here === 'panel'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
@@ -114,6 +114,7 @@
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
 
   .bx { flex: none; border-radius: 6px; }
+  .roomitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
   .rc { white-space: nowrap; font-family: var(--mono); font-size: 0.95rem; letter-spacing: 0.04em; }
   .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--paper-2); color: var(--muted); font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
