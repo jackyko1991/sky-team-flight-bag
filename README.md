@@ -35,7 +35,7 @@ The toolchain is managed by [pixi](https://pixi.sh), which installs Node.js and
 pnpm for you.
 
 ```sh
-pixi run dev        # dev server on http://localhost:5173/sky-team-flight-bag/
+pixi run dev        # dev server on http://localhost:5181/sky-team-flight-bag/
 pixi run test       # unit tests
 pixi run validate   # check every content file and translation
 pixi run check      # type check

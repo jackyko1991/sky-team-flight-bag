@@ -9,6 +9,11 @@ const base = process.env.BASE_PATH ?? '/sky-team-flight-bag/';
 
 export default defineConfig({
   base,
+  // Own port, so this project never shares Vite's default 5173 with other local
+  // projects (an IPv4 and an IPv6 server can both hold 5173, and localhost then
+  // opens the wrong one). strictPort fails loudly instead of drifting.
+  server: { port: 5181, strictPort: true },
+  preview: { port: 4181, strictPort: true },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
