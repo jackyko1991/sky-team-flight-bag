@@ -79,7 +79,7 @@
       <p>{variant === 'standard'
         ? tx('You roll your own four blue dice as normal. The player shown by the altitude arrow starts; turns alternate. The partner’s dice are rolled one at a time, only on its turn. A reroll token can reroll any dice already rolled, of either colour.', '你照常擲四顆藍骰。高度箭頭指示的玩家先開始，輪流進行。夥伴的骰子只在輪到它時一次擲一顆。重擲標記可重擲任何已擲出的骰子，不分顏色。')
         : tx('On its first turn the partner rolls two dice, places one and keeps one. Each later turn: roll one die and choose between it and the kept die. The last kept die is placed without rolling.', '夥伴第一輪擲兩顆，放一顆、留一顆。之後每輪擲一顆，從新骰和保留骰中擇一。最後的保留骰不擲直接放置。')}</p>
-      <span class="small muted">{variant === 'standard' ? tx('Solo variant v1.0 by Sylvain Couture (Nov 2023). Not official rules.', 'Sylvain Couture 單人變體 v1.0（2023 年 11 月）。非官方規則。') : tx('House variant, source still to confirm. Not official rules.', '自訂變體，來源待確認。非官方規則。')}</span>
+      <span class="small muted">{variant === 'standard' ? tx('Solo variant v1.0 by Sylvain Couture (Nov 2023). Not official rules.', 'Sylvain Couture 單人變體 v1.0（2023 年 11 月）。非官方規則。') : tx('House variant, source still to confirm. Not official rules.', '自訂變體，來源待確認。非官方規則。')} {#if variant === 'standard'}<a href="https://boardgamegeek.com/filepage/268672/solo-variant" target="_blank" rel="noopener">{tx('PDF on BGG ↗', 'BGG 上的 PDF ↗')}</a>{/if}</span>
     </section>
     <button class="btn btn-ghost" onclick={() => reset()}>{tx('New round', '新回合')}</button>
   </main>

@@ -13,6 +13,8 @@
   const RTP = 'https://www.scorpionmasque.com/Skyteam/documents/ST_ReadyToPlay_EN.pdf';
   const SITE = 'https://www.scorpionmasque.com/Skyteam/';
   const CS = 'https://guthrieallen.itch.io/clear-skies';
+  /** Sylvain Couture's solo variant: the file page on BoardGameGeek. */
+  const SOLO = 'https://boardgamegeek.com/filepage/268672/solo-variant';
   const MODS = href('modules');
   const REPO = REPO_URL || 'https://github.com/jackyko1991/sky-team-flight-bag';
   const FORMAT = `${REPO}/blob/main/content/scenarios/README.md`;
@@ -59,14 +61,15 @@
     },
     fan: {
       sections: [
-        { title: 'CLEAR SKIES · FAN EXPANSION', href: CS, items: [
+        { title: 'CLEAR SKIES · FAN EXPANSION', items: [
           link(CS, ['Get Clear Skies', '取得 Clear Skies'], ['Free PDF from Guthrie Allen · support the author', 'Guthrie Allen 的免費 PDF · 支持作者']),
-          link(CS, ['Seatbelt sign · Flak', '安全帶燈號 · 高射砲'], ['Fix a die with coffee; phase 0 damage roll', '用咖啡鎖定骰子；第 0 階段損傷擲骰']),
-          link(CS, ['Cruising altitude · Flight data recorder', '巡航高度 · 飛行記錄器'], ['The en-route track and the black die', '航路軌與黑骰']),
-          link(CS, ['Planes', '機型'], ['Special flight rules and landing requirements', '特殊飛行規則與降落條件']),
-          link(CS, ['Pilots · Takeoff mode', '機師 · 起飛模式'], ['Seat abilities; turn any approach outbound', '座位能力；任何進場軌都可反向起飛']),
+          tip(['Seatbelt sign · Flak', '安全帶燈號 · 高射砲'], ['Fix a die with coffee; phase 0 damage roll', '用咖啡鎖定骰子；第 0 階段損傷擲骰']),
+          tip(['Cruising altitude · Flight data recorder', '巡航高度 · 飛行記錄器'], ['The en-route track and the black die', '航路軌與黑骰']),
+          tip(['Planes', '機型'], ['Special flight rules and landing requirements', '特殊飛行規則與降落條件']),
+          tip(['Pilots · Takeoff mode', '機師 · 起飛模式'], ['Seat abilities; turn any approach outbound', '座位能力；任何進場軌都可反向起飛']),
         ] },
         { title: 'SOLO VARIANT · S. COUTURE v1.0', items: [
+          link(SOLO, ['Get the solo variant', '取得單人變體'], ['Free PDF on BoardGameGeek · by Sylvain Couture', 'BoardGameGeek 免費 PDF · Sylvain Couture 製作']),
           tip(['Setup and rounds', '設置與回合'], ['Base-game setup; you swap seats each round', '基本設置；每回合換座位']),
           tip(['Dice rolls · placement', '擲骰 · 放置'], ['Roll 4 of one colour, then alternate one die at a time', '擲一種顏色 4 顆，之後輪流一次一顆']),
           tip(['Reroll token', '重擲標記'], ['Only dice already rolled can be rerolled', '只能重擲已擲出的骰子']),
