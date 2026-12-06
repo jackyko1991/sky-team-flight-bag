@@ -3,7 +3,7 @@
   import Menu from './components/Menu.svelte';
   import PwaToast from './components/PwaToast.svelte';
   import Home from './pages/Home.svelte';
-  import NewFlight from './pages/NewFlight.svelte';
+  import PreFlight from './pages/PreFlight.svelte';
   import Boarding from './pages/Boarding.svelte';
   import Join from './pages/Join.svelte';
   import Panel from './pages/Panel.svelte';
@@ -19,8 +19,10 @@
   const page = $derived(route.parts[0] ?? '');
 </script>
 
-{#if page === 'new'}
-  <NewFlight preset={route.parts[1] ?? ''} />
+{#if page === 'new' && route.parts[1]}
+  <PreFlight id={route.parts[1]} />
+{:else if page === 'new'}
+  <Scenarios initial="todo" />
 {:else if page === 'boarding'}
   <Boarding />
 {:else if page === 'join'}

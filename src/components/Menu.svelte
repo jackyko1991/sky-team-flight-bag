@@ -24,7 +24,7 @@
   </a>
   <div class="items">
     <span class="eyebrow">{tx('Fly', '飛行')}</span>
-    <a href={href('new')} class="item" class:on={here === 'new'}>
+    <a href={href('new')} class="item" class:on={here === 'new' || here === 'scenarios'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       <span>{tx('New flight', '新航班')}</span>
     </a>
@@ -39,10 +39,6 @@
         <span>{lt(m!.name)}</span>
       </a>
     {/each}
-    <a href={href('scenarios')} class="item" class:on={here === 'scenarios'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2" /><path d="M8 21h10a2 2 0 0 0 2-2V7" /></svg>
-      <span>{tx('Scenarios', '情境卡')}</span>
-    </a>
     <a href={href('modules')} class="item" class:on={here === 'modules'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
       <span>{tx('Modules', '模組')}</span>

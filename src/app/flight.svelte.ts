@@ -1,5 +1,5 @@
 import { newFlight, REROLL_ALTS, type FlightState, type Patch } from '../engine/flight';
-import { encodeRoom, type RoomData, type Setup } from '../engine/room';
+import { encodeRoom, type Mode, type RoomData, type Setup } from '../engine/room';
 import { MODULES } from '../data/modules';
 import { AIRPORTS, CARDS, cardById, type Card } from '../data/scenarios';
 import { approachByRef } from '../data/approach';
@@ -35,6 +35,36 @@ $effect.root(() => {
     localStorage.setItem(KEY, JSON.stringify($state.snapshot(flight)));
   });
 });
+
+/** Room-code mode, from the card's box: no card means a Clear Skies custom route. */
+export function modeOf(card: Card | null | undefined): Mode {
+  if (!card || card.box === 'cs') return 'cs';
+  return card.box === 'turbulence' ? 'turbulence' : 'base';
+}
+
+/** Modules a Custom game may add on top of the card, by mode. */
+export const ADDABLE: Record<Mode, string[]> = {
+  base: ['kerosene', 'intern', 'wind', 'leak', 'realtime', 'ice'],
+  turbulence: ['realtime', 'alarms', 'heading'],
+  cs: ['seatbelt', 'kerosene', 'wind', 'heading'],
+  solo: ['kerosene', 'wind', 'heading'],
+};
+
+/**
+ * The one way to build a flight: a scenario card (or a Clear Skies custom route, card = null)
+ * plus the pre-flight choices. "Fly this", an imported card and the scenario designer all use it.
+ */
+export function buildSetup(o: { card: string | null; route?: { dep: string; arr: string }; extras?: string[]; printed?: string[]; devices?: number }): Setup {
+  const card = o.card ? cardById(o.card) : null;
+  return {
+    mode: modeOf(card),
+    card: card?.id ?? null,
+    route: card ? undefined : o.route,
+    extras: o.extras ?? [],
+    printed: o.printed ?? [],
+    devices: o.devices ?? 2,
+  };
+}
 
 export function cardOf(setup: Setup | null): Card | undefined {
   return setup?.card ? cardById(setup.card) : undefined;

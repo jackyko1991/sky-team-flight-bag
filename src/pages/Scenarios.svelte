@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { go } from '../app/router.svelte';
+  import { go, route } from '../app/router.svelte';
+  import { catalog } from '../app/catalog.svelte';
+  import { tick as nextTick, untrack } from 'svelte';
   import { iconOf, moduleById } from '../data/modules';
   import { BOX_NAME, CARDS, CITY, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, TUTORIAL, type Box, type Card, type Difficulty } from '../data/scenarios';
   import { lt, tx } from '../i18n/i18n.svelte';
@@ -7,11 +9,20 @@
   import { isDone, progress, toggleDone } from '../app/progress.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let box = $state<'all' | Box>('all');
-  let diff = $state<'all' | Difficulty>('all');
+  /** New flight opens on "To fly"; the Scenarios link opens on "All". Coming back from Pre-flight keeps the view. */
+  let { initial = 'all' }: { initial?: 'all' | 'todo' } = $props();
+  $effect.pre(() => {
+    const start = initial;
+    untrack(() => {
+      if (route.prev?.startsWith('new/')) {
+        // Back from Pre-flight: show the card you were looking at.
+        void nextTick().then(() => document.querySelector('.card-open')?.scrollIntoView({ block: 'center' }));
+        return;
+      }
+      catalog.status = start; catalog.q = ''; catalog.openId = null;
+    });
+  });
   const PP = 'https://www.scorpionmasque.com/Skyteam/documents/ST_Print%26Play_EN.pdf';
-  let q = $state('');
-  let status = $state<'all' | 'todo' | 'done'>('all');
   /** Lower-case without accents, so "montreal" finds "Montréal". */
   const norm = (x: string): string => x.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   /** Search matches the airport code, city (EN or 繁中) and airport name, including both ends of a route. */
@@ -22,9 +33,8 @@
     const hay = norm([c.code, c.name, c.dep, c.arr, ...city(c.code), ...city(c.dep), ...city(c.arr)].join(' '));
     return s.split(/\s+/).every((w) => hay.includes(w));
   }
-  const base = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff) && matches(c, q)));
+  const base = $derived(CARDS.filter((c) => (catalog.box === 'all' || c.box === catalog.box) && (catalog.diff === 'all' || c.difficulty === catalog.diff) && matches(c, catalog.q)));
   const counts = $derived({ all: base.length, done: base.filter((c) => progress.done.includes(c.id)).length, todo: base.filter((c) => !progress.done.includes(c.id)).length });
-  let openId = $state<string>(CARDS.find((c) => c.box === 'base')?.id ?? CARDS[0]!.id);
   let exporting = $state<Card | null>(null);
   /** Tap a Module icon or the ★ on a card to explain it (hover shows a short hint on a PC). */
   let explain = $state<string | null>(null);
@@ -32,8 +42,8 @@
   let fmt = $state<'json' | 'yaml'>('json');
   let copied = $state(false);
 
-  const list = $derived(CARDS.filter((c) => (box === 'all' || c.box === box) && (diff === 'all' || c.difficulty === diff) && matches(c, q) && (status === 'all' || (status === 'done') === progress.done.includes(c.id))));
-  const open = $derived(list.find((c) => c.id === openId) ?? list[0]);
+  const list = $derived(CARDS.filter((c) => (catalog.box === 'all' || c.box === catalog.box) && (catalog.diff === 'all' || c.difficulty === catalog.diff) && matches(c, catalog.q) && (catalog.status === 'all' || (catalog.status === 'done') === progress.done.includes(c.id))));
+  const open = $derived(list.find((c) => c.id === catalog.openId) ?? list[0]);
 
   const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['promo', ['Print & Play', '列印遊玩']], ['turbulence', ['Turbulence', '亂流']], ['cs', ['CS', 'CS']]];
   const DIFFS: ('all' | Difficulty)[] = ['all', 'green', 'yellow', 'red', 'black'];
@@ -73,23 +83,23 @@
 {/snippet}
 
 <div class="page">
-  <PageHeader title={tx('SCENARIOS', '情境')} sub={tx(`${list.length} card${list.length === 1 ? '' : 's'} · ${list.filter((c) => progress.done.includes(c.id)).length} accomplished`, `${list.length} 張卡 · 已達成 ${list.filter((c) => progress.done.includes(c.id)).length}`)} />
+  <PageHeader title={tx('SCENARIOS', '情境')} sub={(initial === 'todo' ? tx('Choose a scenario to fly · ', '選擇要飛的情境 · ') : '') + tx(`${list.length} card${list.length === 1 ? '' : 's'} · ${list.filter((c) => progress.done.includes(c.id)).length} accomplished`, `${list.length} 張卡 · 已達成 ${list.filter((c) => progress.done.includes(c.id)).length}`)} />
   <div class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-    <input type="search" bind:value={q} placeholder={tx('Search code, city or airport', '搜尋代碼、城市或機場')} aria-label={tx('Search scenarios', '搜尋情境')} autocomplete="off" spellcheck="false" />
-    {#if q}<button class="clr" onclick={() => (q = '')} aria-label={tx('Clear search', '清除搜尋')}>×</button>{/if}
+    <input type="search" bind:value={catalog.q} placeholder={tx('Search code, city or airport', '搜尋代碼、城市或機場')} aria-label={tx('Search scenarios', '搜尋情境')} autocomplete="off" spellcheck="false" />
+    {#if catalog.q}<button class="clr" onclick={() => (catalog.q = '')} aria-label={tx('Clear search', '清除搜尋')}>×</button>{/if}
   </div>
   <div class="seg status" role="group" aria-label={tx('Status', '狀態')}>
-    {#each [['all', tx('All', '全部')], ['todo', tx('To fly', '待飛行')], ['done', tx('Accomplished', '已達成')]] as [k, name] (k)}
-      <button aria-pressed={status === k} onclick={() => (status = k as 'all' | 'todo' | 'done')}>{name}<span class="cnt">{counts[k as 'all' | 'todo' | 'done']}</span></button>
+    {#each [['todo', tx('To fly', '待飛行')], ['done', tx('Accomplished', '已達成')], ['all', tx('All', '全部')]] as [k, name] (k)}
+      <button aria-pressed={catalog.status === k} onclick={() => (catalog.status = k as 'all' | 'todo' | 'done')}>{name}<span class="cnt">{counts[k as 'all' | 'todo' | 'done']}</span></button>
     {/each}
   </div>
   <div class="chips boxes">
-    {#each BOXES as [key, name] (key)}<button class="chip" aria-pressed={box === key} onclick={() => (box = key)}>{tx(...name)}</button>{/each}
+    {#each BOXES as [key, name] (key)}<button class="chip" aria-pressed={catalog.box === key} onclick={() => (catalog.box = key)}>{tx(...name)}</button>{/each}
   </div>
   <div class="levels" role="group" aria-label={tx('Difficulty', '難度')}>
     {#each DIFFS as d (d)}
-      <button class="lvl" aria-pressed={diff === d} onclick={() => (diff = d)} style={d === 'all' ? '' : `--d: ${DIFF_COLOUR[d]}`}>
+      <button class="lvl" aria-pressed={catalog.diff === d} onclick={() => (catalog.diff = d)} style={d === 'all' ? '' : `--d: ${DIFF_COLOUR[d]}`}>
         {#if d === 'all'}{tx('All', '全部')}{:else}<i></i>{tx(...DIFF_NAME[d])}{/if}
       </button>
     {/each}
@@ -128,7 +138,7 @@
       {:else}
         <div class="card-head" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
           {@render tick(c)}
-          <button class="open" onclick={() => { openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
+          <button class="open" onclick={() => { catalog.openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
           <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
           <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<button class="ic" title={lt(moduleById(k)?.name)} aria-label={lt(moduleById(k)?.name)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="20" height="20" /></button>{/each}{#if c.abilities}<button class="star" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}>★{c.abilities}</button>{/if}</span>
         </div>
@@ -136,6 +146,13 @@
     {:else}
       <p class="muted">{tx('No cards match.', '沒有符合的卡片。')}</p>
     {/each}
+    {#if catalog.box === 'cs' && !catalog.q}
+      <!-- Clear Skies: any two airport cards as a route (DEP → ARR picked in Pre-flight). -->
+      <div class="card-head soon" style="--c: #1d8fb8">
+        <button class="open" aria-disabled="true" aria-label={tx('Custom route: coming soon', '自訂航線：即將推出')}></button>
+        <span class="code">+</span><span class="nm">{tx('Custom route · DEP → ARR', '自訂航線 · DEP → ARR')}</span><span class="soonb">{tx('COMING SOON', '即將推出')}</span>
+      </div>
+    {/if}
   </main>
 </div>
 
@@ -178,7 +195,7 @@
   .clr { width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--paper-2); color: var(--ink); font: 700 1.1rem var(--font); cursor: pointer; }
   .status { margin: 0 16px 8px; }
   .status button { gap: 4px; white-space: nowrap; padding: 4px 2px; min-width: 0; }
-  .status button:first-child { flex: 0.7; }
+  .status button:last-child { flex: 0.7; }
   @media (max-width: 380px) { .status button { font-size: 0.8rem; } }
   .cnt { min-width: 20px; padding: 1px 6px; border-radius: 8px; background: var(--paper-2); color: var(--muted); font: 700 0.7rem var(--mono); }
   .status button[aria-pressed='true'] .cnt { background: var(--ink); color: #fff; }
