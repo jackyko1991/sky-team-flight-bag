@@ -458,8 +458,8 @@
       </button>
       <!-- Every cockpit has the fuel gauge; it is greyed out when the scenario has no Kerosene. -->
       <svelte:element this={fuelOn ? 'a' : 'div'} class="glass fuel" class:off={!fuelOn} href={fuelOn ? href('kerosene') : undefined}
-        aria-label={fuelOn ? `Kerosene ${s.fuel} of 20` : tx('Fuel: not used in this scenario', '燃油：此情境不使用')}>
-          <span class="fl"><img src={iconOf('kerosene')} alt="" width="18" height="18" />FUEL</span>
+        aria-label={fuelOn ? `Kerosene ${s.fuel} of 20${hasModule('leak') ? ', leaking' : ''}` : tx('Fuel: not used in this scenario', '燃油：此情境不使用')}>
+          <span class="fl"><img src={iconOf(hasModule('leak') ? 'leak' : 'kerosene')} alt="" width="18" height="18" />FUEL{#if hasModule('leak')}<em class="lk">LEAK</em>{/if}</span>
           <svg width="30" height="96" viewBox="0 0 30 206" preserveAspectRatio="none" aria-hidden="true">
             <defs><linearGradient id="fuelg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa83a" /><stop offset=".35" stop-color="#e8d33a" /><stop offset=".7" stop-color="#ee6a2a" /><stop offset="1" stop-color="#d8262c" /></linearGradient></defs>
             <rect x="7" y="2" width="16" height="202" rx="4" fill="url(#fuelg)" />
@@ -652,6 +652,7 @@
   .landacts .no { background: #e5383b; color: #fff; }
   .fl { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 9.5px var(--cockpit); color: #cfd8e0; }
   .fv { font: 700 15px var(--mono); }
+  .lk { font: 800 8px var(--cockpit); font-style: normal; color: #1a1206; background: #f6c343; border-radius: 3px; padding: 1px 4px; letter-spacing: 0.06em; }
 
   .strip { display: flex; gap: 5px; align-items: stretch; height: 40px; }
   .key { min-height: 38px; border-radius: 8px; border: 0; background: var(--key); color: #fff; font: 700 11.5px var(--cockpit); cursor: pointer; padding: 0 9px; box-shadow: inset 0 -2px 0 #222a33; white-space: nowrap; }

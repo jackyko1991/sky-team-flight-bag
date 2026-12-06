@@ -1,7 +1,8 @@
 <script lang="ts">
   import { apply, flight, hasModule } from '../app/flight.svelte';
   import { go, href, route } from '../app/router.svelte';
-  import { speed, turnWind, setAxis, windIndex, windValue, WIND_SPACES } from '../engine/flight';
+  import { rounds, speed, turnWind, setAxis, windIndex, windValue, WIND_SPACES } from '../engine/flight';
+  import { iconOf } from '../data/modules';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import RoomTag from '../components/RoomTag.svelte';
@@ -26,8 +27,10 @@
   const nudge = (d: number): void => { if (s) apply({ windTurn: s.windTurn + d }); };
 </script>
 
-<div class="page dark">
-  <PageHeader title={tx('WIND', '風')} onback={() => go(route.prev ?? (flight.setup ? 'panel' : ''))} />
+<div class="page">
+  <PageHeader title={tx('WIND', '風')} icon={iconOf('wind')}
+    sub={flight.setup ? tx(`Official module · round ${flight.s.round}/${rounds(flight.s)}`, `官方模組 · 第 ${flight.s.round}/${rounds(flight.s)} 回合`) : tx('Official module', '官方模組')}
+    onback={() => go(route.prev ?? (flight.setup ? 'panel' : ''))} />
   <main class="page-body">
     {#if !s}
       <p>{tx('No flight.', '沒有航班。')} <a href={href('new')}>{tx('Start one', '開始')}</a></p>
@@ -79,24 +82,21 @@
       </div>
     {/if}
   </main>
-  <RoomTag dark />
+  <RoomTag />
 </div>
 
 <style>
-  .dark { background: #16202b; color: #e8eef3; }
-  .dark :global(.muted) { color: #9fb0c0; }
-  .note { padding: 8px 10px; border-radius: 10px; background: #3b3520; color: #f6c343; font: 700 0.78rem var(--font); }
+  .note { padding: 8px 10px; border-radius: 10px; background: #fbefc9; color: #7a5600; font: 700 0.78rem var(--font); }
   .ring { width: min(100%, 360px); align-self: center; }
   .read { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
-  .read span { display: flex; flex-direction: column; align-items: center; padding: 8px; border-radius: 12px; background: #0e2550; }
-  .read b { font: 700 0.62rem var(--font); letter-spacing: 0.12em; color: #8fd9f2; }
-  .read i { font: 700 1.4rem var(--mono); font-style: normal; }
-  .pos { color: #f6a623; }
-  .neg { color: #39c8f0; }
-  .step { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: #26313c; }
+  .read span { display: flex; flex-direction: column; align-items: center; padding: 8px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .read b { font: 700 0.62rem var(--font); letter-spacing: 0.12em; color: var(--muted); }
+  .read i { font: 700 1.4rem var(--mono); font-style: normal; color: var(--ink); }
+  .read i.pos { color: #e08a00; }
+  .read i.neg { color: #1d8fb8; }
+  .step { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
   .axis { display: flex; align-items: center; gap: 10px; }
   .axis span { flex: 1; text-align: center; font: 700 1rem var(--mono); }
-  .axis button { width: 52px; height: 44px; border: 0; border-radius: 10px; background: #3a4652; color: #fff; font-size: 1.1rem; cursor: pointer; }
+  .axis button { width: 52px; height: 44px; border: 0; border-radius: 10px; background: #efe9da; color: var(--ink); font-size: 1.1rem; cursor: pointer; box-shadow: inset 0 -2px 0 #d8d0bd; }
   .fix { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-  .fix .btn { color: #e8eef3; }
 </style>

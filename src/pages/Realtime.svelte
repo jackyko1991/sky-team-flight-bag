@@ -19,7 +19,7 @@
   const C = 2 * Math.PI * 100;
 </script>
 
-<div class="page dark">
+<div class="page">
   <PageHeader title={tx('REAL-TIME', '即時')} icon={iconOf('realtime')}
     sub={flight.setup ? tx(`Official module · round ${s.round}/${rounds(s)}`, `官方模組 · 第 ${s.round}/${rounds(s)} 回合`) : tx('Official module', '官方模組')}
     onback={() => go(route.prev ?? (flight.setup ? 'panel' : ''))} />
@@ -67,14 +67,12 @@
       <p class="small muted">{tx('The last 5 seconds beep (if sounds are on). The screen stays on.', '最後 5 秒會嗶聲（若開啟音效）。螢幕保持開啟。')} <a href={href('rules/official')}>{tx('Flight log p.5', '飛行日誌 p.5')}</a></p>
     </section>
   </main>
-  <RoomTag dark />
+  <RoomTag />
 </div>
 
 <style>
-  .dark { background: #16202b; color: #e8eef3; }
-  .dark :global(.muted) { color: #9fb0c0; }
-  .note { padding: 8px 10px; border-radius: 10px; background: #3b3520; color: #f6c343; font: 700 0.78rem var(--font); }
-  .dial { position: relative; align-self: center; width: min(78vw, 320px); aspect-ratio: 1; border: 0; border-radius: 32px; background: #0b0f14; box-shadow: inset 0 0 0 2px #2b333c, 0 8px 24px #0006; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; }
+  .note { padding: 8px 10px; border-radius: 10px; background: #fbefc9; color: #7a5600; font: 700 0.78rem var(--font); }
+  .dial { position: relative; align-self: center; width: min(78vw, 320px); aspect-ratio: 1; border: 0; border-radius: 32px; background: #0b0f14; box-shadow: inset 0 0 0 2px #2b333c, 0 8px 20px #0003; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; }
   .dial svg { position: absolute; inset: 8%; width: 84%; height: 84%; }
   .dial svg circle:last-child { transition: stroke-dashoffset 0.1s linear, stroke 0.3s; }
   .num { position: relative; font: 700 5.2rem/1 var(--mono); color: #f6a623; }
@@ -84,11 +82,10 @@
   .state { position: relative; margin-top: 8px; max-width: 60%; text-align: center; font: 800 0.68rem var(--font); letter-spacing: 0.12em; color: #9fb0c0; }
   @keyframes pulse { 50% { opacity: 0.55; } }
   @media (prefers-reduced-motion: reduce) { .urgent .num { animation: none; } }
-  .alert { padding: 12px; border-radius: 14px; background: #5a1d1f; color: #ffd6d6; display: flex; flex-direction: column; gap: 4px; font: 600 0.85rem/1.4 var(--font); }
-  .alert b { color: #fff; }
+  .alert { padding: 12px; border-radius: 14px; background: #fde2e1; color: #7a1c1c; display: flex; flex-direction: column; gap: 4px; font: 600 0.85rem/1.4 var(--font); }
+  .alert b { color: #b3191c; }
   .row { display: flex; gap: 8px; }
   .grow { flex: 1; min-height: 56px; }
-  .btn-ghost { color: #e8eef3; }
-  .how { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: #26313c; font: 500 0.85rem/1.45 var(--font); }
-  .light { color: #9fb0c0; }
+  .how { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font: 500 0.85rem/1.45 var(--font); }
+  .light { color: var(--muted); }
 </style>
