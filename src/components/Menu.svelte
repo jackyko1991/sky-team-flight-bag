@@ -100,7 +100,8 @@
   }
   .drawer.open { transform: none; }
   .brand { text-decoration: none; color: inherit; display: flex; flex-direction: column; padding: calc(18px + var(--safe-t)) 20px 14px; background: linear-gradient(180deg, #8cc0ee, #cfe6f7); }
-  .lock { font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
+  .lock { margin-bottom: 4px; font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
+  :global(:root[lang='zh-Hant']) .lock { letter-spacing: 0.05em; }
   .name { font: italic 900 1.9rem/1 var(--font); color: var(--title); }
   .efb { display: inline-block; margin-left: 0.3em; padding: 0.15em 0.35em; border: 2px solid var(--title); border-radius: 5px; font: 800 0.36em/1 var(--font); font-style: normal; letter-spacing: 0.08em; vertical-align: top; }
   .items { flex: 1; overflow: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }

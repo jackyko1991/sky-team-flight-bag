@@ -40,17 +40,19 @@
 
   <section class="hero" style="background-image: radial-gradient(ellipse at 50% 42%, #f7f4ecdd, #f7f4ec55 46%, transparent 70%), url({art})">
     <div class="lockup">
-      <span class="rule top"></span>
+      <!-- Tapered rules: the top one broken by a notch, the lower ones flanking the subtitle. -->
+      <span class="rtop" aria-hidden="true"><i></i><b></b><i></i></span>
       <span class="sky">SKY TEAM</span>
-      <span class="fan">{tx('FAN COMPANION APP', '粉絲輔助 App')}</span>
-      <span class="rule"></span>
+      <span class="fanrow"><i aria-hidden="true"></i><span class="fan">{tx('FAN COMPANION APP', '粉絲輔助 App')}</span><i aria-hidden="true"></i></span>
     </div>
     <h1>{#if i18n.locale === 'zh-Hant'}電子飛行包{:else}FLIGHT<br />BAG{/if}<span class="efb" aria-label="Electronic Flight Bag">EFB</span></h1>
   </section>
 
   <main class="page-body">
     {#if flight.setup}
-      <a class="cont" href={href('panel')}>
+      <!-- The whole card opens the cockpit; the QR opens the room share page on top of it. -->
+      <div class="cont">
+        <a class="stretch" href={href('panel')} aria-label={tx('Continue flight: open the cockpit', '繼續航班：開啟駕駛艙')}></a>
         <div class="row">
           <span class="eyebrow">{tx('Continue flight', '繼續航班')}</span>
           {#if flight.code}<span class="code mono" aria-label={tx('Room code', '房間碼')}>{formatRoom(flight.code)}</span>{/if}
@@ -75,10 +77,10 @@
         </div>
         {#if flight.code}
           <!-- Others scan this to join the same flight. -->
-          <span class="qr"><QrCode text={joinUrl(flight.code)} size={92} label={tx('QR code to join this flight', '加入航班的 QR 碼')} /><small>{tx('Scan to join', '掃描加入')}</small></span>
+          <a class="qr" href={href('boarding')} aria-label={tx('Share this room', '分享此房間')}><QrCode text={joinUrl(flight.code)} size={92} label={tx('QR code to join this flight', '加入航班的 QR 碼')} /><small>{tx('Scan to join', '掃描加入')}</small></a>
         {/if}
         </div>
-      </a>
+      </div>
     {/if}
 
     {#if installAvailable() && !settings.installDismissed}
@@ -130,32 +132,41 @@
   .grow { flex: 1; }
   .hero { margin: 0 16px; height: 188px; border-radius: 22px; background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 14px #0001; }
   .lockup { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--title); }
-  .rule { align-self: stretch; min-width: 128px; height: 2px; background: var(--title); }
-  .rule.top { position: relative; margin-bottom: 4px; }
-  .rule.top::after { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 6px solid var(--title); border-bottom: 0; }
+  .rtop, .fanrow { align-self: stretch; margin: 0 -30px; display: flex; align-items: center; }
+  .rtop { gap: 4px; margin-bottom: 4px; align-items: flex-start; }
+  /* Each rule tapers to a point at its outer end. */
+  .rtop i, .fanrow i { flex: 1; height: 4px; background: var(--title); }
+  .rtop i:first-child, .fanrow i:first-child { clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); }
+  .rtop i:last-child, .fanrow i:last-child { clip-path: polygon(0 0, 100% 45%, 100% 55%, 0 100%); }
+  .rtop b { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid var(--title); }
+  .fanrow { gap: 8px; margin-top: 2px; }
+  .fanrow i { height: 3px; }
+  :global(:root[lang='zh-Hant']) .fan { letter-spacing: 0.06em; }
+  :global(:root[lang='zh-Hant']) h1 { font-size: 2.6rem; }
   .sky { font: 900 1.45rem/1 var(--font); letter-spacing: 0.02em; }
   .fan { font: 800 0.62rem var(--font); letter-spacing: 0.16em; }
   h1 { position: relative; margin-top: 10px; font: italic 900 2.9rem/0.92 var(--font); color: var(--title); }
   /* EFB: electronic flight bag, the tablet pilots carry; set right after the last word. */
   .efb { position: absolute; left: 100%; top: 0.1em; margin-left: 0.4em; padding: 0.12em 0.32em; border: 2px solid var(--title); border-radius: 6px; font: 800 0.3em/1 var(--font); font-style: normal; letter-spacing: 0.08em; }
 
-  .cont { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line), 0 4px 14px #0001; }
+  .cont { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line), 0 4px 14px #0001; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .row.start { justify-content: flex-start; }
-  .body { display: flex; gap: 12px; align-items: stretch; }
-  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .qr { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .body { display: flex; gap: 10px; align-items: stretch; }
+  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .stretch { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .qr { position: relative; z-index: 2; text-decoration: none; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 6px 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
   .qr small { font: 700 0.62rem/1.2 var(--font); color: var(--muted); letter-spacing: 0.04em; }
   .code { font: 700 0.85rem var(--mono); color: var(--title); letter-spacing: 0.1em; }
   .ap { padding: 5px 12px; border-radius: 8px; font: 900 1rem var(--font); color: #fff; }
   .nm { font: 800 1.15rem var(--font); color: var(--ink); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, #fff); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stats span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, #fff); }
   .stats b { font: 800 0.62rem/1.3 var(--font); letter-spacing: 0.1em; color: var(--c); }
   .stats i { font: 700 1.45rem/1.1 var(--mono); font-style: normal; }
   .stats small { font-size: 0.8rem; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  .foot2 { align-items: flex-end; }
+  .foot2 { align-items: center; }
   .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: var(--accent); color: #fff; font: 800 0.72rem/1.3 var(--font); letter-spacing: 0.1em; }
   .log { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .logrow { display: flex; align-items: baseline; justify-content: space-between; text-decoration: none; color: inherit; }
