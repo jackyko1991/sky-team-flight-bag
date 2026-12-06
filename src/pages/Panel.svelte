@@ -80,15 +80,50 @@
     const c = onTab ? (turn!.includes(p) ? TURN_OK : TURN_NO) : Math.abs(a) === 45 ? '#ff5a4f' : Math.abs(a) === 30 ? '#f6c343' : '#fff';
     return { x1: 191 + r0 * Math.sin(rad), y1: 142 - r0 * Math.cos(rad), x2: 191 + r1 * Math.sin(rad), y2: 142 - r1 * Math.cos(rad), c, w: onTab ? 4 : 2 };
   }));
-  /** Radar: a small Turn tab beside each screen that has one (k = spaces ahead, 0 = current). */
+  /** Turn marks ahead sit TAB_OFF px outside their ring (clear of the Airplane diamonds on it), TAB_SP px apart along it. */
+  const TIGHT = (): boolean => RING < 24;
+  const tabOff = (): number => Math.min(12, RING * 0.5), TAB_SP = 11;
+  const DEG = 180 / Math.PI;
+  /** Degrees between two turn marks on ring k. */
+  const tabStep = (k: number): number => (TAB_SP / (k * RING + tabOff())) * DEG;
+  /** Angle (deg) where ring k's turn band ends, either side of the track line. */
+  const tabEnd = (k: number): number => 2.5 * tabStep(k);
+  /** Radar Turn tabs (k = spaces ahead, 0 = Current Position): marks −2 … +2 left to right. */
   const turnTabs = $derived.by(() => {
-    const out: { k: number; x0: number; y: number; marks: { x: number; ok: boolean; mid: boolean }[] }[] = [];
+    const out: { k: number; band: string | null; x0: number; y: number; marks: { key: number; x: number; y: number; rot: number; ok: boolean; mid: boolean }[] }[] = [];
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const t = turnAt(s, s.pos + k);
-      if (t) { const x0 = k === 0 ? -68 : -52; out.push({ k, x0, y: k === 0 ? 0 : -k * RING, marks: [-2, -1, 0, 1, 2].map((p, i) => ({ x: x0 + 6 + i * 9, ok: t.includes(p), mid: p === 0 })) }); }
+      // Close rings (range 6 and 8): turn marks for the next two spaces only, so they never sit on the next ring's diamonds.
+      if (!t || (TIGHT() && k > 2)) continue;
+      if (k === 0) {
+        out.push({ k, band: null, x0: -68, y: 0, marks: [-2, -1, 0, 1, 2].map((p, i) => ({ key: p, x: -62 + i * 9, y: 0, rot: 0, ok: t.includes(p), mid: p === 0 })) });
+      } else {
+        const r = k * RING + tabOff(), st = tabStep(k);
+        out.push({ k, band: arc(r, -tabEnd(k), tabEnd(k)), x0: 0, y: -k * RING, marks: [-2, -1, 0, 1, 2].map((p) => {
+          const [x, y] = pol(r, p * st);
+          return { key: p, x, y, rot: p * st, ok: t.includes(p), mid: p === 0 };
+        }) });
+      }
     }
     return out;
   });
+  /** Airplane diamonds on ring k: count of them spread evenly along the arc, centred on the track line. */
+  const GAP = 20;
+  const planeAt = (k: number, i: number, count: number): { x: number; y: number } => {
+    const r = k * RING, step = (GAP / r) * DEG;
+    const a = Math.max(-(HALF - 4), Math.min(HALF - 4, (i - (count - 1) / 2) * step));
+    const [x, y] = pol(r, a);
+    return { x, y };
+  };
+  /** Traffic die icons on ring k: along the arc, left of that ring's diamonds. */
+  const iconAt = (k: number, m: number, planes: number): { x: number; y: number } => {
+    const r = k * RING, step = (GAP / r) * DEG;
+    const a = Math.max(-(HALF - 4), -((planes ? ((planes - 1) / 2) * step + step * 0.8 : step * 0.6) + m * (13 / r) * DEG));
+    const [x, y] = pol(r, a);
+    return { x, y };
+  };
+  /** Diamonds drawn on ring k, counting the TFC preview when it joins that row. */
+  const rowCount = (k: number): number => (s.traffic[s.pos + k] ?? 0) + (k === ghostK ? 1 : 0);
   const axisTxt = $derived((s.axis > 0 ? 'R' : s.axis < 0 ? 'L' : '') + Math.abs(s.axis));
   const fma = $derived([
     final
@@ -112,7 +147,7 @@
   const RING = $derived(RMAX / s.range);
   const rings = $derived(Array.from({ length: s.range }, (_, i) => i + 1).map((k) => {
     const [lx, ly] = pol(k * RING, -HALF);
-    const hit = turnTabs.some((t) => lx - 2 > t.x0 && lx - 10 < t.x0 + 48 && ly + 4 > t.y - 8 && ly - 4 < t.y + 8);
+    const hit = turnTabs.some((t) => t.marks.some((m) => Math.hypot(m.x - lx, m.y - ly) < 14));
     return { d: arc(k * RING, -HALF, HALF), dash: k === s.range ? '' : '4 4', lx: lx - 2, ly: ly + 4, label: hit || (s.range > 4 && k % 2) ? '' : String(k) };
   }));
   const rose = (() => {
@@ -129,14 +164,17 @@
   const togo = $derived(toGo(s));
   const CALLS = ['SKY', 'TMA', 'ORC', 'BLU'];
   const tgts = $derived.by(() => {
-    const out: { key: string; x: number; y: number; c: string; lx: number; call: string; sub: string; index: number }[] = [];
+    const out: { key: string; x: number; y: number; c: string; lx: number; ly: number; call: string; sub: string; index: number }[] = [];
     // k = 0: Airplane tokens on the Current Position screen (a collision if you advance).
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const n = s.traffic[s.pos + k] ?? 0;
+      const count = rowCount(k);
       for (let m = 0; m < n; m++) {
-        // Diamonds run right from the centreline (the left side holds Turn tabs); one label per space, after the last.
-        const x = k === 0 ? 24 + m * 22 : m * 22, y = -k * RING, near = k <= 1, last = m === n - 1;
-        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10 + (k === ghostK ? 22 : 0), call: last && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (k === 0 ? 'ON POS' : near ? 'NEXT' : String(k)) + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
+        // Every Airplane token is its own diamond; one label per space, right of the row (the TFC preview takes the last slot).
+        const p = k === 0 ? { x: 24 + m * 22, y: 0 } : planeAt(k, m, count), near = k <= 1, last = m === n - 1;
+        const lp = k === 0 ? { x: 24 + (count - 1) * 22, y: 0 } : planeAt(k, count - 1, count);
+        const { x, y } = p;
+        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: lp.x + 10, ly: lp.y, call: last && n === 1 && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) : '', sub: last && !(TIGHT() && k > 0 && k <= 2 && turnAt(s, s.pos + k)) ? (k === 0 ? 'ON POS' : near ? 'NEXT' : String(k)) : '', index: s.pos + k });
       }
     }
     return out;
@@ -146,8 +184,8 @@
     const out: { key: string; x: number; y: number }[] = [];
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const n = s.trafficDice[s.pos + k] ?? 0;
-      const tabbed = !!turnAt(s, s.pos + k), x0 = k === 0 ? (tabbed ? -80 : -24) : tabbed ? -62 : -12;
-      for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, x: x0 - m * 13, y: k === 0 ? 0 : -k * RING });
+      const tabbed = !!turnAt(s, s.pos + k), x0 = tabbed ? -80 : -24;
+      for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, ...(k === 0 ? { x: x0 - m * 13, y: 0 } : iconAt(k, m, rowCount(k))) });
     }
     return out;
   });
@@ -176,7 +214,7 @@
     const k = ghostK, n = s.traffic[s.pos + k] ?? 0;
     if (k > s.range) return { out: true, k, x: 0, y: -s.range * RING - 10 };
     // The next diamond in that space's row; the row's label moves past it.
-    return { out: false, k, x: (k === 0 ? 24 : 0) + n * 22, y: -k * RING };
+    return { out: false, k, ...(k === 0 ? { x: 24 + n * 22, y: 0 } : planeAt(k, n, n + 1)) };
   });
 
   function act(patch: Parameters<typeof apply>[0], sound?: () => void): void {
@@ -239,6 +277,8 @@
   /** Reroll icon (24×24): two curved arrows around a die. */
   const RR_ARROWS = 'M4.2 10.5A8 8 0 0 1 17.6 5.4 M20 3.5v3.6h-3.6 M19.8 13.5A8 8 0 0 1 6.4 18.6 M4 20.5v-3.6h3.6';
   const first = $derived(firstPlayer(s));
+  /** Traffic icon glyph (centred, about 10 px): a small airplane on a dark tile. */
+  const TFC_PLANE = 'M0 -3.6 L0.7 -1 L3.6 0.6 L3.6 1.5 L0.7 0.8 L0.5 2.6 L1.6 3.4 L-1.6 3.4 L-0.5 2.6 L-0.7 0.8 L-3.6 1.5 L-3.6 0.6 L-0.7 -1 Z';
   const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 </script>
 
@@ -381,25 +421,26 @@
           {/if}
           {#each turnTabs as t (t.k)}
             <g aria-hidden="true">
-              <rect x={t.x0} y={t.y - 7} width="48" height="14" rx="3" fill="#f2f4f6" />
-              {#each t.marks as m (m.x)}
-                {#if m.ok}<path d="M{m.x - 3.2} {t.y - 3} h6.4 l-3.2 6 z" fill={m.mid ? '#1e2a22' : 'none'} stroke="#1f9a4a" stroke-width="1.3" stroke-linejoin="round" />
-                {:else}<path d="M{m.x - 2.6} {t.y - 2.6} l5.2 5.2 M{m.x + 2.6} {t.y - 2.6} l-5.2 5.2" stroke="#d8262c" stroke-width="1.8" stroke-linecap="round" />{/if}
+              {#each t.marks as m (m.key)}
+                <g transform="translate({m.x} {m.y}) rotate({m.rot}) scale({TIGHT() ? 0.8 : 1})">
+                  {#if m.ok}<path d="M-3.4 -3 h6.8 l-3.4 6 z" fill={m.mid ? TURN_OK : 'none'} stroke={TURN_OK} stroke-width="1.5" stroke-linejoin="round" />
+                  {:else}<path d="M-2.6 -2.6 l5.2 5.2 M2.6 -2.6 l-5.2 5.2" stroke={TURN_NO} stroke-width="1.8" stroke-linecap="round" />{/if}
+                </g>
               {/each}
             </g>
           {/each}
           {#each dice as d (d.key)}
             <g transform="translate({d.x} {d.y})" aria-hidden="true">
-              <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#11161c" stroke="#9aa6b2" stroke-width="1" />
-              <circle cx="-2" cy="-2" r="1" fill="#fff" /><circle cx="2" cy="2" r="1" fill="#fff" />
+              <rect x="-5.5" y="-5.5" width="11" height="11" rx="2" fill="#11161c" stroke="#9aa6b2" stroke-width="1" />
+              <path d={TFC_PLANE} fill="#fff" />
             </g>
           {/each}
           {#each tgts as t (t.key)}
             <g role="button" tabindex="0" aria-label="Clear traffic {t.call}" onclick={() => clear(t.index)} onkeydown={(e) => e.key === 'Enter' && clear(t.index)} style="cursor: pointer">
               <circle cx={t.x} cy={t.y} r="18" fill="transparent" />
-              <path d="M{t.x} {t.y - 7} L{t.x + 7} {t.y} L{t.x} {t.y + 7} L{t.x - 7} {t.y} Z" fill={t.c} />
-              <text x={t.lx} y={t.y - 2} fill="#ff4fd8" font-family="B612 Mono" font-size="10">{t.call}</text>
-              <text x={t.lx} y={t.call ? t.y + 9 : t.y + 3} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>
+              <path d="M{t.x} {t.y - 6.5} L{t.x + 6.5} {t.y} L{t.x} {t.y + 6.5} L{t.x - 6.5} {t.y} Z" fill={t.c} />
+              <text x={t.lx} y={t.ly - 2} fill="#ff4fd8" font-family="B612 Mono" font-size="10">{t.call}</text>
+              <text x={t.lx} y={t.call ? t.ly + 9 : t.ly + 3} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>
             </g>
           {/each}
           {#if ghost}
@@ -435,7 +476,7 @@
             <path d="M76 -18 l4 -4 l4 4 l-4 4 z" fill="#f6c343" /><text x="88" y="-15">AIRPLANE</text>
             <path d="M76 -6 l4 -4 l4 4 l-4 4 z" fill="#ff5a4f" /><text x="88" y="-3">NEXT SPACE</text>
             <rect x="78" y="3" width="4" height="9" fill="none" stroke="#fff" stroke-width="1.3" /><text x="88" y="10">AIRPORT</text>
-            <rect x="76" y="16" width="8" height="8" rx="1.5" fill="#11161c" stroke="#9aa6b2" /><text x="88" y="23">TRAFFIC ICON</text>
+            <g transform="translate(80 20)"><rect x="-5" y="-5" width="10" height="10" rx="1.5" fill="#11161c" stroke="#9aa6b2" /><path d={TFC_PLANE} fill="#fff" transform="scale(0.9)" /></g><text x="88" y="23">TRAFFIC ICON</text>
           </g>
         </svg>
       </div>
