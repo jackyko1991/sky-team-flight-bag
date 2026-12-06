@@ -1,15 +1,14 @@
 <script lang="ts">
-  import { activeModules, flight, lockedModules, toggleExtra } from '../app/flight.svelte';
+  import { flight, lockedModules } from '../app/flight.svelte';
   import { go } from '../app/router.svelte';
   import { GROUPS, MODULES, iconOf, type ModuleDef, type ModuleGroup } from '../data/modules';
   import { lt, tx } from '../i18n/i18n.svelte';
   import Sheet from './Sheet.svelte';
 
-  /** Module cards for some groups (a box page): open the panel or the rules sheet; switch extras on during a flight. */
+  /** Module cards for some groups (a box page): open the panel or the rules sheet. Extras are chosen in Pre-flight (Custom game), not here. */
   let { groups }: { groups: ModuleGroup[] } = $props();
   let info = $state<ModuleDef | null>(null);
 
-  const active = $derived(activeModules());
   const locked = $derived(lockedModules(flight.setup));
   function openModule(m: ModuleDef): void {
     if (m.page && m.group === 'official') go(m.page);
@@ -21,8 +20,7 @@
 
 <div class="grid">
   {#each list as m (m.id)}
-    {@const on = active.includes(m.id)}
-    {@const fixed = locked.includes(m.id)}
+    {@const on = locked.includes(m.id)}
     {@const soon = m.group !== 'official'}
     <article class="mod" class:on class:soon style="background: {groupOf(m.group).art}">
       <button class="hit" onclick={() => openModule(m)} aria-label={tx(`Open ${lt(m.name)}`, `開啟${lt(m.name)}`)}></button>
@@ -32,10 +30,7 @@
       <p>{lt(m.short)}</p>
       <div class="acts">
         <button class="i" onclick={() => (info = m)} aria-label={tx(`About ${lt(m.name)}`, `關於${lt(m.name)}`)}><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></button>
-        {#if soon}<span class="badge soonb">{tx('COMING SOON', '即將推出')}</span>{:else if on}<span class="badge">{fixed ? tx('ON THE CARD', '卡片指定') : tx('ADDED', '已加入')}</span>{/if}
-        {#if flight.setup && !fixed && !soon}
-          <button class="sw" role="switch" aria-checked={on} aria-label={tx(`${lt(m.name)} on this flight`, `本航班${lt(m.name)}`)} onclick={() => toggleExtra(m.id)}><span></span></button>
-        {/if}
+        {#if soon}<span class="badge soonb">{tx('COMING SOON', '即將推出')}</span>{:else if on}<span class="badge">{tx('ON THE CARD', '卡片指定')}</span>{/if}
       </div>
     </article>
   {/each}
@@ -58,7 +53,7 @@
 
 <style>
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-  .mod { position: relative; overflow: hidden; min-height: 190px; border-radius: 18px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 6px #0002; }
+  .mod { position: relative; overflow: hidden; min-height: 140px; border-radius: 18px; padding: 12px; color: #fff; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 2px 6px #0002; }
   .hit { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; border-radius: inherit; }
   .hit:focus-visible { outline: 3px solid var(--amber); }
   .mod > :not(.hit) { position: relative; pointer-events: none; }
@@ -66,19 +61,15 @@
   .mod > .ic { position: absolute; }
   .mod h2, .mod p { padding-right: 56px; }
   .acts { margin-top: auto; }
-  .sw { margin-left: auto; flex: none; width: 46px; height: 28px; border-radius: 14px; border: 0; padding: 3px; background: #0005; cursor: pointer; display: flex; }
-  .sw span { width: 22px; height: 22px; border-radius: 11px; background: #fff; transition: transform .2s; }
-  .sw[aria-checked='true'] { background: var(--amber); }
-  .sw[aria-checked='true'] span { transform: translateX(18px); }
   .mod.soon { filter: grayscale(1); opacity: 0.55; }
   .soonb { background: #0006; color: #fff; }
   .mod.on { box-shadow: 0 0 0 3px var(--amber), 0 4px 12px #0003; }
   .ic { position: absolute; right: 10px; top: 10px; width: 52px; height: 52px; opacity: 0.35; }
   .grp { font: 800 0.6rem var(--font); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
   h2 { margin: 0; font: italic 900 1.25rem/1.05 var(--font); text-shadow: 0 1px 3px #0004; }
-  .mod p { flex: 1; font: 600 0.75rem/1.3 var(--font); }
+  .mod p { flex: 1; margin: 0; font: 600 0.75rem/1.3 var(--font); }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .i { width: 32px; height: 32px; border: 0; border-radius: 16px; background: #ffffff33; color: #fff; font-size: 1.25rem; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .i { width: 28px; height: 28px; border: 0; border-radius: 16px; background: #ffffff33; color: #fff; font-size: 1.25rem; cursor: pointer; display: grid; place-items: center; padding: 0; }
   .badge { padding: 3px 7px; border-radius: 7px; background: #ffffff; color: var(--ink); font: 800 0.58rem var(--font); letter-spacing: 0.06em; }
   .sheet-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px; }
   .sh { display: flex; align-items: center; gap: 10px; }
