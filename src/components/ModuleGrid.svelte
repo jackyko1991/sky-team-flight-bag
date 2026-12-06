@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { flight, lockedModules } from '../app/flight.svelte';
   import { go } from '../app/router.svelte';
   import { GROUPS, MODULES, iconOf, type ModuleDef, type ModuleGroup } from '../data/modules';
   import { lt, tx } from '../i18n/i18n.svelte';
@@ -9,7 +8,6 @@
   let { groups }: { groups: ModuleGroup[] } = $props();
   let info = $state<ModuleDef | null>(null);
 
-  const locked = $derived(lockedModules(flight.setup));
   function openModule(m: ModuleDef): void {
     if (m.page && m.group === 'official') go(m.page);
     else info = m;
@@ -20,9 +18,8 @@
 
 <div class="grid">
   {#each list as m (m.id)}
-    {@const on = locked.includes(m.id)}
     {@const soon = m.group !== 'official'}
-    <article class="mod" class:on class:soon style="background: {groupOf(m.group).art}">
+    <article class="mod" class:soon style="background: {groupOf(m.group).art}">
       <button class="hit" onclick={() => openModule(m)} aria-label={tx(`Open ${lt(m.name)}`, `開啟${lt(m.name)}`)}></button>
       <img src={iconOf(m.id)} alt="" width="64" height="64" class="ic" />
       <span class="grp">{lt(groupOf(m.group).name)}{m.label ? ` · ${m.label}` : ''}</span>
@@ -30,7 +27,7 @@
       <p>{lt(m.short)}</p>
       <div class="acts">
         <button class="i" onclick={() => (info = m)} aria-label={tx(`About ${lt(m.name)}`, `關於${lt(m.name)}`)}><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></button>
-        {#if soon}<span class="badge soonb">{tx('COMING SOON', '即將推出')}</span>{:else if on}<span class="badge">{tx('ON THE CARD', '卡片指定')}</span>{/if}
+        {#if soon}<span class="badge soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
       </div>
     </article>
   {/each}
@@ -63,7 +60,6 @@
   .acts { margin-top: auto; }
   .mod.soon { filter: grayscale(1); opacity: 0.55; }
   .soonb { background: #0006; color: #fff; }
-  .mod.on { box-shadow: 0 0 0 3px var(--amber), 0 4px 12px #0003; }
   .ic { position: absolute; right: 10px; top: 10px; width: 52px; height: 52px; opacity: 0.35; }
   .grp { font: 800 0.6rem var(--font); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
   h2 { margin: 0; font: italic 900 1.25rem/1.05 var(--font); text-shadow: 0 1px 3px #0004; }
