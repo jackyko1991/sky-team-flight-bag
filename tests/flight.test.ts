@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, type FlightState } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -150,7 +150,7 @@ describe('Advance the Approach Track (Collision / Overshoot)', () => {
 
   it('overshoots only from the Airport', () => {
     expect(fly({ ...base(), pos: 3 }, false).pos).toBe(4);
-    expect(fly({ ...base(), pos: 4 }, false).msg).toBe('OVERSHOOT');
+    expect(fly({ ...base(), pos: 4 }, false).msg).toBe('HOLDING · REDUCE SPEED');
     expect(fly({ ...base(), pos: 3, engB: 6, engO: 6 }, false).msg).toBe('OVERSHOOT');
   });
 });
@@ -176,5 +176,42 @@ describe('Reroll tokens and first player (Altitude Track)', () => {
     const s = newFlight();
     expect(firstPlayer(s)).toBe('pilot');
     expect(firstPlayer({ ...s, ...endRound(s) })).toBe('copilot');
+  });
+});
+
+describe('End of round and final round', () => {
+  const at = (round: number, pos: number): FlightState => ({ ...newFlight({ spaces: 6 }), round, pos });
+  it('reaching altitude 0 short of the Airport loses the game', () => {
+    const p = endRound(at(6, 4));
+    expect(p.outcome).toBe('crashed');
+    expect(p.msg).toBe('CRASH · SHORT OF AIRPORT');
+  });
+  it('reaching altitude 0 at the Airport starts the final round; no advance in it', () => {
+    const s = { ...at(6, 6), ...endRound(at(6, 6)) };
+    expect(s.outcome).toBeUndefined();
+    expect(profile(s)).toBe('final');
+    expect(fly(s, false).msg).toBe('FINAL ROUND · NO ADVANCE');
+    expect(annunciate({ ...s, msg: null, gear: 3, flaps: 4, brakes: 1 }, false).text).toBe('FINAL · OVERRUN RISK');
+  });
+  it('at the Airport too soon: holding, no advance', () => {
+    expect(profile(at(3, 6))).toBe('holding');
+    expect(fly(at(3, 6), false).msg).toBe('HOLDING · REDUCE SPEED');
+    expect(annunciate(at(3, 6), false).text).toBe('HOLDING · REDUCE SPEED');
+  });
+  it('profile: behind when more spaces than rounds, unreachable past two per round', () => {
+    expect(profile(at(5, 3))).toBe('behind');
+    expect(profile(at(6, 3))).toBe('unreachable');
+    expect(profile(at(1, 1))).toBe('on');
+  });
+  it('Gear and Flaps move the Aerodynamics markers; landing check A–D', () => {
+    let s = at(7, 6);
+    s = { ...s, ...setSwitches(s, 'gear', 3) };
+    s = { ...s, ...setSwitches(s, 'flaps', 4) };
+    expect([s.blue, s.orange]).toEqual([8, 13]);
+    s = { ...s, ...setSwitches(s, 'gear', 1) };
+    expect(s.blue).toBe(6);
+    s = { ...s, ...setSwitches(s, 'gear', 3), brakes: 3, engB: 2, engO: 3 };
+    expect(landingChecks(s, false).every((c) => c.ok)).toBe(true);
+    expect(landingChecks({ ...s, brakes: 2 }, false).find((c) => c.id === 'D')?.ok).toBe(false);
   });
 });
