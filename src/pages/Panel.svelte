@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { apply, flight, flightTitle, hasModule, roomData, setView, undo } from '../app/flight.svelte';
+  import { activeModules, apply, flight, flightTitle, hasModule, roomData, setView, undo } from '../app/flight.svelte';
   import { formatRoom, matchCode } from '../engine/room';
   import { timer as rtTimer } from '../app/timer.svelte';
   import { href, ui } from '../app/router.svelte';
@@ -9,9 +9,9 @@
   import {
     altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, moves, rollTraffic, rounds,
     RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound, spendReroll, firstPlayer,
-    setSwitches, landingChecks, profile, brakeValue, BRAKE_NAMES,
+    setSwitches, landingChecks, profile, brakeValue, BRAKE_NAMES, leakLoss,
   } from '../engine/flight';
-  import { iconOf } from '../data/modules';
+  import { iconOf, moduleById } from '../data/modules';
   import { progress } from '../app/progress.svelte';
   import { tx } from '../i18n/i18n.svelte';
   import LangToggle from '../components/LangToggle.svelte';
@@ -48,6 +48,19 @@
   const brkName = $derived(ice && (s.brakes ?? 0) === 3 ? 'PAST 5' : (BRAKE_NAMES[s.brakes ?? 0] as string));
   /** Systems sheet (Landing Gear, Flaps, Brakes) and the landing check. */
   let sysOpen = $state(false);
+  /** Fuel sheet: set the gauge from the panel, like the Systems switches (the Kerosene page stays for a second device). */
+  let fuelOpen = $state(false);
+  /** Where Kerosene is played, from the Pre-flight device plan: 'DEV n' (its own screen), 'BOARD' (printed) or '' (this panel). */
+  const fuelWhere = $derived.by(() => {
+    const set = flight.setup;
+    if (!set || !fuelOn) return '';
+    const k = hasModule('leak') ? 'leak' : 'kerosene';
+    if (set.printed.includes(k)) return 'BOARD';
+    const digital = activeModules(set).filter((m) => moduleById(m)?.panel && !set.printed.includes(m));
+    const i = digital.indexOf(k);
+    return i >= 0 && i < set.devices - 1 ? `DEV ${i + 2}` : '';
+  });
+  const burn = (n: number): void => act({ fuel: Math.max(0, Math.min(20, s.fuel - n)), msg: null }, click);
   let landOpen = $state(false);
   const checks = $derived(landingChecks(s, windOn));
   const CHECK_TXT: Record<string, [string, string]> = {
@@ -517,9 +530,9 @@
         <span class="sv" style="color: {(s.brakes ?? 0) ? '#39c8f0' : '#9aa6b2'}">{brkName}</span>
       </button>
       <!-- Every cockpit has the fuel gauge; it is greyed out when the scenario has no Kerosene. -->
-      <svelte:element this={fuelOn ? 'a' : 'div'} class="glass fuel" class:off={!fuelOn} href={fuelOn ? href('kerosene') : undefined}
-        aria-label={fuelOn ? `Kerosene ${s.fuel} of 20${hasModule('leak') ? ', leaking' : ''}` : tx('Fuel: not used in this scenario', '燃油：此情境不使用')}>
-          <span class="fl"><img src={iconOf(hasModule('leak') ? 'leak' : 'kerosene')} alt="" width="18" height="18" />FUEL{#if hasModule('leak')}<em class="lk">LEAK</em>{/if}</span>
+      <svelte:element this={fuelOn ? 'button' : 'div'} class="glass fuel" class:off={!fuelOn} onclick={fuelOn ? () => (fuelOpen = true) : undefined} role={fuelOn ? undefined : 'img'}
+        aria-label={fuelOn ? tx(`Kerosene ${s.fuel} of 20${hasModule('leak') ? ', leaking' : ''}. Tap to change`, `燃油 ${s.fuel}/20${hasModule('leak') ? '，洩漏中' : ''}。點一下更改`) : tx('Fuel: not used in this scenario', '燃油：此情境不使用')}>
+          <span class="fl">FUEL{#if hasModule('leak')}<em class="lk">LEAK</em>{/if}</span>
           <svg width="30" height="96" viewBox="0 0 30 206" preserveAspectRatio="none" aria-hidden="true">
             <defs><linearGradient id="fuelg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa83a" /><stop offset=".35" stop-color="#e8d33a" /><stop offset=".7" stop-color="#ee6a2a" /><stop offset="1" stop-color="#d8262c" /></linearGradient></defs>
             <rect x="7" y="2" width="16" height="202" rx="4" fill="url(#fuelg)" />
@@ -528,6 +541,7 @@
             <path d="M2 {2 + 202 * (1 - s.fuel / 20)} l6 -5 v10 z M28 {2 + 202 * (1 - s.fuel / 20)} l-6 -5 v10 z" fill="#fff" />
           </svg>
           <span class="mono fv" style="color: {fuelOn && s.fuel <= 6 ? '#ff5a4f' : '#fff'}">{fuelOn ? s.fuel : 'OFF'}</span>
+          {#if fuelWhere}<span class="dv">{fuelWhere}</span>{/if}
       </svelte:element>
       </div>
     </div>
@@ -609,6 +623,22 @@
   <span class="syslbl">{ice ? tx('ICE BRAKES', '冰面煞車') : tx('BRAKES', '煞車')}</span>
   <div class="sysrow" role="group" aria-label={tx('Brakes', '煞車')}>
     {#each [0, 1, 2, 3] as n (n)}<button aria-pressed={(s.brakes ?? 0) === n} onclick={() => act({ brakes: n, msg: null }, click)}>{ice && n === 3 ? 'PAST 5' : BRAKE_NAMES[n]}<small>{n === 0 ? tx('none', '未放') : ice ? `${n}/3` : `< ${[0, 2, 4, 6][n]}`}</small></button>{/each}
+  </div>
+</Sheet>
+
+<Sheet dark open={fuelOpen} onclose={() => (fuelOpen = false)} label={tx('Kerosene', '燃油')}>
+  <h2 class="title">{hasModule('leak') ? tx('KEROSENE · LEAK', '燃油 · 洩漏') : tx('KEROSENE', '燃油')} <span class="mono fuelnow" style="color: {s.fuel <= 6 ? '#ff5a4f' : '#49d17d'}">{s.fuel}/20</span></h2>
+  <p class="small muted">{hasModule('leak') ? tx('Lose the die you place on Kerosene; with no die there, lose the engine gap + 1.', '扣掉放在燃油上的骰值；沒放骰時扣引擎差 + 1。') : tx('Lose the value of the die you place on Kerosene.', '扣掉放在燃油上的骰值。')}</p>
+  <span class="syslbl">{tx('DIE ON KEROSENE', '燃油上的骰子')}</span>
+  <div class="sysrow" role="group" aria-label={tx('Die on Kerosene', '燃油上的骰子')}>
+    {#each [1, 2, 3, 4, 5, 6] as n (n)}<button onclick={() => burn(n)}>{n}<small>−{n}</small></button>{/each}
+    {#if hasModule('leak')}<button onclick={() => burn(leakLoss(s))}>{tx('NO DIE', '無骰')}<small>−{leakLoss(s)}</small></button>{/if}
+  </div>
+  <span class="syslbl">{tx('ADJUST', '調整')}</span>
+  <div class="sysrow" role="group" aria-label={tx('Adjust fuel', '調整燃油')}>
+    <button onclick={() => burn(1)}>−1<small>{tx('fix', '修正')}</small></button>
+    <button onclick={() => burn(-1)}>+1<small>{tx('fix', '修正')}</small></button>
+    <button onclick={() => burn(s.fuel - 20)}>20<small>{tx('refuel', '加滿')}</small></button>
   </div>
 </Sheet>
 
@@ -697,6 +727,8 @@
   .sys { border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0 6px; color: #fff; }
   .sl { font: 700 8.5px var(--cockpit); color: #cfd8e0; letter-spacing: 0.06em; margin-top: 2px; }
   .sv { font: 700 11px var(--mono); line-height: 1; }
+  .fuelnow { margin-left: 8px; font-size: 0.9em; }
+  button.fuel { border: 0; font: inherit; color: inherit; cursor: pointer; }
   .sysrow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
   .sysrow button { min-height: 44px; border-radius: 9px; border: 1.5px solid #56626e; background: #11161c; color: #e8eef3; font: 700 13px var(--mono); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
   .sysrow button small { font: 600 10px var(--font); color: #9fb0c0; }
@@ -712,6 +744,7 @@
   .landacts .no { background: #e5383b; color: #fff; }
   .fl { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 9.5px var(--cockpit); color: #cfd8e0; }
   .fv { font: 700 15px var(--mono); }
+  .dv { font: 800 9px var(--cockpit); color: #39c8f0; letter-spacing: 0.06em; }
   .lk { font: 800 8px var(--cockpit); font-style: normal; color: #1a1206; background: #f6c343; border-radius: 3px; padding: 1px 4px; letter-spacing: 0.06em; }
 
   .strip { display: flex; gap: 5px; align-items: stretch; height: 40px; }

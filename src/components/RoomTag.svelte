@@ -5,11 +5,12 @@
   import { tx } from '../i18n/i18n.svelte';
 
   /** Shown on module pages so players can see which flight (room) this device is on. */
-  let { dark = false }: { dark?: boolean } = $props();
+  /** inline: no page padding, for placing inside a card. */
+  let { dark = false, inline = false }: { dark?: boolean; inline?: boolean } = $props();
 </script>
 
 {#if flight.code}
-  <div class="bar">
+  <div class="bar" class:inline>
     <a class="tag" class:dark href={href('boarding')} aria-label={tx(`Room ${formatRoom(flight.code)}, match ${matchCode(flight.code, roomData)}`, `房間 ${formatRoom(flight.code)}，比對碼 ${matchCode(flight.code, roomData)}`)}>
       <span class="dot" aria-hidden="true"></span>
       <span class="lbl">{tx('ROOM', '房間')}</span>
@@ -21,6 +22,7 @@
 
 <style>
   .bar { display: flex; padding: 0 16px calc(12px + var(--safe-b)); }
+  .bar.inline { padding: 0; justify-content: center; }
   .tag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); text-decoration: none; font: 700 0.78rem var(--mono); }
   .tag.dark { background: #0e2550; box-shadow: inset 0 0 0 1.5px #39c8f066; color: #e7f7fd; }
   .dot { width: 8px; height: 8px; border-radius: 4px; background: #49d17d; box-shadow: 0 0 0 3px #49d17d33; }

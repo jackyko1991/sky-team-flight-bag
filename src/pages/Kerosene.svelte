@@ -71,6 +71,7 @@
 
     <section class="ctl">
       <div class="left">
+        {#if flight.code}<span class="roomtop"><RoomTag inline /></span>{/if}
         <span class="eyebrow">{tx('Fuel left', '剩餘燃油')}</span>
         <span class="big mono" class:low class:out>{fuel}</span>
         {#if leak}<span class="leakb">{tx('LEAK', '洩漏中')}</span>{/if}
@@ -108,7 +109,6 @@
       </p>
     </section>
   </main>
-  <RoomTag />
 </div>
 
 <style>
@@ -131,6 +131,7 @@
   @media (prefers-reduced-motion: reduce) { .slider, .delta, .shade { transition: none; } }
 
   .ctl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-self: stretch; }
+  .roomtop { align-self: stretch; display: flex; justify-content: center; margin-bottom: 8px; }
   .left { background: #fff; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--line); padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .big { font: 700 56px/1 var(--mono); color: var(--ink); }
   .big.low { color: #ee6a2a; }
