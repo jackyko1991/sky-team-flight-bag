@@ -22,6 +22,19 @@
   const mods = $derived(res?.ok ? activeModules(res.setup) : []);
   const title = $derived(res?.ok ? flightTitle(res.setup) : null);
 
+  /** Dashes appear as you type: XXXX-XXXX-XXXXX, with none trailing while a group is unfinished. */
+  function dashed(v: string): string {
+    const c = v.replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 13);
+    return [c.slice(0, 4), c.slice(4, 8), c.slice(8)].filter(Boolean).join('-');
+  }
+  function onType(e: Event): void {
+    const el = e.currentTarget as HTMLInputElement;
+    const atEnd = el.selectionStart === el.value.length;
+    typed = dashed(el.value);
+    el.value = typed;
+    if (atEnd) el.setSelectionRange(typed.length, typed.length);
+  }
+
   let scanning = $state(false);
   /** A scanned QR holds the join link (…#/join/CODE); a bare code works too. */
   function scanned(text: string): void {
@@ -49,7 +62,7 @@
   <PageHeader title={tx('JOIN FLIGHT', '加入航班')} back="" />
   <main class="page-body">
     <label class="lbl" for="room">{tx('Room code from the host’s Boarding screen', '主機登機畫面上的房間代碼')}</label>
-    <input id="room" class="mono" bind:value={typed} placeholder="XXXX-XXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="18" />
+    <input id="room" class="mono" value={typed} oninput={onType} placeholder="XXXX-XXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="18" />
     <button class="btn scanbtn" onclick={() => (scanning = true)}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg>
       {tx('Scan QR code', '掃描 QR 碼')}
