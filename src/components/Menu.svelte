@@ -74,11 +74,11 @@
         <p class="ios small">{tx('In Safari, tap Share, then Add to Home Screen.', '在 Safari 按「分享」，再選「加入主畫面」。')}</p>
       {/if}
     {/if}
-    <a class="coffee" href="https://buymeacoffee.com/jackyko1991" target="_blank" rel="noreferrer">☕ {tx('Buy me a coffee', '請我喝杯咖啡')}</a>
     <div class="row">
       <a href={href('settings')}>{tx('Settings', '設定')}</a>
       <a href={href('settings/about')}>{tx('About', '關於')}</a>
     </div>
+    <a class="coffee" href="https://buymeacoffee.com/jackyko1991" target="_blank" rel="noreferrer">☕ {tx('Buy me a coffee', '請我喝杯咖啡')}</a>
   </div>
 </nav>
 
