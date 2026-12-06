@@ -107,11 +107,12 @@
   .item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font: 700 0.95rem var(--font); }
   .item span:first-of-type { flex: 1; }
   .item.sub { min-height: 40px; padding-left: 26px; font-size: 0.85rem; }
-  .item.on { background: #26313c; color: #fff; }
+  /* Current page: a light tint and an accent bar, not a heavy dark fill. */
+  .item.on { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--accent); }
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
-  .item.on .tag { color: #9fb0c0; }
+
   .bx { flex: none; border-radius: 6px; }
-  .rc { white-space: nowrap; font: 700 0.9rem var(--mono); letter-spacing: 0.06em; }
+  .rc { white-space: nowrap; font-family: var(--mono); font-size: 0.95rem; letter-spacing: 0.04em; }
   .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--paper-2); color: var(--muted); font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
   .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }
