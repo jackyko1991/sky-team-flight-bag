@@ -3,6 +3,8 @@
   import { activeModules, flight } from '../app/flight.svelte';
   import { install, installAvailable, promptInstall } from '../app/install.svelte';
   import { moduleById, iconOf } from '../data/modules';
+  import { BOXES } from '../data/boxes';
+  import { formatRoom } from '../engine/room';
   import { lt, tx } from '../i18n/i18n.svelte';
 
   const here = $derived(route.parts[0] ?? '');
@@ -19,12 +21,24 @@
 <div class="scrim" class:open={ui.menu} onclick={() => (ui.menu = false)} aria-hidden="true"></div>
 <nav class="drawer" class:open={ui.menu} aria-label={tx('Main menu', '主選單')} inert={!ui.menu}>
   <a class="brand" href={href('')} aria-label={tx('Flight Bag home', 'Flight Bag 首頁')} onclick={() => (ui.menu = false)}>
-    <span class="lock">SKY TEAM · FAN COMPANION APP</span>
-    <span class="name">FLIGHT BAG</span>
+    <span class="lock">SKY TEAM · {tx('FAN COMPANION APP', '粉絲輔助 App')}</span>
+    <span class="name">{tx('FLIGHT BAG', '電子飛行包')}<span class="efb">EFB</span></span>
   </a>
   <div class="items">
     <span class="eyebrow">{tx('Fly', '飛行')}</span>
-    <a href={href('panel')} class="item" class:on={here === 'panel'}>
+    <a href={href('new')} class="item" class:on={here === 'new' || here === 'scenarios'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <span>{tx('New flight', '新航班')}</span>
+    </a>
+    {#if flight.code}
+      <!-- The current room: tap for the QR code so others can join. -->
+      <button class="item roomitem" onclick={() => { ui.menu = false; ui.room = true; }} aria-label={tx(`Room code ${formatRoom(flight.code)}, show QR to join`, `房間代碼 ${formatRoom(flight.code)}，顯示加入 QR 碼`)}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" /></svg>
+        <span class="rc mono">{formatRoom(flight.code)}</span>
+        <span class="tag">{tx('ROOM', '房間')}</span>
+      </button>
+    {/if}
+    <a href={href('panel')} class="item" class:sub={!!flight.code} class:on={here === 'panel'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
       <span>{tx('Flight panel', '飛行儀表')}</span>
       {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
@@ -35,32 +49,19 @@
         <span>{lt(m!.name)}</span>
       </a>
     {/each}
-    <a href={href('new')} class="item" class:on={here === 'new'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-      <span>{tx('New flight', '新航班')}</span>
+    <span class="eyebrow">{tx('Boxes', '盒裝與變體')}</span>
+    <a href={href('box')} class="item" class:on={here === 'box' && !route.parts[1]}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></svg>
+      <span>{tx('All boxes', '全部盒裝與變體')}</span>
     </a>
-    <a href={href('modules')} class="item" class:on={here === 'modules'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
-      <span>{tx('Modules', '模組')}</span>
-      {#if mods.length}<span class="badge mono">{mods.length} ON</span>{/if}
-    </a>
-    <a href={href('scenarios')} class="item" class:on={here === 'scenarios'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2" /><path d="M8 21h10a2 2 0 0 0 2-2V7" /></svg>
-      <span>{tx('Scenarios', '情境卡')}</span>
-    </a>
-    <a href={href('solo')} class="item" class:on={here === 'solo'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f08a24" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.2" fill="#f08a24" /><circle cx="15" cy="15" r="1.2" fill="#f08a24" /></svg>
-      <span>{tx('Solo partner', '單人夥伴')}</span>
-    </a>
-    <span class="eyebrow">{tx('Learn', '學習')}</span>
-    <a href={href('rules')} class="item" class:on={here === 'rules'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" /><path d="M9 10h6M9 14h6" /></svg>
-      <span>{tx('Rules & links', '規則與連結')}</span>
-    </a>
-    <a href={href('rules/print')} class="item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></svg>
-      <span>{tx('Printing tips', '列印提示')}</span>
-    </a>
+    {#each BOXES as b (b.key)}
+      <a href={href(`box/${b.key}`)} class="item sub" class:soon={!b.ready} class:on={here === 'box' && route.parts[1] === b.key}>
+        <img class="bx" src={iconOf(b.icon)} alt="" width="22" height="22" style="box-shadow: 0 0 0 2px {b.art.match(/#[0-9a-f]{6}/g)?.[1]}" />
+        <span>{lt(b.name)}</span>
+        {#if !b.ready}<span class="soonb">{tx('SOON', '即將')}</span>{/if}
+        <span class="kind {b.kind}">{b.kind === 'official' ? tx('OFFICIAL', '官方') : b.kind === 'fan' ? tx('FAN', '粉絲') : tx('HOMEBREW', '自製')}</span>
+      </a>
+    {/each}
   </div>
   <div class="foot">
     {#if installAvailable()}
@@ -77,6 +78,7 @@
       <a href={href('settings')}>{tx('Settings', '設定')}</a>
       <a href={href('settings/about')}>{tx('About', '關於')}</a>
     </div>
+    <a class="coffee" href="https://buymeacoffee.com/jackyko1991" target="_blank" rel="noreferrer">☕ {tx('Buy me a coffee', '請我喝杯咖啡')}</a>
   </div>
 </nav>
 
@@ -90,21 +92,37 @@
   }
   .drawer.open { transform: none; }
   .brand { text-decoration: none; color: inherit; display: flex; flex-direction: column; padding: calc(18px + var(--safe-t)) 20px 14px; background: linear-gradient(180deg, #8cc0ee, #cfe6f7); }
-  .lock { font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
+  .lock { margin-bottom: 4px; font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
+  :global(:root[lang='zh-Hant']) .lock { letter-spacing: 0.05em; }
   .name { font: italic 900 1.9rem/1 var(--font); color: var(--title); }
+  .efb { display: inline-block; margin-left: 0.3em; padding: 0.15em 0.35em; border: 2px solid var(--title); border-radius: 5px; font: 800 0.36em/1 var(--font); font-style: normal; letter-spacing: 0.08em; vertical-align: top; }
   .items { flex: 1; overflow: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
   .items .eyebrow { padding: 8px 12px 4px; }
   .item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font: 700 0.95rem var(--font); }
   .item span:first-of-type { flex: 1; }
   .item.sub { min-height: 40px; padding-left: 26px; font-size: 0.85rem; }
-  .item.on { background: #26313c; color: #fff; }
-  .badge { font: 700 0.69rem var(--mono); background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 10px; }
+  /* Current page: a light tint and an accent bar, not a heavy dark fill. */
+  .item.on { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--accent); }
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
-  .item.on .tag { color: #9fb0c0; }
+
+  .bx { flex: none; border-radius: 6px; }
+  .roomitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
+  .rc { white-space: nowrap; font-family: var(--mono); font-size: 0.95rem; letter-spacing: 0.04em; }
+  /* Boxes not playable yet: greyed, still openable for their rules and files. */
+  .item.soon { color: var(--muted); }
+  .item.soon .bx { filter: grayscale(1); opacity: 0.55; }
+  .item.soon .kind { color: var(--faint); }
+  .kind { flex: none; min-width: 3.4em; text-align: right; font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
+  .kind.official { color: var(--accent); }
+  .kind.fan { color: #1a8ab0; }
+  .kind.homebrew { color: #7a5cd0; }
+  .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--paper-2); color: var(--muted); font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
   .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }
   .install span:first-of-type { flex: 1; }
   .ios { padding: 8px 10px; border-radius: 10px; background: #26313c; color: #fff; }
+  .coffee { align-self: center; margin-top: 2px; padding: 6px 14px; border-radius: 999px; background: #fde047; color: #1f2937; text-decoration: none; font: 700 0.82rem var(--font); }
+  .coffee:hover { background: #facc15; }
   .row { display: flex; }
   .row a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none; font: 700 0.82rem var(--font); }
 </style>

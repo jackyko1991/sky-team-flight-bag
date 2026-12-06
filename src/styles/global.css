@@ -52,9 +52,7 @@
 :root[data-text='s'] { font-size: 15px; }
 :root[data-text='m'] { font-size: 16px; }
 :root[data-text='l'] { font-size: 18px; }
-:root[lang='zh-Hant'][data-text='s'] { font-size: 16px; }
-:root[lang='zh-Hant'][data-text='m'] { font-size: 17px; }
-:root[lang='zh-Hant'][data-text='l'] { font-size: 19px; }
+/* Same root size in both languages, so boxes keep one size when the language changes. */
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--paper); }
@@ -79,7 +77,7 @@ h1, h2, h3, p { margin: 0; }
 .page-body { flex: 1; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 
 .title { font: italic 900 1.6rem/1 var(--font); color: var(--title); letter-spacing: -0.01em; }
-.eyebrow { font: 800 0.76rem var(--font); letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.eyebrow { font: 800 0.76rem/1 var(--font); letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
 .muted { color: var(--muted); }
 .small { font-size: 0.82rem; line-height: 1.4; }
 

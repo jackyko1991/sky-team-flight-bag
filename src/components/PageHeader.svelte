@@ -39,7 +39,8 @@
 </header>
 
 <style>
-  header { display: flex; align-items: center; gap: 10px; padding: calc(14px + var(--safe-t)) 16px 8px; }
+  /* Sticky, so the menu or back button stays in reach on long pages. */
+  header { position: sticky; top: 0; z-index: 20; background: var(--paper); display: flex; align-items: center; gap: 10px; padding: calc(14px + var(--safe-t)) 16px 8px; box-shadow: 0 6px 10px -8px #0003; }
   .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

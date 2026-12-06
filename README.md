@@ -4,6 +4,9 @@ An unofficial, open-source companion app for the cooperative board game
 **Sky Team**. It runs in the browser, installs as an app (PWA), and works
 offline. It sits next to your physical copy of the game. It does not replace it.
 
+**▶ Open the app: <https://jackyko1991.github.io/sky-team-flight-bag/>**
+(on a phone, use “Add to Home Screen” to install it)
+
 > Unofficial fan project. Not affiliated with Le Scorpion Masqué.
 > You need a physical copy of Sky Team to play.
 
@@ -32,7 +35,7 @@ The toolchain is managed by [pixi](https://pixi.sh), which installs Node.js and
 pnpm for you.
 
 ```sh
-pixi run dev        # dev server on http://localhost:5173/sky-team-flight-bag/
+pixi run dev        # dev server on http://localhost:5181/sky-team-flight-bag/
 pixi run test       # unit tests
 pixi run validate   # check every content file and translation
 pixi run check      # type check

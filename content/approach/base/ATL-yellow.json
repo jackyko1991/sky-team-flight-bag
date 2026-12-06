@@ -1,0 +1,20 @@
+{
+  "kind": "approach",
+  "id": "base/ATL-yellow",
+  "version": 1,
+  "code": "ATL",
+  "name": {
+    "en": "Hartsfield-Jackson"
+  },
+  "difficulty": "yellow",
+  "spaces": [
+    { "trafficIcons": 1 },
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "turn": [-1, 0, 1] },
+    { "airplanes": 2, "trafficIcons": 2 },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 1 },
+    { "airplanes": 3, "turn": [1, 2] },
+    { "airplanes": 1 }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "approach",
+  "id": "base/KEF-yellow",
+  "version": 1,
+  "code": "KEF",
+  "name": {
+    "en": "Keflavík"
+  },
+  "difficulty": "yellow",
+  "spaces": [
+    { "trafficIcons": 2 },
+    {},
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "airplanes": 1 },
+    { "airplanes": 1, "trafficIcons": 1 },
+    {}
+  ]
+}

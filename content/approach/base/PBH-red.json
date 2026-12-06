@@ -1,0 +1,18 @@
+{
+  "kind": "approach",
+  "id": "base/PBH-red",
+  "version": 1,
+  "code": "PBH",
+  "name": {
+    "en": "Paro"
+  },
+  "difficulty": "red",
+  "spaces": [
+    { "trafficIcons": 3 },
+    { "airplanes": 1 },
+    { "airplanes": 1, "turn": [-2, -1] },
+    { "airplanes": 1, "trafficIcons": 1, "turn": [-2, -1, 0] },
+    { "airplanes": 1, "turn": [1, 2] },
+    { "airplanes": 1 }
+  ]
+}

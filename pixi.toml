@@ -17,6 +17,7 @@ test = { cmd = "pnpm exec vitest run", depends-on = ["deps"] }
 check = { cmd = "pnpm exec svelte-check --tsconfig ./tsconfig.json", depends-on = ["deps"] }
 validate = { cmd = "pnpm exec tsx scripts/validate-content.ts", depends-on = ["deps"] }
 screenshots = { cmd = "pnpm exec tsx scripts/screenshots.ts", depends-on = ["deps"] }
+tracks = { cmd = "pnpm exec tsx scripts/approach-table.ts", depends-on = ["deps"] }
 smoke = { cmd = "pnpm exec tsx scripts/smoke.ts", depends-on = ["deps"] }
 
 # Optional tools for reading local reference PDFs in references/ (gitignored).

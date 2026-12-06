@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { tx } from '../i18n/i18n.svelte';
-  let { open, onclose, label, children }: { open: boolean; onclose: () => void; label: string; children: Snippet } = $props();
+  /** dark: cockpit theme, for sheets opened from the flight panel. */
+  let { open, onclose, label, children, dark = false }: { open: boolean; onclose: () => void; label: string; children: Snippet; dark?: boolean } = $props();
 
   function key(e: KeyboardEvent): void {
     if (open && e.key === 'Escape') onclose();
@@ -11,7 +12,7 @@
 <svelte:window onkeydown={key} />
 
 <div class="scrim" class:open onclick={onclose} aria-hidden="true"></div>
-<section class="sheet" class:open role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} inert={!open}>
+<section class="sheet" class:open class:dark role="dialog" aria-modal="true" aria-label={label} aria-hidden={!open} inert={!open}>
   <button class="grab" onclick={onclose} aria-label={tx('Close', '關閉')}><span></span></button>
   {@render children()}
 </section>
@@ -27,6 +28,10 @@
     max-height: 88dvh; overflow: auto;
   }
   .sheet.open { transform: translate(-50%, 0); }
+  .sheet.dark { background: #1d232a; color: #e8eef3; box-shadow: 0 -8px 30px #000a, inset 0 1px 0 #3a4450; }
+  .sheet.dark .grab span { background: #56626e; }
+  .sheet.dark :global(.title) { color: #e8eef3; }
+  .sheet.dark :global(.muted) { color: #9fb0c0; }
   .grab { align-self: center; border: 0; background: none; padding: 8px 20px; cursor: pointer; }
   .grab span { display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); }
 </style>

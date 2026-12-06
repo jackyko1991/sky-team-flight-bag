@@ -16,7 +16,7 @@
   "legs": [
     {
       "phase": "landing",
-      "track": "base/LHR@1"
+      "track": "base/LHR-yellow@1"
     }
   ],
   "blurb": {

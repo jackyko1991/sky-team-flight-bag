@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnWind, windValue } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -88,5 +88,130 @@ describe('flight rules', () => {
     const s = { ...newFlight({ spaces: 3 }), traffic: [0, 1, 0, 0] };
     expect(setTrackLength(s, 5).traffic).toEqual([0, 1, 0, 0, 0, 0]);
     expect(setTrackLength(s, 1).traffic).toEqual([0, 1]);
+  });
+});
+
+describe('Turns', () => {
+  // TGU red: space 2 permits -2/-1, space 3 permits -1/0.
+  const tgu = (): FlightState => ({ ...newFlight({ spaces: 4 }), traffic: [0, 0, 0, 0, 0], turns: [null, [-2, -1], [-1, 0], [-2, -1], null] });
+
+  it('blocks the advance when the Axis is not permitted on the Current Position screen', () => {
+    const s = { ...tgu(), pos: 1, axis: 0, engB: 3, engO: 3, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(1);
+    expect(fly(s, false).msg).toBe('TURN · AXIS NOT PERMITTED');
+    expect(annunciate(s, false).level).toBe('warning');
+  });
+
+  it('allows the advance in a permitted position', () => {
+    const s = { ...tgu(), pos: 1, axis: -1, engB: 3, engO: 3, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(-1);
+    expect(fly(s, false).pos).toBe(2);
+  });
+
+  it('checks both screens flown through when advancing 2', () => {
+    const s = { ...tgu(), pos: 1, axis: -2, engB: 6, engO: 6, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(2);
+  });
+
+  it('ignores Turns when the plane does not move', () => {
+    const s = { ...tgu(), pos: 1, axis: 2, engB: 1, engO: 1, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(-1);
+  });
+
+  it('keeps flights saved without turns working', () => {
+    const s = { ...newFlight(), turns: undefined };
+    expect(turnBreach(s, false)).toBe(-1);
+  });
+});
+
+describe('Advance the Approach Track (Collision / Overshoot)', () => {
+  const base = (): FlightState => ({ ...newFlight({ spaces: 4 }), engB: 3, engO: 3, blue: 5, orange: 9 });
+
+  it('planes on spaces ahead do not stop a move: they move into your Current Position', () => {
+    const s = { ...base(), traffic: [0, 1, 0, 0, 0] };
+    expect(fly(s, false).pos).toBe(1);
+  });
+
+  it('a plane on the Current Position screen is a collision when you advance', () => {
+    const s = { ...base(), traffic: [1, 0, 0, 0, 0] };
+    expect(fly(s, false).msg).toMatch(/COLLISION/);
+    expect(annunciate(s, false).text).toMatch(/TRAFFIC · CLEAR/);
+  });
+
+  it('advancing 2 collides with a plane on the first screen flown through', () => {
+    const s = { ...base(), engB: 6, engO: 6, traffic: [0, 1, 0, 0, 0] };
+    expect(fly(s, false).msg).toMatch(/COLLISION/);
+  });
+
+  it('no move: planes on the Current Position are harmless', () => {
+    const s = { ...base(), engB: 1, engO: 1, traffic: [2, 0, 0, 0, 0] };
+    expect(fly(s, false).msg).toBe('HOLD · NO MOVE');
+  });
+
+  it('overshoots only from the Airport', () => {
+    expect(fly({ ...base(), pos: 3 }, false).pos).toBe(4);
+    expect(fly({ ...base(), pos: 4 }, false).msg).toBe('HOLDING · REDUCE SPEED');
+    expect(fly({ ...base(), pos: 3, engB: 6, engO: 6 }, false).msg).toBe('OVERSHOOT');
+  });
+});
+
+describe('Reroll tokens and first player (Altitude Track)', () => {
+  it('green/yellow side: token at 6000 taken in round 1, the 2000 one in round 5', () => {
+    let s = newFlight();
+    expect(s.rerolls).toBe(1);
+    expect(s.rerollAt).toEqual([2000]);
+    for (let r = 0; r < 4; r++) s = { ...s, ...endRound(s) };
+    expect(altitude(s)).toBe(2000);
+    expect(s.rerolls).toBe(2);
+    s = { ...s, ...spendReroll(s) };
+    expect(s.rerolls).toBe(1);
+  });
+  it('red/black side has only the 6000 token; a 5000 start has none', () => {
+    expect(newFlight({ rerollAt: REROLL_ALTS.redBlack }).rerollAt).toEqual([]);
+    const f = newFlight({ startAlt: 5000 });
+    expect(f.rerolls).toBe(0);
+    expect(spendReroll(f).msg).toBe('NO REROLL TOKEN');
+  });
+  it('Pilot first at 6000, Co-Pilot at 5000', () => {
+    const s = newFlight();
+    expect(firstPlayer(s)).toBe('pilot');
+    expect(firstPlayer({ ...s, ...endRound(s) })).toBe('copilot');
+  });
+});
+
+describe('End of round and final round', () => {
+  const at = (round: number, pos: number): FlightState => ({ ...newFlight({ spaces: 6 }), round, pos });
+  it('reaching altitude 0 short of the Airport loses the game', () => {
+    const p = endRound(at(6, 4));
+    expect(p.outcome).toBe('crashed');
+    expect(p.msg).toBe('CRASH · SHORT OF AIRPORT');
+  });
+  it('reaching altitude 0 at the Airport starts the final round; no advance in it', () => {
+    const s = { ...at(6, 6), ...endRound(at(6, 6)) };
+    expect(s.outcome).toBeUndefined();
+    expect(profile(s)).toBe('final');
+    expect(fly(s, false).msg).toBe('FINAL ROUND · NO ADVANCE');
+    expect(annunciate({ ...s, msg: null, gear: 3, flaps: 4, brakes: 1 }, false).text).toBe('FINAL · OVERRUN RISK');
+  });
+  it('at the Airport too soon: holding, no advance', () => {
+    expect(profile(at(3, 6))).toBe('holding');
+    expect(fly(at(3, 6), false).msg).toBe('HOLDING · REDUCE SPEED');
+    expect(annunciate(at(3, 6), false).text).toBe('HOLDING · REDUCE SPEED');
+  });
+  it('profile: behind when more spaces than rounds, unreachable past two per round', () => {
+    expect(profile(at(5, 3))).toBe('behind');
+    expect(profile(at(6, 3))).toBe('unreachable');
+    expect(profile(at(1, 1))).toBe('on');
+  });
+  it('Gear and Flaps move the Aerodynamics markers; landing check A–D', () => {
+    let s = at(7, 6);
+    s = { ...s, ...setSwitches(s, 'gear', 3) };
+    s = { ...s, ...setSwitches(s, 'flaps', 4) };
+    expect([s.blue, s.orange]).toEqual([8, 13]);
+    s = { ...s, ...setSwitches(s, 'gear', 1) };
+    expect(s.blue).toBe(6);
+    s = { ...s, ...setSwitches(s, 'gear', 3), brakes: 3, engB: 2, engO: 3 };
+    expect(landingChecks(s, false).every((c) => c.ok)).toBe(true);
+    expect(landingChecks({ ...s, brakes: 2 }, false).find((c) => c.id === 'D')?.ok).toBe(false);
   });
 });

@@ -1,0 +1,20 @@
+{
+  "kind": "approach",
+  "id": "base/HND-red",
+  "version": 1,
+  "code": "HND",
+  "name": {
+    "en": "Haneda"
+  },
+  "difficulty": "red",
+  "spaces": [
+    { "airplanes": 1, "trafficIcons": 3 },
+    { "turn": [-1, 0] },
+    { "airplanes": 1 },
+    { "airplanes": 1, "trafficIcons": 1, "turn": [-2, -1] },
+    { "airplanes": 1, "trafficIcons": 1, "turn": [-1, 0] },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 1, "turn": [-2, -1] },
+    { "airplanes": 1 }
+  ]
+}

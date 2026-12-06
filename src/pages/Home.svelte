@@ -5,18 +5,31 @@
   import { settings } from '../app/settings.svelte';
   import { altitude, rounds, toGo } from '../engine/flight';
   import { iconOf, moduleById } from '../data/modules';
-  import { cardById, DIFF_COLOUR } from '../data/scenarios';
-  import { lt, tx } from '../i18n/i18n.svelte';
+  import { CARDS, cardById, DIFF_COLOUR, isReady } from '../data/scenarios';
+  import { formatRoom } from '../engine/room';
+  import { progress } from '../app/progress.svelte';
+  import { i18n, lt, tx } from '../i18n/i18n.svelte';
   import LangToggle from '../components/LangToggle.svelte';
+  import QrCode from '../components/QrCode.svelte';
+  import { joinUrl } from '../app/links';
 
   const title = $derived(flightTitle());
   const card = $derived(flight.setup?.card ? cardById(flight.setup.card) : undefined);
   const chip = $derived(card ? DIFF_COLOUR[card.difficulty] : '#1d8fb8');
   const mods = $derived(activeModules().slice(0, 3));
   const art = `${import.meta.env.BASE_URL}art/hero.webp`;
+  /** Flight Log progress: playable scenarios ticked Accomplished. */
+  const ready = CARDS.filter(isReady);
+  const done = $derived(ready.filter((c) => progress.done.includes(c.id)).length);
+  const TOOLS: { to: string; en: string; zh: string; d: string }[] = [
+    { to: 'scenarios', en: 'Scenarios', zh: '情境', d: 'M5 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM9 3v18M20 7v14' },
+    { to: 'box', en: 'Boxes', zh: '盒裝', d: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8' },
+    { to: 'box/base', en: 'Rulebook', zh: '規則書', d: 'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z' },
+    { to: 'box/pnp', en: 'Print & Play', zh: 'Print & Play', d: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z' },
+  ];
 </script>
 
-<div class="page">
+<div class="page home">
   <header>
     <button class="icon-btn" aria-label={tx('Open menu', '開啟選單')} onclick={() => (ui.menu = true)}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -27,36 +40,47 @@
 
   <section class="hero" style="background-image: radial-gradient(ellipse at 50% 42%, #f7f4ecdd, #f7f4ec55 46%, transparent 70%), url({art})">
     <div class="lockup">
-      <span class="rule top"></span>
+      <!-- Tapered rules: the top one broken by a notch, the lower ones flanking the subtitle. -->
+      <span class="rtop" aria-hidden="true"><i></i><b></b><i></i></span>
       <span class="sky">SKY TEAM</span>
-      <span class="fan">FAN COMPANION APP</span>
-      <span class="rule"></span>
+      <span class="fanrow"><i aria-hidden="true"></i><span class="fan">{tx('FAN COMPANION APP', '粉絲輔助 App')}</span><i aria-hidden="true"></i></span>
     </div>
-    <h1>FLIGHT<br />BAG</h1>
+    <h1>{#if i18n.locale === 'zh-Hant'}電子飛行包{:else}FLIGHT<br />BAG{/if}<span class="efb" aria-label="Electronic Flight Bag">EFB</span></h1>
   </section>
 
   <main class="page-body">
     {#if flight.setup}
-      <a class="cont" href={href('panel')}>
+      <!-- The whole card opens the cockpit; the QR opens the room share page on top of it. -->
+      <div class="cont">
+        <a class="stretch" href={href('panel')} aria-label={tx('Continue flight: open the cockpit', '繼續航班：開啟駕駛艙')}></a>
         <div class="row">
-          <span class="eyebrow light">{tx('Continue flight', '繼續航班')}</span>
-          {#if flight.code}<span class="code mono">{flight.code.slice(0, 4)}…</span>{/if}
+          <span class="eyebrow">{tx('Continue flight', '繼續航班')}</span>
+          {#if flight.code}<span class="code mono" aria-label={tx('Room code', '房間碼')}>{formatRoom(flight.code)}</span>{/if}
         </div>
+        <div class="body">
+          <div class="left">
         <div class="row start">
           <span class="ap" style="background: {chip}">{title.code}</span>
           <span class="nm">{title.name}</span>
         </div>
         <div class="stats">
-          <span style="--c: #39c8f0"><b>{tx('ROUND', '回合')}</b><i class="mono">{flight.s.round}<small>/{rounds(flight.s)}</small></i></span>
-          <span style="--c: #f6c343"><b>{tx('ALTITUDE', '高度')}</b><i class="mono">{altitude(flight.s)}</i></span>
-          <span style="--c: #39c8f0"><b>{tx('TO GO', '剩餘')}</b><i class="mono">{toGo(flight.s)}</i></span>
+          <span style="--c: #2e5bd8"><b>{tx('ROUND', '回合')}</b><i class="mono">{flight.s.round}<small>/{rounds(flight.s)}</small></i></span>
+          <span style="--c: #d98a00"><b>{tx('ALTITUDE', '高度')}</b><i class="mono">{altitude(flight.s)}</i></span>
+          <span style="--c: #2e5bd8"><b>{tx('TO GO', '剩餘')}</b><i class="mono">{toGo(flight.s)}</i></span>
         </div>
-        {#if mods.length}
+        <div class="row foot2">
           <div class="chips">
             {#each mods as id (id)}<span class="chip"><img src={iconOf(id)} alt="" width="18" height="18" />{lt(moduleById(id)?.name)}</span>{/each}
           </div>
+          <span class="go">{tx('COCKPIT', '駕駛艙')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></span>
+        </div>
+        </div>
+        {#if flight.code}
+          <!-- Others scan this to join the same flight. -->
+          <button class="qr" onclick={() => (ui.room = true)} aria-label={tx('Show the room QR code', '顯示房間 QR 碼')}><QrCode text={joinUrl(flight.code)} size={92} label={tx('QR code to join this flight', '加入航班的 QR 碼')} /><small>{tx('Scan to join', '掃描加入')}</small></button>
         {/if}
-      </a>
+        </div>
+      </div>
     {/if}
 
     {#if installAvailable() && !settings.installDismissed}
@@ -71,17 +95,21 @@
       {/if}
     {/if}
 
+    <!-- Flight Log: progress and the reference pages, one tap from home. -->
+    <section class="log card">
+      <a class="logrow" href={href('scenarios')}>
+        <span class="eyebrow">{tx('Flight Log', '飛行日誌')}</span>
+        <span class="lognum"><b class="mono">{done}</b> / {ready.length} {tx('Accomplished', '已達成')} ›</span>
+      </a>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={ready.length} aria-valuenow={done} aria-label={tx('Scenarios accomplished', '已達成情境')}><span style="width: {(100 * done) / ready.length}%"></span></div>
+      <nav class="tools">
+        {#each TOOLS as t (t.to)}
+          <a href={href(t.to)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.d} /></svg>{tx(t.en, t.zh)}</a>
+        {/each}
+      </nav>
+    </section>
+
     <span class="grow"></span>
-    <div class="actions">
-      <a class="btn big join sub" href={href('scenarios')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2" /><path d="M8 3v17M20 7v14H9" /></svg>
-        {tx('Scenarios', '情境')}
-      </a>
-      <a class="btn big join sub" href={href('modules')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></svg>
-        {tx('Modules', '模組')}
-      </a>
-    </div>
     <div class="actions">
       <a class="btn btn-primary big" href={href('new')}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -102,33 +130,56 @@
 <style>
   header { display: flex; align-items: center; padding: calc(14px + var(--safe-t)) 16px 8px; }
   .grow { flex: 1; }
-  .hero { margin: 0 16px; height: 228px; border-radius: 22px; background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 14px #0001; }
+  .hero { margin: 0 16px; height: 188px; border-radius: 22px; background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 14px #0001; }
   .lockup { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--title); }
-  .rule { align-self: stretch; min-width: 128px; height: 2px; background: var(--title); }
-  .rule.top { position: relative; margin-bottom: 4px; }
-  .rule.top::after { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 6px solid var(--title); border-bottom: 0; }
+  .rtop, .fanrow { align-self: stretch; margin: 0 -30px; display: flex; align-items: center; }
+  .rtop { gap: 4px; margin-bottom: 4px; align-items: flex-start; }
+  /* Each rule tapers to a point at its outer end. */
+  .rtop i, .fanrow i { flex: 1; height: 4px; background: var(--title); }
+  .rtop i:first-child, .fanrow i:first-child { clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); }
+  .rtop i:last-child, .fanrow i:last-child { clip-path: polygon(0 0, 100% 45%, 100% 55%, 0 100%); }
+  .rtop b { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid var(--title); }
+  .fanrow { gap: 8px; margin-top: 2px; }
+  .fanrow i { height: 3px; }
+  :global(:root[lang='zh-Hant']) .fan { letter-spacing: 0.06em; }
+  :global(:root[lang='zh-Hant']) h1 { font-size: 2.6rem; }
   .sky { font: 900 1.45rem/1 var(--font); letter-spacing: 0.02em; }
   .fan { font: 800 0.62rem var(--font); letter-spacing: 0.16em; }
-  h1 { margin-top: 10px; font: italic 900 2.9rem/0.92 var(--font); color: var(--title); }
+  h1 { position: relative; margin-top: 10px; font: italic 900 2.9rem/0.92 var(--font); color: var(--title); }
+  /* EFB: electronic flight bag, the tablet pilots carry; set right after the last word. */
+  .efb { position: absolute; left: 100%; top: 0.1em; margin-left: 0.4em; padding: 0.12em 0.32em; border: 2px solid var(--title); border-radius: 6px; font: 800 0.3em/1 var(--font); font-style: normal; letter-spacing: 0.08em; }
 
-  .cont { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: #26313c; color: #fff; text-decoration: none; box-shadow: inset 0 0 0 1px #3a4652; }
+  .cont { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line), 0 4px 14px #0001; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .row.start { justify-content: flex-start; }
-  .light { color: #9fb0c0; }
-  .code { font: 700 0.85rem var(--mono); color: #f6c343; letter-spacing: 0.1em; }
+  .body { display: flex; gap: 10px; align-items: stretch; }
+  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .stretch { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .qr { position: relative; z-index: 2; border: 0; cursor: pointer; font: inherit; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 6px 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .qr small { font: 700 0.62rem/1.2 var(--font); color: var(--muted); letter-spacing: 0.04em; }
+  .code { font: 700 0.85rem var(--mono); color: var(--title); letter-spacing: 0.1em; }
   .ap { padding: 5px 12px; border-radius: 8px; font: 900 1rem var(--font); color: #fff; }
-  .nm { font: 800 1.15rem var(--font); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: #0e2550; box-shadow: inset 0 0 0 1.5px var(--c); }
-  .stats b { font: 800 0.62rem var(--font); letter-spacing: 0.1em; color: var(--c); }
+  .nm { font: 800 1.15rem var(--font); color: var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stats span { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, #fff); }
+  .stats b { font: 800 0.62rem/1.3 var(--font); letter-spacing: 0.1em; color: var(--c); }
   .stats i { font: 700 1.45rem/1.1 var(--mono); font-style: normal; }
-  .stats small { font-size: 0.8rem; color: #39c8f0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #3a4652; font: 700 0.72rem var(--font); }
+  .stats small { font-size: 0.8rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .foot2 { align-items: center; }
+  .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: var(--accent); color: #fff; font: 800 0.72rem/1.3 var(--font); letter-spacing: 0.1em; }
+  .log { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  .logrow { display: flex; align-items: baseline; justify-content: space-between; text-decoration: none; color: inherit; }
+  .lognum { font: 700 0.8rem/1.3 var(--font); color: var(--muted); }
+  .lognum b { font-size: 1.05rem; color: var(--ink); }
+  .bar { height: 8px; border-radius: 4px; background: #efe9da; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4fa83a, #9bc53d); }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+  .tools a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 12px; background: #f6f2e7; color: var(--ink); text-decoration: none; font: 700 0.74rem/1.3 var(--font); }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #f6f2e7; color: var(--ink); font: 700 0.72rem/1.3 var(--font); }
   .chip img { border-radius: 4px; }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sub { min-height: 52px !important; }
   .big { min-height: 64px; border-radius: 16px; font-size: 1rem; }
   .join { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 
@@ -139,4 +190,28 @@
   .x { width: 32px; height: 40px; border: 0; background: none; color: var(--faint); font: 700 1.2rem var(--font); cursor: pointer; }
   .ios { padding: 10px 12px; border-radius: 14px; background: #26313c; color: #fff; }
   .foot { text-align: center; }
+
+  /* Wide landscape (tablet, desktop, phone on its side): hero on the left, the rest on the right, one screen with no scroll. */
+  @media (min-width: 720px) and (orientation: landscape) {
+    .home { max-width: 1040px; height: min(100dvh, 800px); margin-block: max(0px, calc((100dvh - 800px) / 2)); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
+    .home > header { grid-column: 1 / -1; padding-bottom: 4px; }
+    .hero { height: auto; margin: 0 0 16px 16px; }
+    .hero h1 { font-size: clamp(2.9rem, 7vh, 4.4rem); }
+    .home > .page-body { min-height: 0; overflow-y: auto; padding-top: 0; gap: 10px; }
+    .home .foot { font-size: 0.7rem; }
+  }
+  /* Short landscape phones: tighter cards so everything still fits. */
+  @media (min-width: 720px) and (orientation: landscape) and (max-height: 520px) {
+    .cont { gap: 7px; padding: 12px; }
+    .stats span { padding: 4px; }
+    .stats i { font-size: 1.2rem; }
+    .tools a { padding: 6px 2px; }
+    .big { min-height: 46px; }
+    .home > header { padding-top: calc(8px + var(--safe-t)); }
+    .home > .page-body { gap: 8px; padding-bottom: 10px; }
+    .hero { margin-bottom: 10px; }
+    .log { gap: 6px; padding: 10px; }
+    .tools a { flex-direction: row; justify-content: center; gap: 5px; }
+    .home .foot { display: none; }
+  }
 </style>

@@ -1,0 +1,18 @@
+{
+  "kind": "approach",
+  "id": "base/KEF-black",
+  "version": 1,
+  "code": "KEF",
+  "name": {
+    "en": "Keflavík"
+  },
+  "difficulty": "black",
+  "spaces": [
+    { "trafficIcons": 2 },
+    { "turn": [-2, -1, 0] },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 1, "turn": [0, 1, 2] },
+    { "airplanes": 1, "turn": [-1, 0, 1] },
+    {}
+  ]
+}

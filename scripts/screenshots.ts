@@ -7,7 +7,7 @@ import { chromium, type Page } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 
 const out = process.argv[2] ?? 'screenshots';
-const base = process.argv[3] ?? 'http://localhost:5173/sky-team-flight-bag/';
+const base = process.argv[3] ?? 'http://localhost:5181/sky-team-flight-bag/';
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });

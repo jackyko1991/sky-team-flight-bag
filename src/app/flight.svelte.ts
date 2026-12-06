@@ -1,7 +1,8 @@
-import { newFlight, type FlightState, type Patch } from '../engine/flight';
-import { encodeRoom, type RoomData, type Setup } from '../engine/room';
+import { newFlight, REROLL_ALTS, type FlightState, type Patch } from '../engine/flight';
+import { encodeRoom, type Mode, type RoomData, type Setup } from '../engine/room';
 import { MODULES } from '../data/modules';
 import { AIRPORTS, CARDS, cardById, type Card } from '../data/scenarios';
+import { approachByRef } from '../data/approach';
 
 const KEY = 'fb.flight';
 const MAX_UNDO = 100;
@@ -34,6 +35,45 @@ $effect.root(() => {
     localStorage.setItem(KEY, JSON.stringify($state.snapshot(flight)));
   });
 });
+
+// Other tabs or windows of this browser (e.g. the panel in one window, Kerosene in another) follow each change at once.
+// Separate devices share only the room code, not live state: there is no server.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    Object.assign(flight, load());
+  });
+}
+
+/** Room-code mode, from the card's box: no card means a Clear Skies custom route. */
+export function modeOf(card: Card | null | undefined): Mode {
+  if (!card || card.box === 'cs') return 'cs';
+  return card.box === 'turbulence' ? 'turbulence' : 'base';
+}
+
+/** Modules a Custom game may add on top of the card, by mode. */
+export const ADDABLE: Record<Mode, string[]> = {
+  base: ['kerosene', 'intern', 'wind', 'leak', 'realtime', 'ice'],
+  turbulence: ['realtime', 'alarms', 'heading'],
+  cs: ['seatbelt', 'kerosene', 'wind', 'heading'],
+  solo: ['kerosene', 'wind', 'heading'],
+};
+
+/**
+ * The one way to build a flight: a scenario card (or a Clear Skies custom route, card = null)
+ * plus the pre-flight choices. "Fly this", an imported card and the scenario designer all use it.
+ */
+export function buildSetup(o: { card: string | null; route?: { dep: string; arr: string }; extras?: string[]; printed?: string[]; devices?: number }): Setup {
+  const card = o.card ? cardById(o.card) : null;
+  return {
+    mode: modeOf(card),
+    card: card?.id ?? null,
+    route: card ? undefined : o.route,
+    extras: o.extras ?? [],
+    printed: o.printed ?? [],
+    devices: o.devices ?? 2,
+  };
+}
 
 export function cardOf(setup: Setup | null): Card | undefined {
   return setup?.card ? cardById(setup.card) : undefined;
@@ -69,11 +109,23 @@ export function startFlight(setup: Setup): string {
   const mods = activeModules(setup);
   flight.setup = setup;
   flight.code = code;
-  const s = newFlight({ startAlt: mods.includes('alt5000') ? 5000 : 6000 });
+  const card = cardOf(setup);
+  const track = approachByRef(card?.track);
+  // Start altitude first: the round-1 Reroll token depends on it.
+  let startAlt = mods.includes('alt5000') ? 5000 : 6000;
+  for (const step of card?.setup ?? []) if (step.op === 'startAltitude') startAlt = step.feet;
+  // Altitude Track side: red/black scenarios use the side with fewer Reroll tokens.
+  const dark = /-(red|black)(@|$)/.test(card?.track ?? '');
+  const s = newFlight({ startAlt, spaces: track ? track.spaces.length - 1 : undefined, rerollAt: dark ? REROLL_ALTS.redBlack : REROLL_ALTS.greenYellow });
+  // The card's Approach Track: Airplane tokens, Traffic icons and Turn tabs, space 1 = start.
+  if (track) {
+    s.traffic = track.spaces.map((sp) => sp.airplanes ?? 0);
+    s.trafficDice = track.spaces.map((sp) => sp.trafficIcons ?? 0);
+    s.turns = track.spaces.map((sp) => sp.turn ?? null);
+  }
   // The card's ADDITIONAL SETUP: planes on given spaces (space 1 = start), lower start altitude.
-  for (const step of cardOf(setup)?.setup ?? []) {
+  for (const step of card?.setup ?? []) {
     if (step.op === 'traffic') for (const n of step.spaces) if (n - 1 < s.traffic.length) s.traffic[n - 1] = (s.traffic[n - 1] ?? 0) + 1;
-    if (step.op === 'startAltitude') s.startAlt = step.feet;
   }
   flight.s = s;
   flight.hist = [];

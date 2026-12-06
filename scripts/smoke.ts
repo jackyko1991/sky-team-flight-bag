@@ -1,7 +1,7 @@
 /** End-to-end smoke test of one flight on the console. Dev server must be running. */
 import { chromium } from 'playwright-core';
 
-const base = process.argv[2] ?? 'http://localhost:5173/sky-team-flight-bag/';
+const base = process.argv[2] ?? 'http://localhost:5181/sky-team-flight-bag/';
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 const page = await (await browser.newContext({ viewport: { width: 844, height: 390 } })).newPage();
 const errors: string[] = [];

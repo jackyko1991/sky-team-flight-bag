@@ -1,0 +1,20 @@
+{
+  "kind": "approach",
+  "id": "base/KUL-black",
+  "version": 1,
+  "code": "KUL",
+  "name": {
+    "en": "Kuala Lumpur"
+  },
+  "difficulty": "black",
+  "spaces": [
+    { "trafficIcons": 3 },
+    { "turn": [0, 1] },
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "turn": [-2] },
+    { "airplanes": 1, "turn": [-1, 0] },
+    { "airplanes": 1, "trafficIcons": 1, "turn": [0, 1] },
+    { "airplanes": 1, "turn": [1, 2] },
+    { "airplanes": 1 }
+  ]
+}

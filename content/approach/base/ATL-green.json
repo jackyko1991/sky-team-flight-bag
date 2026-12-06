@@ -1,0 +1,20 @@
+{
+  "kind": "approach",
+  "id": "base/ATL-green",
+  "version": 1,
+  "code": "ATL",
+  "name": {
+    "en": "Hartsfield-Jackson"
+  },
+  "difficulty": "green",
+  "spaces": [
+    { "trafficIcons": 4 },
+    {},
+    { "trafficIcons": 1 },
+    {},
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 1 },
+    { "airplanes": 2 }
+  ]
+}

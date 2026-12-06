@@ -1,0 +1,17 @@
+{
+  "kind": "approach",
+  "id": "base/TGU-red",
+  "version": 1,
+  "code": "TGU",
+  "name": {
+    "en": "Toncontín"
+  },
+  "difficulty": "red",
+  "spaces": [
+    { "trafficIcons": 3 },
+    { "airplanes": 1, "turn": [-2, -1] },
+    { "airplanes": 1, "trafficIcons": 2, "turn": [-1, 0] },
+    { "airplanes": 1, "turn": [-2, -1] },
+    { "airplanes": 2 }
+  ]
+}

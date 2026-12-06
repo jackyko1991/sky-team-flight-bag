@@ -1,0 +1,19 @@
+{
+  "kind": "approach",
+  "id": "base/GIG-red",
+  "version": 1,
+  "code": "GIG",
+  "name": {
+    "en": "Galeão"
+  },
+  "difficulty": "red",
+  "spaces": [
+    { "trafficIcons": 3 },
+    { "airplanes": 1 },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 2 },
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "airplanes": 1 },
+    { "airplanes": 2 }
+  ]
+}

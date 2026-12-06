@@ -1,0 +1,18 @@
+{
+  "kind": "approach",
+  "id": "base/LHR-green",
+  "version": 1,
+  "code": "LHR",
+  "name": {
+    "en": "Heathrow"
+  },
+  "difficulty": "green",
+  "spaces": [
+    { "trafficIcons": 1 },
+    { "airplanes": 1 },
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "airplanes": 2 },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 2 }
+  ]
+}

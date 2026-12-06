@@ -11,12 +11,13 @@
   "difficulty": "red",
   "abilities": 1,
   "modules": [
+    "kerosene@1",
     "intern@1"
   ],
   "legs": [
     {
       "phase": "landing",
-      "track": "base/HND@1"
+      "track": "base/HND-red@1"
     }
   ],
   "blurb": {
