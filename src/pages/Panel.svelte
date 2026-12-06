@@ -400,7 +400,6 @@
       <button class="key belt" class:lit={beltOn && s.belt} class:off={!beltOn} onclick={belt} aria-pressed={beltOn && s.belt} aria-disabled={!beltOn}
         aria-label={!beltOn ? tx('Seatbelt sign: module not in this flight', '安全帶燈號：本航班沒有此模組') : s.belt ? tx('Seatbelt sign on', '安全帶燈號開') : tx('Seatbelt sign off', '安全帶燈號關')}>
         <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="1" y="3" width="8.5" height="12" rx="2" fill="currentColor" /><rect x="3.6" y="7" width="3.3" height="4" rx="0.6" fill="var(--bgk)" /><path d="M15 9h-4.2M12.8 6.6 10.4 9l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /><rect x="15.6" y="7.2" width="3.2" height="3.6" rx="0.5" fill="currentColor" /><rect x="18.4" y="5.5" width="6" height="7" rx="1.6" fill="currentColor" /></svg>
-        <span>SEAT<br />BELT</span>
       </button>
       <div class="stepper t" class:due={toRoll > 0} role="group" aria-label={tx('Traffic die', '交通骰')}>
         <button class="key k" onclick={() => (die = die <= 1 ? 6 : die - 1)} aria-label={tx('Traffic die down', '交通骰減')}>−</button>
@@ -517,8 +516,7 @@
   .stepper.t.due { box-shadow: inset 0 0 0 1.5px #f6c343, 0 0 8px #f6c34366; }
   .add { min-height: 32px; padding: 0 7px; background: #56626e; }
   .add em { font-style: normal; color: #f6c343; margin-left: 3px; }
-  .belt { --bgk: var(--key); display: flex; align-items: center; gap: 4px; padding: 0 7px; }
-  .belt span { font: 700 8.5px/1.05 var(--cockpit); text-align: left; }
+  .belt { --bgk: var(--key); display: flex; align-items: center; justify-content: center; padding: 0 10px; }
   .belt.lit { --bgk: #f6c343; background: #f6c343; color: #1b2a5c; box-shadow: inset 0 -2px 0 #b98d1c, 0 0 10px #f6c34388; }
   .belt.off { --bgk: #2b323a; background: #2b323a; color: #6b7682; opacity: 0.55; cursor: not-allowed; }
   .ann { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #000; border: 1.5px solid var(--c); color: var(--c); font: 700 10.5px var(--mono); text-align: center; padding: 0 6px; overflow: hidden; }
