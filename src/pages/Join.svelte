@@ -30,17 +30,16 @@
     typed = formatRoom(decodeURIComponent(m?.[1] ?? text).replace(/[\s-]/g, '').toUpperCase());
   }
 
-  /** What this device shows: the flight panel or one of the flight's module panels. */
-  const screens = $derived([
-    { to: 'panel', name: tx('Flight panel', '飛行儀表'), icon: '' },
-    ...mods.map((k) => moduleById(k)).filter((m) => m?.page).filter((m, i, a) => a.findIndex((x) => x?.page === m?.page) === i)
+  /** The host runs the flight panel; a joining device shows one of the flight's module panels. */
+  const screens = $derived(
+    mods.map((k) => moduleById(k)).filter((m) => m?.page).filter((m, i, a) => a.findIndex((x) => x?.page === m?.page) === i)
       .map((m) => ({ to: m!.page!, name: lt(m!.name), icon: iconOf(m!.id) })),
-  ]);
-  let screen = $state('panel');
-  $effect(() => { if (!screens.some((x) => x.to === screen)) screen = 'panel'; });
+  );
+  let screen = $state('');
+  $effect(() => { if (!screens.some((x) => x.to === screen)) screen = screens[0]?.to ?? ''; });
 
   function join(): void {
-    if (!res?.ok) return;
+    if (!res?.ok || !screen) return;
     joinFlight(res.setup, clean);
     go(screen);
   }
@@ -65,12 +64,14 @@
         <span class="mods">{#each mods as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="18" height="18" />{lt(moduleById(k)?.name)}</span>{/each}</span>
         <span class="small muted">{tx('This device has every module at the right version. Check the match code is the same as the host’s.', '此裝置擁有所有模組且版本正確。請確認比對碼與主機相同。')}</span>
       </div>
-      {#if screens.length > 1}
+      {#if screens.length === 0}
+        <p class="check none">{tx('This flight has no module panels: the host’s device runs everything. Nothing to join.', '此航班沒有模組儀表，主機一台就夠了，不需加入。')}</p>
+      {:else}
         <span class="lbl">{tx('Use this device for', '此裝置顯示')}</span>
         <div class="screens" role="radiogroup" aria-label={tx('Use this device for', '此裝置顯示')}>
           {#each screens as x (x.to)}
             <button role="radio" aria-checked={screen === x.to} onclick={() => (screen = x.to)}>
-              {#if x.icon}<img src={x.icon} alt="" width="22" height="22" />{:else}<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>{/if}
+              <img src={x.icon} alt="" width="22" height="22" />
               {x.name}
             </button>
           {/each}
@@ -79,7 +80,7 @@
     {/if}
   </main>
   <footer>
-    <button class="btn btn-primary grow" aria-disabled={!res?.ok} onclick={join}>{tx(`Join · open ${screens.find((x) => x.to === screen)?.name ?? ''}`, `加入 · 開啟${screens.find((x) => x.to === screen)?.name ?? ''}`)}</button>
+    <button class="btn btn-primary grow" aria-disabled={!res?.ok || !screen} onclick={join}>{screen ? tx(`Join · open ${screens.find((x) => x.to === screen)?.name ?? ''}`, `加入 · 開啟${screens.find((x) => x.to === screen)?.name ?? ''}`) : tx('Join', '加入')}</button>
   </footer>
 </div>
 {#if scanning}<QrScan onresult={scanned} onclose={() => (scanning = false)} />{/if}
@@ -94,6 +95,7 @@
   .row { display: flex; align-items: center; gap: 8px; }
   .row span:nth-child(2) { flex: 1; }
   .code { font: 900 1.1rem var(--font); }
+  .none { background: #f6f2e7; color: var(--muted); }
   .match { color: #2c8a3a; font-weight: 700; }
   .mods { display: flex; flex-wrap: wrap; gap: 6px; }
   .m { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 3px; border-radius: 8px; background: #f6f2e7; font-size: 0.72rem; }
