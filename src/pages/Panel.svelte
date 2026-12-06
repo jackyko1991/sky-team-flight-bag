@@ -471,15 +471,15 @@
   </div>
 </Sheet>
 
-<Sheet open={diePick !== null} onclose={() => (diePick = null)} label={tx('Engine dice', '引擎骰')}>
+<Sheet dark open={diePick !== null} onclose={() => (diePick = null)} label={tx('Engine dice', '引擎骰')}>
   <h2 class="title">{diePick === 'tfc' ? tx('TRAFFIC DIE', '交通骰') : tx('ENGINE DICE', '引擎骰')}</h2>
   {#if diePick === 'tfc'}
     <div class="dp">
       <div class="faces" role="group" aria-label={tx('Traffic die', '交通骰')}>
         {#each [1, 2, 3, 4, 5, 6] as v (v)}
-          <button class="face k" aria-pressed={die === v} aria-label={String(v)} onclick={() => { setDie(v); click(); diePick = null; }}>
+          <span class="fc"><button class="face k" aria-pressed={die === v} aria-label={String(v)} onclick={() => { setDie(v); click(); diePick = null; }}>
             <svg viewBox="0 0 30 30" width="34" height="34" aria-hidden="true">{#each PIPS[v] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="currentColor" />{/each}</svg>
-          </button>
+          </button><span class="fv mono" aria-hidden="true">{v}</span></span>
         {/each}
       </div>
     </div>
@@ -491,9 +491,9 @@
         <span class="small muted">{name}</span>
         <div class="faces" role="group" aria-label={name}>
           {#each [1, 2, 3, 4, 5, 6] as v (v)}
-            <button class="face {c}" aria-pressed={s[k as 'engB' | 'engO'] === v} aria-label={String(v)} onclick={() => pickDie(k as 'engB' | 'engO', v)}>
+            <span class="fc"><button class="face {c}" aria-pressed={s[k as 'engB' | 'engO'] === v} aria-label={String(v)} onclick={() => pickDie(k as 'engB' | 'engO', v)}>
               <svg viewBox="0 0 30 30" width="34" height="34" aria-hidden="true">{#each PIPS[v] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="currentColor" />{/each}</svg>
-            </button>
+            </button><span class="fv mono" aria-hidden="true">{v}</span></span>
           {/each}
         </div>
       </div>
@@ -551,14 +551,19 @@
   .stepper.b .mk-btn { color: #9fbcff; }
   .stepper.o .mk-btn { color: #ffbf80; }
   .dp { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 340px; }
+  .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 360px; margin: 0 auto; }
+  .fc { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .fc .face { width: 100%; }
+  .fv { font: 700 0.75rem var(--mono); color: #9fb0c0; }
+  .dp > .small { text-align: center; }
   .face { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid transparent; border-radius: 10px; cursor: pointer; color: #fff; }
   .face.b { background: #2e5bd8; }
   .face.o { background: #f08a24; }
   .face.k { background: #11161c; }
   .die-btn { gap: 2px; }
   .die-btn.tfc b { color: #cfd8e0; }
-  .face[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 3px #fff inset; }
+  .face[aria-pressed='true'] { border-color: #f6c343; box-shadow: 0 0 0 2px #1d232a inset, 0 0 10px #f6c34366; }
+  .face.k { border-color: #56626e; }
   .stepper.t { background: #1a1f25; box-shadow: inset 0 0 0 1.5px #9aa6b2; }
   .stepper.t b { color: #cfd8e0; }
   .stepper.t.due { box-shadow: inset 0 0 0 1.5px #f6c343, 0 0 8px #f6c34366; }
