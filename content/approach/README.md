@@ -13,9 +13,13 @@ One JSON file per Approach Track tile. A scenario card points to its track with 
 
 ## Check sheet
 
-Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted (centre), ✕ forbidden, left to right = Axis −2 … +2.
+Modules and Special Abilities come from the scenario card that uses the track (the icons on the tile header). Each space table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted (centre), ✕ forbidden, left to right = Axis −2 … +2.
 
 ### 🟢 ATL Hartsfield-Jackson · green · 8 spaces
+
+| Modules | Special Abilities |
+|---|:-:|
+| Intern | — |
 
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
@@ -30,6 +34,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟡 ATL Hartsfield-Jackson · yellow · 8 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene Leak | ★ 1 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 8 · Airport | 1 | · |  |
@@ -43,6 +51,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟡 GIG Galeão · yellow · 7 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Wind | ★ 1 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 7 · Airport | 1 | · |  |
@@ -55,6 +67,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🔴 GIG Galeão · red · 7 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Wind, Kerosene Leak | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 7 · Airport | 2 | · |  |
@@ -66,6 +82,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 | 1 · Start | · | 3 |  |
 
 ### 🟢 HND Haneda · green · 8 spaces
+
+| Modules | Special Abilities |
+|---|:-:|
+| — | — |
 
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
@@ -80,6 +100,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🔴 HND Haneda · red · 8 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene, Intern | ★ 1 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 8 · Airport | 1 | · |  |
@@ -93,6 +117,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟡 KEF Keflavík · yellow · 6 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Ice Brakes | ★ 1 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 6 · Airport | · | · |  |
@@ -104,6 +132,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### ⚫ KEF Keflavík · black · 6 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Wind, Ice Brakes | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 6 · Airport | · | · |  |
@@ -114,6 +146,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 | 1 · Start | · | 2 |  |
 
 ### 🟡 KUL Kuala Lumpur · yellow · 8 spaces
+
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene | ★ 1 |
 
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
@@ -128,6 +164,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### ⚫ KUL Kuala Lumpur · black · 8 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene, Real-Time | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 8 · Airport | 1 | · |  |
@@ -141,6 +181,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟢 LHR Heathrow · green · 6 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| — | — |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 6 · Airport | 2 | · |  |
@@ -152,6 +196,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟡 LHR Heathrow · yellow · 6 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Intern | — |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 6 · Airport | 2 | · |  |
@@ -162,6 +210,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 | 1 · Start | 1 | 2 |  |
 
 ### 🟢 OSL Gardermoen · green · 8 spaces
+
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene | — |
 
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
@@ -176,6 +228,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🔴 OSL Gardermoen · red · 8 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene Leak, Ice Brakes | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 8 · Airport | · | · |  |
@@ -189,6 +245,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🔴 PBH Paro · red · 6 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene, Real-Time | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 6 · Airport | 1 | · |  |
@@ -200,6 +260,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### ⚫ PBH Paro · black · 6 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene, Real-Time | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 6 · Airport | 1 | · |  |
@@ -210,6 +274,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 | 1 · Start | 1 | 3 |  |
 
 ### 🟢 PRG Václav Havel · green · 8 spaces
+
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene | ★ 2 |
 
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
@@ -224,6 +292,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟡 PRG Václav Havel · yellow · 8 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene Leak | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 8 · Airport | 3 | · |  |
@@ -237,6 +309,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🟡 TGU Toncontín · yellow · 5 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 5 · Airport | 1 | · |  |
@@ -247,6 +323,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 
 ### 🔴 TGU Toncontín · red · 5 spaces
 
+| Modules | Special Abilities |
+|---|:-:|
+| Kerosene, Wind | ★ 2 |
+
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|
 | 5 · Airport | 2 | · |  |
@@ -256,6 +336,10 @@ Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted
 | 1 · Start | · | 3 |  |
 
 ### 🟢 YUL Montréal-Trudeau · green · 7 spaces
+
+| Modules | Special Abilities |
+|---|:-:|
+| — | — |
 
 | Space | Airplanes | Traffic icons | Turn (−2 … +2) |
 |---|:-:|:-:|:-:|

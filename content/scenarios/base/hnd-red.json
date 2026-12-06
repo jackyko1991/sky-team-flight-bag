@@ -11,6 +11,7 @@
   "difficulty": "red",
   "abilities": 1,
   "modules": [
+    "kerosene@1",
     "intern@1"
   ],
   "legs": [

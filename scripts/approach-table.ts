@@ -5,7 +5,8 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Approach } from '../src/content/schema';
+import { Approach, Scenario } from '../src/content/schema';
+import { MODULES } from '../src/data/modules';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'content', 'approach');
@@ -15,6 +16,13 @@ const DOT: Record<string, string> = { green: '🟢', yellow: '🟡', red: '🔴'
 const tracks = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory())
   .flatMap((d) => readdirSync(join(dir, d.name)).filter((f) => f.endsWith('.json')).map((f) => Approach.parse(JSON.parse(readFileSync(join(dir, d.name, f), 'utf8')))))
   .sort((a, b) => a.id.split('/')[0]!.localeCompare(b.id.split('/')[0]!) || a.code.localeCompare(b.code) || ORDER.indexOf(a.difficulty) - ORDER.indexOf(b.difficulty));
+
+/** Scenario cards by the track they use, for the Modules and Special Abilities printed on the tile header. */
+const sdir = join(root, 'content', 'scenarios');
+const cards = readdirSync(sdir, { withFileTypes: true }).filter((d) => d.isDirectory())
+  .flatMap((d) => readdirSync(join(sdir, d.name)).filter((f) => f.endsWith('.json')).map((f) => Scenario.parse(JSON.parse(readFileSync(join(sdir, d.name, f), 'utf8')))));
+const cardFor = (id: string) => cards.find((c) => c.legs.some((l) => l.track?.split('@')[0] === id));
+const modName = (ref: string): string => MODULES.find((m) => m.id === ref.split('@')[0])?.name.en ?? ref;
 
 /** Turn tab as on the tile, Axis −2 … +2: ▽ permitted, ▼ permitted centre, ✕ forbidden. */
 const tab = (t?: number[]): string => (t ? [-2, -1, 0, 1, 2].map((p) => (t.includes(p) ? (p === 0 ? '▼' : '▽') : '✕')).join(' ') : '');
@@ -36,11 +44,15 @@ const out: string[] = [
   '',
   '## Check sheet',
   '',
-  'Each table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted (centre), ✕ forbidden, left to right = Axis −2 … +2.',
+  'Modules and Special Abilities come from the scenario card that uses the track (the icons on the tile header). Each space table reads top to bottom like the tile. Turn: ▽ permitted, ▼ permitted (centre), ✕ forbidden, left to right = Axis −2 … +2.',
   '',
 ];
 for (const a of tracks) {
-  out.push(`### ${DOT[a.difficulty]} ${a.code} ${a.name.en} · ${a.difficulty} · ${a.spaces.length} spaces`, '', '| Space | Airplanes | Traffic icons | Turn (−2 … +2) |', '|---|:-:|:-:|:-:|');
+  const card = cardFor(a.id);
+  out.push(`### ${DOT[a.difficulty]} ${a.code} ${a.name.en} · ${a.difficulty} · ${a.spaces.length} spaces`, '',
+    '| Modules | Special Abilities |', '|---|:-:|',
+    `| ${card?.modules.length ? card.modules.map(modName).join(', ') : '—'} | ${card?.abilities ? '★ ' + card.abilities : '—'} |`, '');
+  out.push('| Space | Airplanes | Traffic icons | Turn (−2 … +2) |', '|---|:-:|:-:|:-:|');
   for (let i = a.spaces.length - 1; i >= 0; i--) {
     const sp = a.spaces[i]!;
     const label = i === a.spaces.length - 1 ? `${i + 1} · Airport` : i === 0 ? '1 · Start' : String(i + 1);
