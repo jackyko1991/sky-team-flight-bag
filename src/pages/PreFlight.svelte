@@ -132,9 +132,9 @@
       </div>
       <p class="small muted">{tx('“Board” = you use the printed or boxed component; the app only reminds you.', '「實體」= 使用盒裝或列印的配件，App 只提醒。')}</p>
 
-      <section class="devs">
+      <section class="devs card">
         <div class="dh">
-          <span><span class="eyebrow light">{tx('Devices at the table', '桌上裝置')}</span><span class="small sub">{tx('Phones and tablets that will show panels', '顯示儀表的手機和平板')}</span></span>
+          <span><span class="eyebrow">{tx('Devices at the table', '桌上裝置')}</span><span class="small muted">{tx('Phones and tablets that will show panels', '顯示儀表的手機和平板')}</span></span>
           <div class="dc">
             <button onclick={() => (devices = Math.max(1, devices - 1))} aria-label={tx('Fewer devices', '減少裝置')}>−</button>
             <span class="mono">{devices}</span>
@@ -188,20 +188,19 @@
   .rc[aria-pressed='true'] { background: #1d8fb8; color: #fff; box-shadow: 0 0 0 2px #0d5878; }
   .rc[aria-disabled='true'] { opacity: 0.35; cursor: not-allowed; }
 
-  .devs { background: #26313c; color: #fff; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  /* Light card, like the module rows around it. */
+  .devs { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .dh { display: flex; align-items: center; gap: 10px; }
   .dh > span { flex: 1; display: flex; flex-direction: column; }
-  .light { color: #9fb0c0; }
-  .sub { color: #cfd8e0; }
   .dc { display: flex; align-items: center; gap: 8px; }
-  .dc button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #3a4652; color: #fff; font: 800 1.2rem var(--font); cursor: pointer; }
-  .dc span { min-width: 28px; text-align: center; font: 700 1.5rem var(--mono); }
-  .dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px; background: #0e2550; box-shadow: inset 0 0 0 1.5px #39c8f066; }
-  .did { font: 700 0.72rem var(--mono); color: #8fd9f2; min-width: 46px; }
-  .pill { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; background: #1d3a6e; font: 700 0.72rem var(--font); }
-  .free { font: 600 0.7rem var(--font); color: #9fb0c0; }
-  .fit { padding: 8px 10px; border-radius: 10px; background: #13321f; color: #bff0d1; font: 700 0.75rem/1.35 var(--font); }
-  .fit.warn { background: #3b3520; color: #f6c343; }
+  .dc button { width: 44px; height: 44px; border: 0; border-radius: 10px; background: #f6f2e7; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); font: 800 1.2rem var(--font); cursor: pointer; }
+  .dc span { min-width: 28px; text-align: center; font: 700 1.5rem var(--mono); color: var(--ink); }
+  .dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px; background: #f3f6fd; box-shadow: inset 0 0 0 1.5px #c9d6f3; }
+  .did { font: 700 0.72rem var(--mono); color: var(--accent); min-width: 46px; }
+  .pill { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); font: 700 0.72rem var(--font); }
+  .free { font: 600 0.7rem var(--font); color: var(--muted); }
+  .fit { padding: 8px 10px; border-radius: 10px; background: #e6f4e2; color: #2c6b23; font: 700 0.75rem/1.35 var(--font); }
+  .fit.warn { background: #fdf1d2; color: #8a5a00; }
 
   .mod { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
   .mod.dim img, .mod.dim .nm { opacity: 0.6; }
