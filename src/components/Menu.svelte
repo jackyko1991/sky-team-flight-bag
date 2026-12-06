@@ -30,11 +30,6 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       <span>{tx('New flight', '新航班')}</span>
     </a>
-    <a href={href('panel')} class="item" class:on={here === 'panel'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
-      <span>{tx('Flight panel', '飛行儀表')}</span>
-      {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
-    </a>
     {#if flight.code}
       <!-- The current room: tap for the QR code so others can join. -->
       <a href={href('boarding')} class="room" class:on={here === 'boarding'} aria-label={tx(`Room code ${formatRoom(flight.code)}, show QR to join`, `房間代碼 ${formatRoom(flight.code)}，顯示加入 QR 碼`)}>
@@ -43,6 +38,11 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" /></svg>
       </a>
     {/if}
+    <a href={href('panel')} class="item" class:on={here === 'panel'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
+      <span>{tx('Flight panel', '飛行儀表')}</span>
+      {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
+    </a>
     {#each panels as m (m!.id)}
       <a href={href(m!.page!)} class="item sub" class:on={here === m!.page}>
         <img src={iconOf(m!.id)} alt="" width="22" height="22" />
@@ -111,7 +111,7 @@
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
   .item.on .tag { color: #9fb0c0; }
   .bx { flex: none; border-radius: 6px; }
-  .room { display: flex; align-items: center; gap: 10px; margin: 2px 2px 4px 14px; padding: 8px 12px; border-radius: 12px; background: #26313c; color: #9fb0c0; text-decoration: none; }
+  .room { display: flex; align-items: center; gap: 10px; margin: 4px 2px; padding: 8px 12px; border-radius: 12px; background: #26313c; color: #9fb0c0; text-decoration: none; }
   .room.on { box-shadow: 0 0 0 2px #f6c343; }
   .rl { font: 800 0.66rem/1 var(--font); letter-spacing: 0.12em; }
   .rc { flex: 1; white-space: nowrap; font: 700 0.9rem/1 var(--mono); color: #f6c343; letter-spacing: 0.06em; }
