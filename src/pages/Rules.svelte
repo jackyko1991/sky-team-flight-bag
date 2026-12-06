@@ -18,12 +18,13 @@
   const REPO = REPO_URL || 'https://github.com/jackyko1991/sky-team-flight-bag';
   const FORMAT = `${REPO}/blob/main/content/scenarios/README.md`;
 
-  type Item = { page?: number; name: [string, string]; desc: [string, string]; href: string };
-  type Section = { title: string; href: string; cta?: [string, string]; items: Item[] };
+  type Item = { page?: number; name: [string, string]; desc: [string, string]; href?: string };
+  type Section = { title: string; href?: string; cta?: [string, string]; items: Item[] };
   const row = (base: string, page: number, name: [string, string], desc: [string, string]): Item => ({ page, name, desc, href: `${base}#page=${page}` });
+  const tip = (name: [string, string], desc: [string, string]): Item => ({ name, desc });
   const link = (h: string, name: [string, string], desc: [string, string]): Item => ({ name, desc, href: h });
 
-  const DATA: Record<string, { sections: Section[]; foot: [string, string] }> = {
+  const DATA: Record<string, { sections: Section[]; foot?: [string, string] }> = {
     official: {
       sections: [
         { title: 'BASE GAME · RULEBOOK', href: R1, items: [
@@ -82,18 +83,21 @@
     },
     print: {
       sections: [
-        { title: 'PRINTING TIPS', href: PP, items: [
-          link(PP, ['Print at actual size', '以實際大小列印'], ['Turn off “fit to page”', '關閉「符合頁面大小」']),
-          link(PP, ['Heavy paper for tiles', '板塊用厚紙'], ['160–250 g/m² card stock', '160–250 g/m² 卡紙']),
-          link(PP, ['Double-sided pages', '雙面頁'], ['Flip on the long edge', '沿長邊翻頁']),
+        { title: 'FILES TO PRINT', href: SITE, cta: ['Publisher site ↗', '出版社網站 ↗'], items: [
+          link(RTP, ['Ready to Play', 'Ready to Play'], ['2 pages · 4 scenarios that revisit the base-box airports', '2 頁 · 重訪基本遊戲機場的 4 個情境']),
+          link(PP, ['Print & Play', 'Print & Play'], ['14 pages · promotional scenarios and extra airports', '14 頁 · 推廣情境與額外機場']),
+        ] },
+        { title: 'PRINTING TIPS', items: [
+          tip(['Print at actual size', '以實際大小列印'], ['Turn off “fit to page”', '關閉「符合頁面大小」']),
+          tip(['Heavy paper for tiles', '板塊用厚紙'], ['160–250 g/m² card stock', '160–250 g/m² 卡紙']),
+          tip(['Double-sided pages', '雙面頁'], ['Flip on the long edge', '沿長邊翻頁']),
         ] },
       ],
-      foot: ['For the Ready to Play and Print & Play files (Official tab). Files stay on the publisher’s site: we link to them and don’t copy them.', '適用於 Ready to Play 與 Print & Play 檔案（官方分頁）。檔案留在出版社網站：我們只提供連結，不複製。'],
     },
   };
   const cur = $derived(DATA[tab] ?? DATA.official!);
   const TABS: [string, [string, string]][] = [['official', ['Official', '官方']], ['fan', ['Fan', '粉絲']], ['print', ['Printing tips', '列印提示']]];
-  const ext = (h: string): boolean => h.startsWith('http');
+  const ext = (h?: string): boolean => !!h?.startsWith('http');
 </script>
 
 <div class="page">
@@ -108,20 +112,20 @@
       <section>
         <div class="sh">
           <h2 class="eyebrow">{g.title}</h2>
-          <a class="small" href={g.href} target={ext(g.href) ? '_blank' : undefined} rel="noopener">{g.cta ? tx(...g.cta) : tx('Open PDF ↗', '開啟 PDF ↗')}</a>
+          {#if g.href}<a class="small" href={g.href} target={ext(g.href) ? '_blank' : undefined} rel="noopener">{g.cta ? tx(...g.cta) : tx('Open PDF ↗', '開啟 PDF ↗')}</a>{/if}
         </div>
         <div class="list">
           {#each g.items as it, i (i)}
-            <a class="item" href={it.href} target={ext(it.href) ? '_blank' : undefined} rel="noopener">
+            <svelte:element this={it.href ? 'a' : 'div'} class="item" href={it.href} target={ext(it.href) ? '_blank' : undefined} rel={it.href ? 'noopener' : undefined}>
               {#if it.page}<span class="pg mono">p.{it.page}</span>{/if}
               <span class="tx"><b>{tx(...it.name)}</b><span class="small muted">{tx(...it.desc)}</span></span>
-              <span class="chev" aria-hidden="true">{ext(it.href) ? '↗' : '›'}</span>
-            </a>
+              {#if it.href}<span class="chev" aria-hidden="true">{ext(it.href) ? '↗' : '›'}</span>{/if}
+            </svelte:element>
           {/each}
         </div>
       </section>
     {/each}
-    <p class="small muted">{tx(...cur.foot)}</p>
+    {#if cur.foot}<p class="small muted">{tx(...cur.foot)}</p>{/if}
   </main>
 </div>
 
