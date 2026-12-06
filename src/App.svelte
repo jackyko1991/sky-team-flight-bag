@@ -7,7 +7,7 @@
   import Boarding from './pages/Boarding.svelte';
   import Join from './pages/Join.svelte';
   import Panel from './pages/Panel.svelte';
-  import Modules from './pages/Modules.svelte';
+  import Boxes from './pages/Boxes.svelte';
   import Scenarios from './pages/Scenarios.svelte';
   import Kerosene from './pages/Kerosene.svelte';
   import Wind from './pages/Wind.svelte';
@@ -29,8 +29,8 @@
   <Join code={route.parts[1] ?? ''} />
 {:else if page === 'panel'}
   <Panel />
-{:else if page === 'modules'}
-  <Modules />
+{:else if page === 'box' || page === 'modules'}
+  <Boxes key={page === 'box' ? route.parts[1] ?? '' : ''} />
 {:else if page === 'scenarios'}
   <Scenarios />
 {:else if page === 'kerosene'}

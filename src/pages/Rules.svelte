@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CS, PP, R1, R2, RTP, SITE, SOLO, TB } from '../data/links';
   import { href } from '../app/router.svelte';
   import { REPO_URL } from '../app/links';
   import { tx } from '../i18n/i18n.svelte';
@@ -6,16 +7,7 @@
 
   let { tab = 'official' }: { tab?: string } = $props();
 
-  const R1 = 'https://www.scorpionmasque.com/sites/scorpionmasque.com/files/st_rules01_en_06jun2023.pdf';
-  const R2 = 'https://www.scorpionmasque.com/sites/scorpionmasque.com/files/st_rules02_en_06jun2023.pdf';
-  const TB = 'https://www.scorpionmasque.com/sites/scorpionmasque.com/files/st-ex_rules_en_21aug2024.pdf';
-  const PP = 'https://www.scorpionmasque.com/Skyteam/documents/ST_Print%26Play_EN.pdf';
-  const RTP = 'https://www.scorpionmasque.com/Skyteam/documents/ST_ReadyToPlay_EN.pdf';
-  const SITE = 'https://www.scorpionmasque.com/Skyteam/';
-  const CS = 'https://guthrieallen.itch.io/clear-skies';
-  /** Sylvain Couture's solo variant: the file page on BoardGameGeek. */
-  const SOLO = 'https://boardgamegeek.com/filepage/268672/solo-variant';
-  const MODS = href('modules');
+  const MODS = href('box/base');
   const REPO = REPO_URL || 'https://github.com/jackyko1991/sky-team-flight-bag';
   const FORMAT = `${REPO}/blob/main/content/scenarios/README.md`;
 
@@ -75,7 +67,7 @@
           tip(['Reroll token', '重擲標記'], ['Only dice already rolled can be rerolled', '只能重擲已擲出的骰子']),
           tip(['Solo helper · coming soon', '單人助手 · 即將推出'], ['Partner dice roller in this app', 'App 內的夥伴擲骰器']),
         ] },
-        { title: 'HOMEBREW · THIS APP', href: MODS, cta: ['Modules ›', '模組 ›'], items: [
+        { title: 'HOMEBREW · THIS APP', href: MODS, cta: ['Base game ›', '基本遊戲 ›'], items: [
           link(MODS, ['Heading v0.1 · coming soon', '航向 v0.1 · 即將推出'], ['Runway alignment and crosswind on top of Wind; still being play-tested', '在風模組上加入對準跑道與側風；仍在試玩中']),
           link(FORMAT, ['Make your own scenario', '自製情境'], ['Card format (JSON or YAML) and how to share it', '卡片格式（JSON 或 YAML）與分享方式']),
           link(REPO, ['Suggest or share homebrew', '建議或分享自製規則'], ['Open an issue or pull request on GitHub', '在 GitHub 開 issue 或 pull request']),

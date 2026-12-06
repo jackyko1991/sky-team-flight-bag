@@ -21,7 +21,7 @@
   const done = $derived(ready.filter((c) => progress.done.includes(c.id)).length);
   const TOOLS: { to: string; en: string; zh: string; d: string }[] = [
     { to: 'scenarios', en: 'Scenarios', zh: '情境', d: 'M5 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM9 3v18M20 7v14' },
-    { to: 'modules', en: 'Modules', zh: '模組', d: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z' },
+    { to: 'box', en: 'Boxes', zh: '盒裝', d: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8' },
     { to: 'rules/official', en: 'Rules', zh: '規則', d: 'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z' },
     { to: 'rules/print', en: 'Printing', zh: '列印', d: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z' },
   ];
