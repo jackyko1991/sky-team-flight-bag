@@ -24,6 +24,8 @@ export interface Card {
 
 const files = import.meta.glob('/content/scenarios/*/*.json', { eager: true, import: 'default' });
 
+/** Montréal-Trudeau green is the rulebook's first flight: listed first and marked Tutorial. */
+export const TUTORIAL = 'base/YUL-green';
 const BOX_ORDER: Box[] = ['base', 'rtp', 'promo', 'turbulence'];
 const DIFF_ORDER = ['green', 'yellow', 'red', 'black'];
 
@@ -43,6 +45,7 @@ const official: Card[] = Object.values(files)
     ref: s.rulesRef.page,
   }))
   .sort((a, b) =>
+    Number(b.id === TUTORIAL) - Number(a.id === TUTORIAL) ||
     BOX_ORDER.indexOf(a.box) - BOX_ORDER.indexOf(b.box) ||
     DIFF_ORDER.indexOf(a.difficulty) - DIFF_ORDER.indexOf(b.difficulty) ||
     a.code.localeCompare(b.code));

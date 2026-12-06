@@ -1,7 +1,7 @@
 <script lang="ts">
   import { go } from '../app/router.svelte';
   import { iconOf, moduleById } from '../data/modules';
-  import { BOX_NAME, CARDS, CITY, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, type Box, type Card, type Difficulty } from '../data/scenarios';
+  import { BOX_NAME, CARDS, CITY, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, TUTORIAL, type Box, type Card, type Difficulty } from '../data/scenarios';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import { isDone, progress, toggleDone } from '../app/progress.svelte';
@@ -97,7 +97,7 @@
     {#each list as c (c.id)}
       {#if c.id === open?.id}
         <article class="card-open" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
-          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
+          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
             {#if c.box === 'promo'}<span class="rtp">{tx('Promotional scenario with an extra airport: print its approach track from the ', '推廣情境與額外機場：請從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印進場軌。')}</span>{/if}
@@ -126,7 +126,7 @@
         <div class="card-head" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
           {@render tick(c)}
           <button class="open" onclick={() => { openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
-          <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
+          <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
           <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
         </div>
       {/if}
@@ -195,6 +195,7 @@
   .st::before { content: ''; position: absolute; left: 0; top: 5px; width: 8px; height: 8px; border-radius: 2px; background: var(--amber); }
   .grow { flex: 1; }
   .card-head.soon, .card-open.soon header { filter: grayscale(1); opacity: 0.6; }
+  .tut { flex: none; padding: 2px 7px; border-radius: 6px; background: #fff; color: var(--c); font: 800 0.62rem var(--font); letter-spacing: 0.06em; text-transform: uppercase; }
   .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: #0005; color: #fff; font: 800 0.58rem var(--font); letter-spacing: 0.08em; }
   .card-head { border: 0; border-radius: 14px; cursor: pointer; box-shadow: 0 1px 3px #0002; }
   .ics { display: flex; align-items: center; gap: 3px; }
