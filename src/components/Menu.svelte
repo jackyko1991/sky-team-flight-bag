@@ -38,7 +38,7 @@
         <span class="tag">{tx('ROOM', '房間')}</span>
       </button>
     {/if}
-    <a href={href('panel')} class="item" class:on={here === 'panel'}>
+    <a href={href('panel')} class="item" class:sub={!!flight.code} class:on={here === 'panel'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
       <span>{tx('Flight panel', '飛行儀表')}</span>
       {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
