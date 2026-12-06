@@ -341,19 +341,19 @@
           {#if windOn}<text x="-150" y="-179" fill="#39c8f0" font-family="B612 Mono" font-size="10">WIND {windValue(s.windTurn) > 0 ? '+' : ''}{windValue(s.windTurn)}</text>{/if}
           <text x="150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10" text-anchor="end">{title.code}</text>
           <text x="150" y="-179" fill="#ff4fd8" font-family="B612 Mono" font-size="10" text-anchor="end">{togo} SP</text>
-          <text x="-150" y="0" fill="#fff" font-family="B612 Mono" font-size="9">ARC · RANGE</text>
+          <text x="-150" y="0" fill="#fff" font-family="B612 Mono" font-size="9">RANGE · SPACES</text>
           <g role="button" tabindex="0" aria-label={tx('Zoom in', '放大')} onclick={() => range(-1)} onkeydown={(e) => e.key === 'Enter' && range(-1)} style="cursor: pointer">
-            <rect x="-152" y="8" width="24" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
-            <text x="-140" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="14" text-anchor="middle" dominant-baseline="central">−</text>
+            <rect x="-152" y="8" width="32" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
+            <text x="-136" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="14" text-anchor="middle" dominant-baseline="central">−</text>
           </g>
-          <text x="-112" y="21" fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="12" text-anchor="middle" dominant-baseline="central">{s.range} SP</text>
+          <text x="-103" y="21" fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="14" text-anchor="middle" dominant-baseline="central">{s.range}</text>
           <g role="button" tabindex="0" aria-label={tx('Zoom out', '縮小')} onclick={() => range(1)} onkeydown={(e) => e.key === 'Enter' && range(1)} style="cursor: pointer">
-            <rect x="-96" y="8" width="24" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
-            <text x="-84" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="14" text-anchor="middle" dominant-baseline="central">+</text>
+            <rect x="-86" y="8" width="32" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
+            <text x="-70" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="14" text-anchor="middle" dominant-baseline="central">+</text>
           </g>
           <g role="button" tabindex="0" aria-label={tx('Edit approach track', '編輯進場航道')} onclick={() => (trackOpen = true)} onkeydown={(e) => e.key === 'Enter' && (trackOpen = true)} style="cursor: pointer">
-            <rect x="-64" y="8" width="38" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
-            <text x="-45" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle" dominant-baseline="central">TRK</text>
+            <rect x="-46" y="8" width="34" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
+            <text x="-29" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle" dominant-baseline="central">TRK</text>
           </g>
           <g font-family="B612" font-size="8.5" fill="#cfd8e0">
             <path d="M100 -18 l4 -4 l4 4 l-4 4 z" fill="#f6c343" /><text x="112" y="-15">TRAFFIC</text>
