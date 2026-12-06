@@ -370,17 +370,17 @@
     <div class="strip">
       <button class="key" onclick={() => act(setAxis(s, -1), click)} aria-label={tx('Axis left', 'Axis 向左')}>◀ AXIS</button>
       <button class="key" onclick={() => act(setAxis(s, 1), click)} aria-label={tx('Axis right', 'Axis 向右')}>AXIS ▶</button>
-      <div class="stepper b" role="group" aria-label={tx('Blue engine die and blue Aerodynamics marker', '藍色引擎骰與藍色空氣動力標記')}>
+      <div class="stepper b" role="group" aria-label={tx('Pilot Engine die (blue) and blue Aerodynamics marker', '機長引擎骰（藍）與藍色空氣動力標記')}>
         <button class="key k mk-btn" onclick={() => nudgeMarker('blue', -1)} aria-label={tx('Blue Aerodynamics marker down', '藍色空氣動力標記減')}>−</button>
         <button class="die-btn" onclick={() => (diePick = 'engB')} aria-label={tx(`Blue engine die ${s.engB}. Tap to change`, `藍色引擎骰 ${s.engB}。點一下更改`)}>
-          <b>ENG B</b><i>{s.engB}</i><small>MKR {s.blue}</small>
+          <b>ENGINE</b><i>{s.engB}</i>
         </button>
         <button class="key k mk-btn" onclick={() => nudgeMarker('blue', 1)} aria-label={tx('Blue Aerodynamics marker up', '藍色空氣動力標記加')}>+</button>
       </div>
-      <div class="stepper o" role="group" aria-label={tx('Orange engine die and orange Aerodynamics marker', '橙色引擎骰與橙色空氣動力標記')}>
+      <div class="stepper o" role="group" aria-label={tx('Co-Pilot Engine die (orange) and orange Aerodynamics marker', '副機長引擎骰（橙）與橙色空氣動力標記')}>
         <button class="key k mk-btn" onclick={() => nudgeMarker('orange', -1)} aria-label={tx('Orange Aerodynamics marker down', '橙色空氣動力標記減')}>−</button>
         <button class="die-btn" onclick={() => (diePick = 'engO')} aria-label={tx(`Orange engine die ${s.engO}. Tap to change`, `橙色引擎骰 ${s.engO}。點一下更改`)}>
-          <b>ENG O</b><i>{s.engO}</i><small>MKR {s.orange}</small>
+          <b>ENGINE</b><i>{s.engO}</i>
         </button>
         <button class="key k mk-btn" onclick={() => nudgeMarker('orange', 1)} aria-label={tx('Orange Aerodynamics marker up', '橙色空氣動力標記加')}>+</button>
       </div>
@@ -428,7 +428,7 @@
 
 <Sheet open={diePick !== null} onclose={() => (diePick = null)} label={tx('Engine dice', '引擎骰')}>
   <h2 class="title">{tx('ENGINE DICE', '引擎骰')}</h2>
-  {#each [['engB', 'b', tx('Blue engine die', '藍色引擎骰')], ['engO', 'o', tx('Orange engine die', '橙色引擎骰')]] as [k, c, name] (k)}
+  {#each [['engB', 'b', tx('Pilot · blue Engine die', '機長 · 藍色引擎骰')], ['engO', 'o', tx('Co-Pilot · orange Engine die', '副機長 · 橙色引擎骰')]] as [k, c, name] (k)}
     {#if diePick === 'both' || diePick === k}
       <div class="dp">
         <span class="small muted">{name}</span>
@@ -491,11 +491,8 @@
   .die-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 34px; min-width: 44px; padding: 0 4px; border: 0; border-radius: 6px; background: #0006; color: #fff; cursor: pointer; line-height: 1; gap: 1px; overflow: hidden; }
   .die-btn b { font: 700 7px var(--cockpit); letter-spacing: 0.06em; }
   .die-btn i { font: 700 15px/1 var(--mono); font-style: normal; }
-  .die-btn small { font: 700 7px/1 var(--cockpit); letter-spacing: 0.04em; opacity: 0.9; }
   .stepper.b .mk-btn { color: #9fbcff; }
   .stepper.o .mk-btn { color: #ffbf80; }
-  .stepper.b small { color: #9fbcff; }
-  .stepper.o small { color: #ffbf80; }
   .dp { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 340px; }
   .face { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid transparent; border-radius: 10px; cursor: pointer; color: #fff; }
