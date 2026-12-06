@@ -59,17 +59,9 @@
         <img class="bx" src={iconOf(b.icon)} alt="" width="22" height="22" style="box-shadow: 0 0 0 2px {b.art.match(/#[0-9a-f]{6}/g)?.[1]}" />
         <span>{lt(b.name)}</span>
         {#if !b.ready}<span class="soonb">{tx('SOON', '即將')}</span>{/if}
+        <span class="kind {b.kind}">{b.kind === 'official' ? tx('OFFICIAL', '官方') : b.kind === 'fan' ? tx('FAN', '粉絲') : tx('HOMEBREW', '自製')}</span>
       </a>
     {/each}
-    <span class="eyebrow">{tx('Learn', '學習')}</span>
-    <a href={href('rules')} class="item" class:on={here === 'rules'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" /><path d="M9 10h6M9 14h6" /></svg>
-      <span>{tx('Rules & links', '規則與連結')}</span>
-    </a>
-    <a href={href('rules/print')} class="item">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></svg>
-      <span>{tx('Printing', '列印')}</span>
-    </a>
   </div>
   <div class="foot">
     {#if installAvailable()}
@@ -116,6 +108,10 @@
   .bx { flex: none; border-radius: 6px; }
   .roomitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
   .rc { white-space: nowrap; font-family: var(--mono); font-size: 0.95rem; letter-spacing: 0.04em; }
+  .kind { flex: none; min-width: 3.4em; text-align: right; font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
+  .kind.official { color: var(--accent); }
+  .kind.fan { color: #1a8ab0; }
+  .kind.homebrew { color: #7a5cd0; }
   .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--paper-2); color: var(--muted); font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
   .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }

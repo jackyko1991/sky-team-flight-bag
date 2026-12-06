@@ -69,22 +69,22 @@
         <ModuleGrid groups={box.groups} />
       {/if}
 
-      <h2 class="eyebrow">{tx('Rules & print', '規則與列印')}</h2>
-      <div class="list">
-        {#each box.links as l (l.href)}
-          <a class="row" href={l.href} target="_blank" rel="noopener">
-            <span class="rn"><b>{lt(l.name)}</b><span class="small muted">{lt(l.desc)}</span></span>
-            <span class="chev" aria-hidden="true">↗</span>
-          </a>
-        {/each}
-        {#if box.key === 'base'}
-          <a class="row" href={href('rules/print')}>
-            <span class="rn"><b>{tx('Printing', '列印')}</b><span class="small muted">{tx('Paper, scale and double-sided tips', '紙張、比例與雙面列印提示')}</span></span>
-            <span class="chev" aria-hidden="true">›</span>
-          </a>
-        {/if}
-      </div>
-      <p class="small muted">{tx('Files stay on their authors’ sites; we only link to them.', '檔案留在作者網站，我們只提供連結。')}</p>
+      {#each box.rules as sec, si (si)}
+        <h2 class="eyebrow">{lt(sec.title)}</h2>
+        <div class="list">
+          {#each sec.items as it, ii (ii)}
+            {#if it.href}
+              <a class="row" href={it.href} target="_blank" rel="noopener">
+                <span class="rn"><b>{lt(it.name)}</b><span class="small muted">{lt(it.desc)}</span></span>
+                <span class="chev" aria-hidden="true">↗</span>
+              </a>
+            {:else}
+              <div class="row tip"><span class="rn"><b>{lt(it.name)}</b><span class="small muted">{lt(it.desc)}</span></span></div>
+            {/if}
+          {/each}
+        </div>
+      {/each}
+      <p class="small muted">{tx('Files stay on their authors’ sites; we only link to them. Page links open the official PDF; our wording is a summary and the rulebook always wins.', '檔案留在作者網站，我們只提供連結。頁碼連結會開啟官方 PDF；此處文字只是摘要，以規則書為準。')}</p>
     </main>
   {/if}
 </div>
@@ -102,5 +102,6 @@
   .row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px; border: 0; background: none; text-align: left; color: var(--ink); text-decoration: none; font: inherit; cursor: pointer; }
   .row + .row { border-top: 1px solid var(--line); }
   .rn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tip { cursor: default; }
   .chev { font: 800 1.1rem var(--font); color: var(--muted); }
 </style>

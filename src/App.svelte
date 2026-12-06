@@ -13,7 +13,6 @@
   import Kerosene from './pages/Kerosene.svelte';
   import Wind from './pages/Wind.svelte';
   import Realtime from './pages/Realtime.svelte';
-  import Rules from './pages/Rules.svelte';
   import Solo from './pages/Solo.svelte';
   import Settings from './pages/Settings.svelte';
 
@@ -41,7 +40,8 @@
 {:else if page === 'realtime'}
   <Realtime />
 {:else if page === 'rules'}
-  <Rules tab={route.parts[1] ?? 'official'} />
+  <!-- Old Rules links: everything now lives on the box pages. -->
+  <Boxes key="" />
 {:else if page === 'solo'}
   <Solo />
 {:else if page === 'settings'}

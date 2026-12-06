@@ -7,6 +7,7 @@
   import { rounds } from '../engine/flight';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import { R2 } from '../data/links';
   import RoomTag from '../components/RoomTag.svelte';
 
   $effect(() => keepScreenOn());
@@ -64,7 +65,7 @@
     <section class="how">
       <span class="eyebrow light">{tx('How it works', '玩法')}</span>
       <p>{tx('Start the timer the moment you have rolled your dice. When it runs out the round ends at once: you cannot place any more dice.', '擲完骰子後立刻開始計時。時間一到回合立即結束，不能再放骰子。')}</p>
-      <p class="small muted">{tx('The last 5 seconds beep (if sounds are on). The screen stays on.', '最後 5 秒會嗶聲（若開啟音效）。螢幕保持開啟。')} <a href={href('rules/official')}>{tx('Flight log p.5', '飛行日誌 p.5')}</a></p>
+      <p class="small muted">{tx('The last 5 seconds beep (if sounds are on). The screen stays on.', '最後 5 秒會嗶聲（若開啟音效）。螢幕保持開啟。')} <a href={`${R2}#page=5`} target="_blank" rel="noopener">{tx('Flight log p.5', '飛行日誌 p.5')}</a></p>
     </section>
   </main>
   <RoomTag />

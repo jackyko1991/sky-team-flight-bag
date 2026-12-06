@@ -5,6 +5,7 @@
   import { iconOf } from '../data/modules';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import { R2 } from '../data/links';
   import RoomTag from '../components/RoomTag.svelte';
 
   const s = $derived(flight.s);
@@ -102,10 +103,10 @@
       <p class="small muted note">
         {#if leak}
           {tx('Each round you lose the difference between your two Engine dice, plus 1. At the ✕ the flight is lost.', '每回合扣除兩顆引擎骰的差值再加 1。到 ✕ 即失敗。')}
-          <a href={href('rules/official')}>{tx('Flight log p.5', '飛行日誌 p.5')}</a>
+          <a href={`${R2}#page=5`} target="_blank" rel="noopener">{tx('Flight log p.5', '飛行日誌 p.5')}</a>
         {:else}
           {tx('Fuel drops by the die you put on kerosene, or by 6 with no die. At the ✕ the flight is lost, even in the final round.', '燃油依放在燃油格的骰子點數減少；沒放骰子就減 6。到 ✕ 即失敗，最後一回合也一樣。')}
-          <a href={href('rules/official')}>{tx('Flight log p.3', '飛行日誌 p.3')}</a>
+          <a href={`${R2}#page=3`} target="_blank" rel="noopener">{tx('Flight log p.3', '飛行日誌 p.3')}</a>
         {/if}
       </p>
     </section>
