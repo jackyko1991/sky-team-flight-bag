@@ -8,7 +8,11 @@
   import PageHeader from '../components/PageHeader.svelte';
   import AbilityStar from '../components/AbilityStar.svelte';
   import RerollIcon from '../components/RerollIcon.svelte';
+  import EngineIcon from '../components/EngineIcon.svelte';
+  import StorySheet from '../components/StorySheet.svelte';
+  import { storyById } from '../data/stories';
   import { approachByRef } from '../data/approach';
+  import { setupText } from '../data/boardSetup';
   import { isDone, progress, toggleDone } from '../app/progress.svelte';
   import Sheet from '../components/Sheet.svelte';
 
@@ -47,10 +51,13 @@
     return ft;
   };
   /** The card's lower start takes no Reroll token (it is off the Altitude Track). */
+  const noEnginesOf = (c: Card): boolean => (c.setup ?? []).some((st) => st.op === 'noEngines');
   const noRerollOf = (c: Card): boolean => (c.setup ?? []).some((st) => st.op === 'startAltitude' && !st.reroll);
   /** Tap a Module icon or the ★ on a card to explain it (hover shows a short hint on a PC). */
   let explain = $state<string | null>(null);
-  const explained = $derived(explain && explain !== 'abilities' && explain !== 'noReroll' ? moduleById(explain) : undefined);
+  /** Card whose real story is open. */
+  let storyOf = $state<string | undefined>(undefined);
+  const explained = $derived(explain && explain !== 'abilities' && explain !== 'noReroll' && explain !== 'noEngines' ? moduleById(explain) : undefined);
   let fmt = $state<'json' | 'yaml'>('json');
   let copied = $state(false);
 
@@ -132,19 +139,20 @@
           <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{@render icons(c)}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
-            {#if c.box === 'promo'}<span class="rtp">{tx('Promotional scenario with an extra airport: print its approach track from the ', '推廣情境與額外機場：請從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印進場軌。')}</span>{/if}
+            {#if c.box === 'promo'}<span class="rtp">{tx('Extra airport, no printing needed: the panel shows its approach track. Place any tile on the board just to hold the tokens, or print it from the ', '額外機場，免列印：面板會顯示其進場軌。棋盤上可放任一進場軌板塊放標記，或從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印。')}</span>{/if}
             {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
             <div class="facts">
               {#if spacesOf(c)}<span><i>{tx('Approach', '進場軌')}</i><em><b>{spacesOf(c)}</b> {tx('spaces', '格')}</em></span>{/if}
+              {#if noEnginesOf(c)}<span><i>{tx('Engines', '引擎')}</i><em><button class="nrr eng2" title={tx('No engines', '沒有引擎')} aria-label={tx('No engines', '沒有引擎')} onclick={() => (explain = 'noEngines')}><EngineIcon side="blue" size={20} crossed /><EngineIcon side="orange" size={20} crossed /></button></em></span>{/if}
               {#if !c.altitudeTrack}<span><i>{tx('Start altitude', '起始高度')}</i><em><b>{startAltOf(c)}</b> ft{#if noRerollOf(c)}<button class="nrr" title={tx('No Reroll token', '沒有重擲標記')} aria-label={tx('No Reroll token', '沒有重擲標記')} onclick={() => (explain = 'noReroll')}><RerollIcon size={20} crossed /></button>{/if}</em></span>{/if}
             </div>
             <p>{c.blurb}</p>
             <div class="mods">
-              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{/each}{#if c.abilities}<button class="m" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}><AbilityStar n={c.abilities} size={26} />{tx('Special Abilities', '特殊能力')}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{/if}{#if !c.modules.length && !c.abilities}<span class="small muted">{tx('No modules', '無模組')}</span>{/if}
+              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{/each}{#if c.abilities}<button class="m" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}><AbilityStar n={c.abilities} size={26} />{tx('Special Abilities', '特殊能力')}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{/if}{#if !c.modules.length && !c.abilities}<span class="small muted">{tx('No modules', '無模組')}</span>{/if}{#if storyById(c.story)}<button class="m story" onclick={() => (storyOf = c.story)}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="#1d3b6e" /><path d="M6 7.5h5.5v10H6zM12.5 7.5H18v10h-5.5z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /><path d="M8 10.5h2M8 13h2M14.5 10.5h2M14.5 13h2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" /></svg>{tx('Real story', '真實事件')}<span class="i" aria-hidden="true">›</span></button>{/if}
             </div>
             {#if c.setup?.length}
               <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
-                {#each c.setup as st, i (i)}<span class="st">{st.op === 'traffic' ? tx(`Add a plane on space ${st.spaces.join(' and ')}`, `在第 ${st.spaces.join('、')} 格放飛機`) : st.op === 'startAltitude' ? tx(`Start at ${st.feet} ft${st.reroll ? '' : ' (no reroll token)'}`, `由 ${st.feet} 呎開始${st.reroll ? '' : '（沒有重擲標記）'}`) : lt(st.text)}</span>{/each}
+                {#each c.setup as st, i (i)}<span class="st">{tx(...setupText(st))}</span>{/each}
               </div>
             {/if}
             <span class="small muted">{tx('Rules', '規則')}: {c.ref}</span>
@@ -179,13 +187,19 @@
   </main>
 </div>
 
-<Sheet open={explain !== null} onclose={() => (explain = null)} label={explained ? lt(explained.name) : explain === 'noReroll' ? tx('No Reroll token', '沒有重擲標記') : tx('Special Abilities', '特殊能力')}>
+<StorySheet story={storyById(storyOf)} open={storyOf !== undefined} onclose={() => (storyOf = undefined)} />
+
+<Sheet open={explain !== null} onclose={() => (explain = null)} label={explained ? lt(explained.name) : explain === 'noReroll' ? tx('No Reroll token', '沒有重擲標記') : explain === 'noEngines' ? tx('No engines', '沒有引擎') : tx('Special Abilities', '特殊能力')}>
   <div class="ex">
     {#if explained}
       <div class="lg-head"><img src={iconOf(explained.id)} alt="" width="40" height="40" /><h2 class="title">{lt(explained.name)}</h2></div>
       <p>{lt(explained.long)}</p>
       <p class="small muted">{explained.panel ? tx('Digital module in this app, or use the physical one.', '本 App 有數位模組，也可使用實體配件。') : tx('Physical card only: use the component from the box.', '僅限實體：請使用盒內配件。')} · {explained.ref}</p>
       {#if explained.page}<button class="btn btn-ghost" onclick={() => { const p = explained.page!; explain = null; go(p); }}>{tx('Open the module', '開啟模組')} ›</button>{/if}
+    {:else if explain === 'noEngines'}
+      <div class="lg-head"><span class="eng2"><EngineIcon side="blue" size={38} crossed /><EngineIcon side="orange" size={38} crossed /></span><h2 class="title">{tx('No engines', '沒有引擎')}</h2></div>
+      <p>{tx('Both engines have stopped: cover the two Engine spaces with Intern tokens, so no die goes there. You glide in: each round you roll all 4 dice but place only 3, and at the end of every round the plane advances 1 space and descends 1,000 ft.', '兩具引擎都停了：用實習生標記蓋住兩個引擎格，骰子不能放在那裡。你要滑翔降落：每回合擲 4 顆骰但只放 3 顆，每回合結束飛機前進 1 格、下降 1,000 呎。')}</p>
+      <p class="small muted">{tx('The panel greys out the engines and moves the plane 1 space when you end each round. Landing: no speed check; the brakes must be fully out.', '面板會把引擎變灰，每回合結束時飛機前進 1 格。降落：不檢查速度，但煞車必須全部展開。')}</p>
     {:else if explain === 'noReroll'}
       <div class="lg-head"><RerollIcon size={38} crossed /><h2 class="title">{tx('No Reroll token', '沒有重擲標記')}</h2></div>
       <p>{tx('This card starts lower on the Altitude Track, so the Reroll token on the 6000 space is never reached: leave it off the board and start the flight with none. Tokens lower down the track are still collected as usual.', '此卡在高度軌上起始較低，6000 格的重擲標記永遠不會到達：不要放上棋盤，開局沒有重擲標記。軌道較低處的標記照常收集。')}</p>
@@ -262,6 +276,8 @@
   .facts b { font: 900 0.95rem var(--font); }
   .facts em { font-style: normal; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
   .nrr { display: grid; padding: 0; border: 0; background: none; cursor: pointer; }
+  .eng2, .nrr.eng2 { display: flex; gap: 4px; }
+
   .facts i { font: 800 0.95rem var(--font); font-style: normal; white-space: nowrap; color: var(--muted); }
   .meta { font: 800 0.65rem var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .body p { font: 500 0.9rem/1.45 var(--font); }

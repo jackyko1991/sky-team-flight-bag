@@ -1,0 +1,19 @@
+{
+  "kind": "approach",
+  "id": "promo/TER-black",
+  "version": 1,
+  "code": "TER",
+  "name": {
+    "en": "Lajes, Açores"
+  },
+  "difficulty": "black",
+  "spaces": [
+    { "trafficIcons": 3, "turn": [-2, -1] },
+    { "turn": [1, 2] },
+    { "turn": [-2, -1] },
+    { "airplanes": 1, "turn": [1, 2] },
+    { "airplanes": 1, "turn": [-2, -1] },
+    { "airplanes": 1, "turn": [1, 2] },
+    { "airplanes": 1 }
+  ]
+}

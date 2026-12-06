@@ -16,7 +16,33 @@
   "legs": [
     {
       "phase": "landing",
-      "track": "promo/TER@1"
+      "track": "promo/TER-black@1"
+    }
+  ],
+  "setup": [
+    {
+      "op": "noEngines"
+    },
+    {
+      "op": "note",
+      "text": {
+        "en": "Each round, roll all 4 dice but place only 3.",
+        "zh-Hant": "每回合擲 4 顆骰，但只放 3 顆。"
+      }
+    },
+    {
+      "op": "note",
+      "text": {
+        "en": "End of every round: the Approach Track advances 1 space and you descend 1,000 ft.",
+        "zh-Hant": "每回合結束：進場軌前進 1 格，高度下降 1,000 呎。"
+      }
+    },
+    {
+      "op": "note",
+      "text": {
+        "en": "Ice Brakes module without ice: it stands for the extra braking an emergency landing needs.",
+        "zh-Hant": "冰面煞車模組（沒有冰）：代表緊急降落需要更強的煞車。"
+      }
     }
   ],
   "blurb": {

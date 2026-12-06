@@ -32,6 +32,10 @@ export interface FlightState {
   windTurn: number;
   /** Wind already turned this round. */
   windDone: boolean;
+  /** Head-on wind (the card puts the Wind Ring on upside down): every wind value is reversed. */
+  windHeadOn?: boolean;
+  /** Glide (no engines, e.g. TER): no engine speed; the plane advances exactly 1 space at the end of every round. */
+  glide?: boolean;
   belt: boolean;
   /** Reroll tokens in the supply (top left of the Control Panel). Optional for flights saved before rerolls. */
   rerolls?: number;
@@ -113,11 +117,19 @@ export function windValue(turn: number): number {
   return WIND_VALUES[Math.min(i, WIND_SPACES - i)] as number;
 }
 
+/** The wind value now in play: the ring's value, reversed when the ring is upside down (head-on wind). */
+export function windNow(s: Pick<FlightState, 'windTurn' | 'windHeadOn'>): number {
+  const v = windValue(s.windTurn);
+  return s.windHeadOn ? -v : v;
+}
+
 export function speed(s: FlightState, windOn: boolean): number {
-  return s.engB + s.engO + (windOn ? windValue(s.windTurn) : 0);
+  if (s.glide) return 0;
+  return s.engB + s.engO + (windOn ? windNow(s) : 0);
 }
 
 export function moves(s: FlightState, windOn: boolean): 0 | 1 | 2 {
+  if (s.glide) return 1;
   const v = speed(s, windOn);
   return v < s.blue ? 0 : v <= s.orange ? 1 : 2;
 }
@@ -180,6 +192,7 @@ export function profile(s: FlightState): 'final' | 'holding' | 'unreachable' | '
 export function fly(s: FlightState, windOn: boolean): Patch {
   if (s.outcome) return { msg: s.outcome === 'landed' ? 'LANDED' : 'FLIGHT LOST' };
   if (lastRound(s)) return { msg: 'FINAL ROUND · NO ADVANCE' };
+  if (s.glide) return { msg: 'GLIDE · ADVANCES AT END OF ROUND' };
   if (toGo(s) === 0) return { msg: 'HOLDING · REDUCE SPEED' };
   const n = moves(s, windOn);
   if (n === 0) return { msg: 'HOLD · NO MOVE' };
@@ -193,8 +206,16 @@ export function fly(s: FlightState, windOn: boolean): Patch {
 export function endRound(s: FlightState): Patch {
   if (s.outcome) return {};
   if (lastRound(s)) return { msg: 'FINAL · LANDING CHECKS' };
+  if (s.glide) {
+    // Gliding: the plane advances 1 space now, under the same Collision, Overshoot and Turn rules as a normal advance.
+    const b = advanceBreach(s, false);
+    if (b === 'collision') return { outcome: 'crashed', msg: 'COLLISION · FLIGHT LOST' };
+    if (b === 'overshoot') return { outcome: 'crashed', msg: 'OVERSHOOT · FLIGHT LOST' };
+    if (turnBreach(s, false) >= 0) return { outcome: 'crashed', msg: 'TURN · FLIGHT LOST' };
+    s = { ...s, pos: s.pos + 1 };
+  }
   const next = { ...s, round: s.round + 1 };
-  const base: Patch = { round: next.round, windDone: false, trafficAdded: 0, msg: null, ...collectReroll(next) };
+  const base: Patch = { round: next.round, windDone: false, trafficAdded: 0, msg: null, ...(s.glide ? { pos: s.pos } : {}), ...collectReroll(next) };
   // The Airplane image reaches the Current Altitude screen: the final round needs the Airport in the Current Position.
   if (lastRound(next)) return toGo(s) > 0 ? { ...base, outcome: 'crashed', msg: 'CRASH · SHORT OF AIRPORT' } : { ...base, msg: 'FINAL ROUND · LANDING' };
   return base;
@@ -212,6 +233,8 @@ export function landingChecks(s: FlightState, windOn: boolean, o: { ice?: boolea
     { id: 'C', ok: s.axis === 0 },
     { id: 'D', ok: stops(s, windOn, o) },
   ];
+  // Gliding: no engine speed, so check D does not apply; the brakes still have to be out (Ice Brakes: all of them).
+  if (s.glide) checks.pop();
   if (o.ice) checks.push({ id: 'ICE', ok: (s.brakes ?? 0) >= ICE_LAST });
   return checks;
 }
@@ -285,7 +308,9 @@ export function annunciate(s: FlightState, windOn: boolean, o: { ice?: boolean }
     : s.fuel === 0 ? 'OUT OF FUEL'
     : turnBreach(s, windOn) >= 0 ? 'TURN · AXIS NOT PERMITTED'
     : Math.abs(s.axis) === 2 ? 'BANK ANGLE'
+    : p === 'final' && s.glide ? ((s.brakes ?? 0) >= (o.ice ? ICE_LAST : 1) ? 'FINAL · BRAKES OK' : 'FINAL · MORE BRAKES')
     : p === 'final' ? (stops(s, windOn, o) ? 'FINAL · BRAKES OK' : 'FINAL · OVERRUN RISK')
+    : s.glide ? (advanceBreach(s, windOn) === 'collision' ? 'TRAFFIC · CLEAR BEFORE END OF ROUND' : advanceBreach(s, windOn) === 'overshoot' ? 'OVERSHOOT RISK' : 'GLIDE · 1 SPACE AT END OF ROUND')
     : p === 'holding' ? (moves(s, windOn) > 0 ? 'HOLDING · REDUCE SPEED' : 'HOLDING')
     : p === 'unreachable' ? 'CANNOT REACH AIRPORT'
     : advanceBreach(s, windOn) === 'collision' ? 'TRAFFIC · CLEAR BEFORE ADVANCING'
@@ -294,7 +319,7 @@ export function annunciate(s: FlightState, windOn: boolean, o: { ice?: boolean }
     : p === 'behind' ? 'BEHIND PROFILE · SPEED UP'
     : 'APPROACH NORMAL');
   const level = /CRASH|COLLISION|OVERSHOOT|OUT OF FUEL|NOT PERMITTED|LOST|CANNOT|OVERRUN/.test(text) ? 'warning'
-    : /BANK|TRAFFIC|BEHIND|HOLD|SEATBELT|LOW FUEL|RISK|NO ADVANCE|LANDING CHECKS/.test(text) ? 'caution' : 'normal';
+    : /BANK|TRAFFIC|BEHIND|HOLD|SEATBELT|LOW FUEL|RISK|NO ADVANCE|LANDING CHECKS|MORE BRAKES/.test(text) ? 'caution' : 'normal';
   return { text, level };
 }
 

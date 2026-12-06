@@ -34,7 +34,7 @@ const page = (pdf: string, n: number, name: LocalText, desc: LocalText): BoxItem
 const link = (href: string, name: LocalText, desc: LocalText): BoxItem => ({ name, desc, href });
 const tip = (name: LocalText, desc: LocalText): BoxItem => ({ name, desc });
 
-const PRINT_TIPS: BoxSection = { title: t('Printing tips', '列印提示'), items: [
+const PRINT_TIPS: BoxSection = { title: t('If you print', '如要列印'), items: [
   tip(t('Print at actual size', '以實際大小列印'), t('Turn off “fit to page”', '關閉「符合頁面大小」')),
   tip(t('Heavy paper for tiles', '板塊用厚紙'), t('160–250 g/m² card stock', '160–250 g/m² 卡紙')),
   tip(t('Double-sided pages', '雙面頁'), t('Flip on the long edge', '沿長邊翻頁')),
@@ -79,11 +79,17 @@ export const BOXES: BoxDef[] = [
         link(SITE, t('Publisher site', '出版社網站'), t('All official files', '所有官方檔案')),
       ] },
     ] },
-  { key: 'pnp', kind: 'official', name: t('Print & Play', 'Print & Play'), sub: t('Promo scenarios and extra airports', '推廣情境與額外機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
-    art: 'linear-gradient(160deg, #f5b8c8, #c8506e 55%, #6e1f36)', ready: false, groups: [],
+  { key: 'pnp', kind: 'official', name: t('Print & Play', 'Print & Play'), sub: t('Promo scenarios and extra airports', '推廣情境與額外機場'), tag: t('OFFICIAL', '官方'), icon: 'scenario',
+    art: 'linear-gradient(160deg, #f5b8c8, #c8506e 55%, #6e1f36)', ready: true, groups: [],
     scenarios: [{ box: 'promo', name: t('Print & Play', 'Print & Play') }],
     rules: [
-      { title: t('File to print', '列印檔案'), items: [
+      { title: t('How it works', '玩法'), items: [
+        tip(t('Needs the base game', '需要基本遊戲'), t('Seven extra airports, each with two sides of a new Approach Track', '七個額外機場，每個都有雙面的新進場軌')),
+        tip(t('No printing needed', '不必列印'), t('The panel shows the new Approach Track; any tile on the board can hold the tokens', '面板會顯示新進場軌；棋盤上任一板塊都可用來放標記')),
+        tip(t('Head-on wind', '逆風'), t('NZIR puts the Wind Ring on upside down: the app reverses every wind value', 'NZIR 把風環倒過來放：App 會把每個風值反轉')),
+        tip(t('Gliding', '滑翔'), t('TER has no engines: the panel greys them out and moves the plane 1 space at the end of every round', 'TER 沒有引擎：面板會把引擎變灰，每回合結束時飛機前進 1 格')),
+      ] },
+      { title: t('Official file', '官方檔案'), items: [
         link(PP, t('Print & Play PDF', 'Print & Play PDF'), t('14 pages · promotional scenarios and extra airports', '14 頁 · 推廣情境與額外機場')),
         link(SITE, t('Publisher site', '出版社網站'), t('All official files', '所有官方檔案')),
       ] },

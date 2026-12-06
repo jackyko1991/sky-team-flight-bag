@@ -10,6 +10,17 @@ The data was read from the official PDFs:
 
 Each file holds only game data, plus a short description written in our own words. Never add card text or art.
 
+## Check sheets
+
+One generated sheet per box, one row per card, to check against the printed cards. The tiles the cards fly have their own sheets in [Approach Tracks](../approach/README.md). Regenerate both with `pixi run tracks`.
+
+| Box | Sheet |
+|---|---|
+| Base game | [base/README.md](base/README.md) |
+| Ready to Play | [rtp/README.md](rtp/README.md) |
+| Print & Play | [promo/README.md](promo/README.md) |
+| Turbulence | [turbulence/README.md](turbulence/README.md) |
+
 ## Fields
 
 | Field | Meaning |
@@ -20,6 +31,7 @@ Each file holds only game data, plus a short description written in our own word
 | `modules` | The module ids shown on the card, each with a rules version |
 | `legs` | The parts the flight is built from. A one-airport scenario has a single `landing` leg that points to an approach `track`. The track can belong to another airport (Ready to Play cards reuse the box's tracks) |
 | `altitudeTrack` | Turbulence altitude tile `A`–`D`, if the card uses one |
+| `altitudeSide` | Side of the base Altitude Track: `greenYellow` (Reroll tokens at 6000 and 2000) or `redBlack` (6000 only). Optional: when left out, it follows the tile's colour |
 | `setup` | The card's ADDITIONAL SETUP, optional. Each step is one of `{ "op": "traffic", "spaces": [1, 2] }` (a plane on each space; the plane's starting space is 1), `{ "op": "startAltitude", "feet": 5000, "reroll": false }` or `{ "op": "note", "text": { "en": "…" } }`. The app applies traffic and altitude when the flight starts |
 | `rulesRef` | Where the scenario is printed |
 

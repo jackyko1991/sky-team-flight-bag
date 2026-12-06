@@ -17,6 +17,10 @@ export const SetupStep = z.discriminatedUnion('op', [
   z.object({ op: z.literal('traffic'), spaces: z.array(z.number().int().min(1)).min(1) }),
   z.object({ op: z.literal('startAltitude'), feet: z.number().int().multipleOf(1000), reroll: z.boolean() }),
   z.object({ op: z.literal('note'), text: Text }),
+  /** Wind module, head-on: the Wind Ring goes on upside down, so every wind value is reversed (−3 at the top). */
+  z.object({ op: z.literal('windHeadOn') }),
+  /** No engines (TER): both Engine spaces are covered with Intern tokens. */
+  z.object({ op: z.literal('noEngines') }),
 ]);
 export type SetupStep = z.infer<typeof SetupStep>;
 
@@ -37,10 +41,38 @@ export const Scenario = z.object({
   /** Altitude Track side when the card names one (Ready to Play); otherwise it follows the track colour. */
   altitudeSide: z.enum(['greenYellow', 'redBlack']).optional(),
   setup: z.array(SetupStep).optional(),
+  /** Real event the card is based on: a story id in content/stories/. */
+  story: z.string().regex(/^[a-z0-9-]+$/).optional(),
   blurb: Text,
   rulesRef: z.object({ doc: z.string(), page: z.string() }),
 });
 export type Scenario = z.infer<typeof Scenario>;
+
+/**
+ * A real aviation event behind a scenario (content/stories/<id>.json): facts in our own words,
+ * one freely licensed photo (Wikimedia Commons: public domain, CC0, CC BY or CC BY-SA) with its credit.
+ */
+export const Story = z.object({
+  kind: z.literal('story'),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  flight: z.string().min(1),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  aircraft: z.string().min(1),
+  route: z.string().min(1),
+  landed: z.string().min(1),
+  outcome: Text,
+  summary: Text,
+  facts: z.array(Text).min(1),
+  wikipedia: z.string().url(),
+  photo: z.object({
+    url: z.string().url().regex(/^https:\/\/upload\.wikimedia\.org\//),
+    file: z.string().url().regex(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/),
+    author: z.string().min(1),
+    license: z.string().regex(/^(Public domain|CC0|CC BY(-SA)? \d\.\d)/),
+    subject: Text,
+  }),
+});
+export type Story = z.infer<typeof Story>;
 
 /** Axis positions on a Turn tab, left to right: -2 … +2 (negative = toward the Pilot, left). */
 const AxisPos = z.number().int().min(-2).max(2);

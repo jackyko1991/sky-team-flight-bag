@@ -1,0 +1,20 @@
+{
+  "kind": "approach",
+  "id": "promo/DUS-black",
+  "version": 1,
+  "code": "DUS",
+  "name": {
+    "en": "Düsseldorf"
+  },
+  "difficulty": "black",
+  "spaces": [
+    { "airplanes": 1, "trafficIcons": 2 },
+    { "turn": [0] },
+    { "trafficIcons": 1 },
+    { "airplanes": 1, "trafficIcons": 2, "turn": [-2, -1] },
+    { "airplanes": 2 },
+    { "airplanes": 1, "trafficIcons": 1, "turn": [1, 2] },
+    { "airplanes": 3 },
+    { "airplanes": 2 }
+  ]
+}

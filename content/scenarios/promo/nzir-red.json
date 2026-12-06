@@ -17,7 +17,12 @@
   "legs": [
     {
       "phase": "landing",
-      "track": "promo/NZIR@1"
+      "track": "promo/NZIR-red@1"
+    }
+  ],
+  "setup": [
+    {
+      "op": "windHeadOn"
     }
   ],
   "blurb": {

@@ -5,7 +5,8 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Approach, Scenario } from '../src/content/schema';
+import { existsSync } from 'node:fs';
+import { Approach, Scenario, Story } from '../src/content/schema';
 import { MODULES } from '../src/data/modules';
 
 const root = join(import.meta.dirname, '..');
@@ -35,6 +36,19 @@ for (const box of readdirSync(adir, { withFileTypes: true }).filter((d) => d.isD
   }
 }
 
+// Real-event stories (content/stories/<id>.json), so cards can point at them.
+const stories = new Set<string>();
+const stdir = join(root, 'content', 'stories');
+for (const file of existsSync(stdir) ? readdirSync(stdir).filter((f) => f.endsWith('.json')) : []) {
+  const path = `content/stories/${file}`;
+  let data: unknown;
+  try { data = JSON.parse(readFileSync(join(root, path), 'utf8')); } catch (e) { errors.push(`${path}: invalid JSON (${(e as Error).message})`); continue; }
+  const res = Story.safeParse(data);
+  if (!res.success) { for (const issue of res.error.issues) errors.push(`${path}: ${issue.path.join('.')} ${issue.message}`); continue; }
+  if (file.replace(/\.json$/, '') !== res.data.id) errors.push(`${path}: id ${res.data.id} does not match the file name`);
+  stories.add(res.data.id);
+}
+
 for (const box of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
   for (const file of readdirSync(join(dir, box.name)).filter((f) => f.endsWith('.json'))) {
     const path = `content/scenarios/${box.name}/${file}`;
@@ -60,6 +74,7 @@ for (const box of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDi
       const id = leg.track?.split('@')[0];
       if (id && /-(green|yellow|red|black)$/.test(id) && !tracks.has(id)) errors.push(`${path}: track ${id} has no file in content/approach`);
     }
+    if (s.story && !stories.has(s.story)) errors.push(`${path}: story ${s.story} has no file in content/stories`);
     for (const ref of s.modules) {
       const [id, ver] = ref.split('@');
       const m = MODULES.find((x) => x.id === id);
@@ -74,4 +89,4 @@ if (errors.length) {
   console.error(`\n${errors.length} problem(s) in content.`);
   process.exit(1);
 }
-console.log(`Content OK: ${count} scenario cards, ${tracks.size} approach tracks.`);
+console.log(`Content OK: ${count} scenario cards, ${tracks.size} approach tracks, ${stories.size} stories.`);

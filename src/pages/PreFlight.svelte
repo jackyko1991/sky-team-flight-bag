@@ -134,7 +134,7 @@
           {@const on = fixed || extras.includes(k)}
           <div class="mod" class:dim={!on}>
             <img src={iconOf(k)} alt="" width="34" height="34" />
-            <span class="nm"><b>{lt(m?.name)}</b><span class="mt" class:lk={fixed} class:ad={!fixed && on}>{fixed ? (custom ? tx('ROUTE · LOCKED ON', '航線 · 固定開啟') : tx('ON THE CARD', '卡片指定')) : on ? tx('ADDED', '已加入') : tx('OPTIONAL', '選用')}</span>{#if m?.boardFirst}<span class="tip">★ {tx('Printed version recommended', '建議使用實體版本')}</span>{/if}</span>
+            <span class="nm"><b>{lt(m?.name)}</b><span class="mt" class:lk={fixed} class:ad={!fixed && on}>{fixed ? (custom ? tx('ROUTE · LOCKED ON', '航線 · 固定開啟') : tx('ON THE CARD', '卡片指定')) : on ? tx('ADDED', '已加入') : tx('OPTIONAL', '選用')}</span>{#if m?.boardFirst}<span class="tip">★ {tx('Printed version recommended', '建議使用實體版本')}</span>{/if}{#if k === 'wind' && card?.setup?.some((x) => x.op === 'windHeadOn')}<span class="tip hw">{tx('Head-on wind: Wind Ring upside down (−3 at the top)', '逆風：風環倒過來放（頂端是 −3）')}</span>{/if}</span>
             {#if on && m?.panel}
               <div class="seg dark sm" role="group" aria-label={tx('Digital or board', '數位或實體')}>
                 <button aria-pressed={!printed.includes(k)} onclick={() => (choice[k] = 'digital')}>{tx('Digital', '數位')}</button>
@@ -221,6 +221,7 @@
   .dc span { min-width: 28px; text-align: center; font: 700 1.5rem var(--mono); color: var(--ink); }
   .dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px; background: #f3f6fd; box-shadow: inset 0 0 0 1.5px #c9d6f3; }
   .did { font: 700 0.72rem var(--mono); color: var(--accent); min-width: 46px; }
+  .tip.hw { color: #c0392b; }
   .pill { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); font: 700 0.72rem var(--font); }
   .free { font: 600 0.7rem var(--font); color: var(--muted); }
   .fit { padding: 8px 10px; border-radius: 10px; background: #e6f4e2; color: #2c6b23; font: 700 0.75rem/1.35 var(--font); }

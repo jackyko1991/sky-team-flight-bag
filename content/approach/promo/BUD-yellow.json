@@ -1,0 +1,18 @@
+{
+  "kind": "approach",
+  "id": "promo/BUD-yellow",
+  "version": 1,
+  "code": "BUD",
+  "name": {
+    "en": "Budapest Ferenc Liszt"
+  },
+  "difficulty": "yellow",
+  "spaces": [
+    { "trafficIcons": 3 },
+    { "airplanes": 1 },
+    { "airplanes": 1, "turn": [0, 1] },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 1, "turn": [-2, -1] },
+    { "airplanes": 2 }
+  ]
+}

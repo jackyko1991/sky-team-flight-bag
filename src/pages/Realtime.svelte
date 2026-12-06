@@ -25,6 +25,7 @@
     sub={flight.setup ? tx(`Official module · round ${s.round}/${rounds(s)}`, `官方模組 · 第 ${s.round}/${rounds(s)} 回合`) : tx('Official module', '官方模組')}
     onback={() => go(route.prev ?? (flight.setup ? 'panel' : ''))} />
 
+  <RoomTag />
   <main class="page-body">
     {#if flight.setup && !hasModule('realtime')}<p class="note">{tx('Real-time is not in this flight. You can still use the timer.', '此航班未啟用即時模組，仍可使用計時器。')}</p>{/if}
 
@@ -68,7 +69,6 @@
       <p class="small muted">{tx('The last 5 seconds beep (if sounds are on). The screen stays on.', '最後 5 秒會嗶聲（若開啟音效）。螢幕保持開啟。')} <a href={`${R2}#page=5`} target="_blank" rel="noopener">{tx('Flight log p.5', '飛行日誌 p.5')}</a></p>
     </section>
   </main>
-  <RoomTag />
 </div>
 
 <style>
