@@ -7,7 +7,7 @@
 
   let { tab = 'official' }: { tab?: string } = $props();
 
-  const MODS = href('box/base');
+  const HB = href('box/homebrew');
   const REPO = REPO_URL || 'https://github.com/jackyko1991/sky-team-flight-bag';
   const FORMAT = `${REPO}/blob/main/content/scenarios/README.md`;
 
@@ -67,8 +67,8 @@
           tip(['Reroll token', '重擲標記'], ['Only dice already rolled can be rerolled', '只能重擲已擲出的骰子']),
           tip(['Solo helper · coming soon', '單人助手 · 即將推出'], ['Partner dice roller in this app', 'App 內的夥伴擲骰器']),
         ] },
-        { title: 'HOMEBREW · THIS APP', href: MODS, cta: ['Base game ›', '基本遊戲 ›'], items: [
-          link(MODS, ['Heading v0.1 · coming soon', '航向 v0.1 · 即將推出'], ['Runway alignment and crosswind on top of Wind; still being play-tested', '在風模組上加入對準跑道與側風；仍在試玩中']),
+        { title: 'HOMEBREW · THIS APP', href: HB, cta: ['Homebrew ›', '自製 ›'], items: [
+          link(HB, ['Heading v0.1 · coming soon', '航向 v0.1 · 即將推出'], ['Runway alignment and crosswind on top of Wind; still being play-tested', '在風模組上加入對準跑道與側風；仍在試玩中']),
           link(FORMAT, ['Make your own scenario', '自製情境'], ['Card format (JSON or YAML) and how to share it', '卡片格式（JSON 或 YAML）與分享方式']),
           link(REPO, ['Suggest or share homebrew', '建議或分享自製規則'], ['Open an issue or pull request on GitHub', '在 GitHub 開 issue 或 pull request']),
         ] },

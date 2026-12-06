@@ -1,9 +1,9 @@
 import type { LocalText } from '../i18n/i18n.svelte';
 import type { ModuleGroup } from './modules';
 import type { Box } from './scenarios';
-import { CS, PP, R1, R2, RTP, SOLO, TB } from './links';
+import { CS, FORMAT, PP, R1, R2, REPO, RTP, SOLO, TB } from './links';
 
-export type BoxKey = 'base' | 'turbulence' | 'cs' | 'solo';
+export type BoxKey = 'base' | 'turbulence' | 'cs' | 'solo' | 'homebrew';
 
 export interface BoxLink { name: LocalText; desc: LocalText; href: string }
 export interface BoxDef {
@@ -20,6 +20,8 @@ export interface BoxDef {
   /** Scenario filters in the catalogue that belong to it. */
   scenarios: { box: Box; name: LocalText }[];
   links: BoxLink[];
+  /** Row shown under Scenarios when the box has no scenario filters of its own. */
+  empty?: { name: LocalText; desc: LocalText; href: string };
 }
 
 const t = (en: string, zh: string): LocalText => ({ en, 'zh-Hant': zh });
@@ -27,7 +29,7 @@ const t = (en: string, zh: string): LocalText => ({ en, 'zh-Hant': zh });
 /** The games and variants the app covers: each page gathers its scenarios, modules, rules and print files. */
 export const BOXES: BoxDef[] = [
   { key: 'base', name: t('Base game', '基本遊戲'), sub: t('Flight Log scenarios', '飛行日誌情境'), tag: t('OFFICIAL', '官方'), icon: 'kerosene',
-    art: 'linear-gradient(160deg, #8cc0ee, #3f6fc0 55%, #1d3f7e)', ready: true, groups: ['official', 'homebrew'],
+    art: 'linear-gradient(160deg, #8cc0ee, #3f6fc0 55%, #1d3f7e)', ready: true, groups: ['official'],
     scenarios: [
       { box: 'base', name: t('Flight Log', '飛行日誌') },
       { box: 'rtp', name: t('Ready to Play', 'Ready to Play') },
@@ -50,7 +52,16 @@ export const BOXES: BoxDef[] = [
   { key: 'solo', name: t('Solo', '單人'), sub: t('One pilot, partner dice', '一人駕駛，夥伴骰'), tag: t('FAN', '粉絲'), icon: 'pilots',
     art: 'linear-gradient(160deg, #ffd29a, #f08a24 55%, #8a3d06)', ready: false, groups: [],
     scenarios: [],
+    empty: { name: t('Fly any scenario solo', '任何情境都可單人飛'), desc: t('Pick Solo as the crew in Pre-flight (coming soon)', '在飛行前準備選擇單人機組（即將推出）'), href: '#/new' },
     links: [{ name: t('Get the solo variant', '取得單人變體'), desc: t('Free PDF on BoardGameGeek · by Sylvain Couture', 'BoardGameGeek 免費 PDF · Sylvain Couture 製作'), href: SOLO }] },
+  { key: 'homebrew', name: t('Homebrew', '自製'), sub: t('This app’s own rules, play-testing', '本 App 自創規則，試玩中'), tag: t('THIS APP', '本 App'), icon: 'heading',
+    art: 'linear-gradient(160deg, #c9b8f5, #7a5cd0 55%, #3a2378)', ready: false, groups: ['homebrew'],
+    scenarios: [],
+    empty: { name: t('Scenario designer · coming soon', '情境設計器 · 即將推出'), desc: t('Build your own card; for now, write it by hand', '自己做卡片；目前可先手寫'), href: FORMAT },
+    links: [
+      { name: t('Make your own scenario', '自製情境'), desc: t('Card format (JSON or YAML) and how to share it', '卡片格式（JSON 或 YAML）與分享方式'), href: FORMAT },
+      { name: t('Suggest or share homebrew', '建議或分享自製規則'), desc: t('Open an issue or pull request on GitHub', '在 GitHub 開 issue 或 pull request'), href: REPO },
+    ] },
 ];
 
 export const boxByKey = (k: string): BoxDef | undefined => BOXES.find((b) => b.key === k);

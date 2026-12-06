@@ -27,7 +27,7 @@
   ];
 </script>
 
-<div class="page">
+<div class="page home">
   <header>
     <button class="icon-btn" aria-label={tx('Open menu', '開啟選單')} onclick={() => (ui.menu = true)}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -164,4 +164,28 @@
   .x { width: 32px; height: 40px; border: 0; background: none; color: var(--faint); font: 700 1.2rem var(--font); cursor: pointer; }
   .ios { padding: 10px 12px; border-radius: 14px; background: #26313c; color: #fff; }
   .foot { text-align: center; }
+
+  /* Wide landscape (tablet, desktop, phone on its side): hero on the left, the rest on the right, one screen with no scroll. */
+  @media (min-width: 720px) and (orientation: landscape) {
+    .home { max-width: 1040px; height: min(100dvh, 800px); margin-block: max(0px, calc((100dvh - 800px) / 2)); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
+    .home > header { grid-column: 1 / -1; padding-bottom: 4px; }
+    .hero { height: auto; margin: 0 0 16px 16px; }
+    .hero h1 { font-size: clamp(2.9rem, 7vh, 4.4rem); }
+    .home > .page-body { min-height: 0; overflow-y: auto; padding-top: 0; gap: 10px; }
+    .home .foot { font-size: 0.7rem; }
+  }
+  /* Short landscape phones: tighter cards so everything still fits. */
+  @media (min-width: 720px) and (orientation: landscape) and (max-height: 520px) {
+    .cont { gap: 7px; padding: 12px; }
+    .stats span { padding: 4px; }
+    .stats i { font-size: 1.2rem; }
+    .tools a { padding: 6px 2px; }
+    .big { min-height: 46px; }
+    .home > header { padding-top: calc(8px + var(--safe-t)); }
+    .home > .page-body { gap: 8px; padding-bottom: 10px; }
+    .hero { margin-bottom: 10px; }
+    .log { gap: 6px; padding: 10px; }
+    .tools a { flex-direction: row; justify-content: center; gap: 5px; }
+    .home .foot { display: none; }
+  }
 </style>

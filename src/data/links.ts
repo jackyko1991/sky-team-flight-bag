@@ -8,3 +8,6 @@ export const SITE = 'https://www.scorpionmasque.com/Skyteam/';
 export const CS = 'https://guthrieallen.itch.io/clear-skies';
 /** Sylvain Couture's solo variant: the file page on BoardGameGeek. */
 export const SOLO = 'https://boardgamegeek.com/filepage/268672/solo-variant';
+/** This app's repository (CI sets VITE_REPO_URL) and the scenario card format guide. */
+export const REPO: string = import.meta.env.VITE_REPO_URL || 'https://github.com/jackyko1991/sky-team-flight-bag';
+export const FORMAT = `${REPO}/blob/main/content/scenarios/README.md`;

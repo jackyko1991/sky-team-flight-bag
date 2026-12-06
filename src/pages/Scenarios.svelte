@@ -83,6 +83,8 @@
 {/snippet}
 
 <div class="page">
+  <!-- Title, search and filters stay pinned while the cards scroll. -->
+  <div class="top">
   <PageHeader title={tx('SCENARIOS', '情境')} sub={(initial === 'todo' ? tx('Choose a scenario to fly · ', '選擇要飛的情境 · ') : '') + tx(`${list.length} card${list.length === 1 ? '' : 's'} · ${list.filter((c) => progress.done.includes(c.id)).length} accomplished`, `${list.length} 張卡 · 已達成 ${list.filter((c) => progress.done.includes(c.id)).length}`)} />
   <div class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -103,6 +105,7 @@
         {#if d === 'all'}{tx('All', '全部')}{:else}<i></i>{tx(...DIFF_NAME[d])}{/if}
       </button>
     {/each}
+  </div>
   </div>
 
   <main class="page-body wallet">
@@ -188,6 +191,8 @@
 </Sheet>
 
 <style>
+  .top { position: sticky; top: 0; z-index: 20; background: var(--paper); padding-bottom: 4px; box-shadow: 0 6px 10px -8px #0003; }
+  .top :global(header) { position: static; box-shadow: none; }
   .search { display: flex; align-items: center; gap: 8px; margin: 0 16px 8px; padding: 0 6px 0 12px; height: 44px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--muted); }
   .search:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
   .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 600 0.95rem var(--font); color: var(--ink); }
@@ -212,7 +217,7 @@
   .lg-star { padding: 2px 6px; border-radius: 6px; background: #3559a8; color: #fff; font: 900 0.78rem var(--font); }
   .lg-star.big { font-size: 1.4rem; padding: 4px 10px; }
   .lg-head { display: flex; align-items: center; gap: 10px; }
-  .card-open { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin: 2px 0 6px; }
+  .card-open { scroll-margin-top: 240px; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px #0002; margin: 2px 0 6px; }
   .card-open header, .card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--c); color: #fff; }
   .tick { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; border-radius: 14px; border: 0; padding: 0; background: #fff; color: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: inset 0 0 0 2px #0002; }
   .tick.on { color: var(--c); box-shadow: inset 0 0 0 2px #fff; }

@@ -93,7 +93,7 @@ export const GROUPS: { id: ModuleGroup; name: LocalText; art: string }[] = [
   { id: 'official', name: { en: 'Official', 'zh-Hant': '官方' }, art: 'linear-gradient(160deg, #8cc0ee, #3f6fc0 55%, #1d3f7e)' },
   { id: 'turbulence', name: { en: 'Turbulence', 'zh-Hant': '亂流擴充' }, art: 'linear-gradient(160deg, #a7b4c4, #56657a 50%, #222a36)' },
   { id: 'clear', name: { en: 'Clear Skies', 'zh-Hant': 'Clear Skies' }, art: 'linear-gradient(160deg, #a6e6f5, #2aa6cf 55%, #0d5878)' },
-  { id: 'homebrew', name: { en: 'Homebrew', 'zh-Hant': '自製' }, art: 'linear-gradient(160deg, #ffd29a, #f08a24 55%, #8a3d06)' },
+  { id: 'homebrew', name: { en: 'Homebrew', 'zh-Hant': '自製' }, art: 'linear-gradient(160deg, #c9b8f5, #7a5cd0 55%, #3a2378)' },
 ];
 
 export const moduleById = (id: string): ModuleDef | undefined => MODULES.find((m) => m.id === id);

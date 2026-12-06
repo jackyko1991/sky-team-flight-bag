@@ -54,10 +54,13 @@
             <span class="chev" aria-hidden="true">›</span>
           </button>
         {:else}
-          <a class="row" href={href('new')}>
-            <span class="rn"><b>{tx('Fly any scenario solo', '任何情境都可單人飛')}</b><span class="small muted">{tx('Pick Solo as the crew in Pre-flight (coming soon)', '在飛行前準備選擇單人機組（即將推出）')}</span></span>
-            <span class="chev" aria-hidden="true">›</span>
-          </a>
+          {#if box.empty}
+            {@const ext = box.empty.href.startsWith('http')}
+            <a class="row" href={ext ? box.empty.href : href(box.empty.href.slice(2))} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>
+              <span class="rn"><b>{lt(box.empty.name)}</b><span class="small muted">{lt(box.empty.desc)}</span></span>
+              <span class="chev" aria-hidden="true">{ext ? '↗' : '›'}</span>
+            </a>
+          {/if}
         {/each}
       </div>
 
