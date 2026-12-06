@@ -7,15 +7,16 @@
   import { keepScreenOn } from '../app/wakeLock.svelte';
   import { radioCleared, alarm, click } from '../app/sound';
   import {
-    altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, moves, rollTraffic, rounds,
-    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound, spendReroll, addReroll, firstPlayer, setCoffee, COFFEE_MAX,
-    setSwitches, landingChecks, profile, brakeValue, stops, BRAKE_NAMES, ICE_BRAKE_VALUES, leakLoss,
+    advanceBreach, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, moves, rollTraffic, rounds,
+    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windNow, lastRound, spendReroll, addReroll, firstPlayer, setCoffee, COFFEE_MAX,
+    setSwitches, turnBreach, landingChecks, profile, brakeValue, stops, BRAKE_NAMES, ICE_BRAKE_VALUES, leakLoss,
   } from '../engine/flight';
   import { iconOf, moduleById } from '../data/modules';
   import { progress } from '../app/progress.svelte';
   import { tx } from '../i18n/i18n.svelte';
   import LangToggle from '../components/LangToggle.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import EngineIcon from '../components/EngineIcon.svelte';
 
   $effect(() => keepScreenOn());
 
@@ -29,6 +30,8 @@
   const windOn = $derived(hasModule('wind'));
   const fuelOn = $derived(hasModule('kerosene') || hasModule('leak'));
   const beltOn = $derived(hasModule('seatbelt'));
+  /** Glide (no engines, TER): engines greyed out, the plane moves 1 space at END RND. */
+  const glide = $derived(!!s.glide);
   const headingOn = $derived(hasModule('heading'));
   const title = $derived(flightTitle());
 
@@ -81,15 +84,19 @@
   const FLAP_NAMES = ['0', '1', '2', '3', 'FULL'];
   const nRounds = $derived(rounds(s));
   const SPX = 15;
-  const sY = (v: number): number => 151 - (v - spd) * SPX;
+  const sY = (v: number): number => cy - (v - spd) * SPX;
   const APX = 0.045;
-  const aY = (ft: number): number => 151 - (ft - alt) * APX;
+  const aY = (ft: number): number => cy - (ft - alt) * APX;
   /** Tapes run down into the bottom strip unless the Heading tape needs it. */
   const tapeH = $derived(headingOn ? 190 : 214);
   const tapeLbl = $derived(headingOn ? 262 : 285);
+  /** The attitude display's bottom edge lines up with the tape bottoms. */
+  const adiB = $derived(56 + tapeH);
+  /** Middle row: horizon, aircraft symbol, speed pointer and altitude box all sit halfway down the tapes. */
+  const cy = $derived(56 + tapeH / 2);
   const bank = $derived(s.axis * 15);
   const crash = $derived(Math.abs(s.axis) >= 3);
-  const ladder = [-20, -10, 10, 20].map((p) => ({ y: 142 - p * 2.2, x1: 191 - (p % 20 ? 14 : 26), x2: 191 + (p % 20 ? 14 : 26), t: p % 20 ? '' : String(Math.abs(p)) }));
+  const ladder = $derived([-30, -25, -20, -15, -10, -5, 5, 10, 15, 20, 25, 30].map((p) => ({ y: cy - p * 2.2, x1: 191 - (p % 10 ? 12 : 26), x2: 191 + (p % 10 ? 12 : 26), t: p % 10 ? '' : String(Math.abs(p)) })));
   /** Turn tab on the Current Position screen: permitted Axis positions, or null. */
   const turn = $derived(turnAt(s, s.pos));
   const TURN_OK = '#49d17d', TURN_NO = '#ff5a4f';
@@ -153,11 +160,13 @@
   const rowCount = (k: number): number => (s.traffic[s.pos + k] ?? 0) + (k === ghostK ? 1 : 0);
   const axisTxt = $derived((s.axis > 0 ? 'R' : s.axis < 0 ? 'L' : '') + Math.abs(s.axis));
   const fma = $derived([
-    final
+    glide
+      ? { x: 48, l1: 'GLIDE', c1: '#9aa6b2', l2: final ? 'BRK ' + brkName : 'END +1', c2: '#39c8f0' }
+      : final
       ? { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: 'BRK ' + brkName, c2: stopOk ? '#39c8f0' : '#ff5a4f' }
       : { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: ['HOLD', '+1', '+2'][mv] as string, c2: '#39c8f0' },
     { x: 143, l1: lastRound(s) ? 'FINAL' : 'APPR', c1: '#49d17d', l2: `RND ${s.round}/${nRounds}`, c2: '#fff' },
-    { x: 238, l1: windOn ? 'WIND' : 'AXIS', c1: '#49d17d', l2: windOn ? (windValue(s.windTurn) > 0 ? '+' : '') + windValue(s.windTurn) : axisTxt, c2: '#39c8f0' },
+    { x: 238, l1: windOn ? 'WIND' : 'AXIS', c1: '#49d17d', l2: windOn ? (windNow(s) > 0 ? '+' : '') + windNow(s) : axisTxt, c2: '#39c8f0' },
     { x: 334, l1: fuelOn ? 'FUEL' : 'TO GO', c1: '#fff', l2: fuelOn ? String(s.fuel) : String(toGo(s)), c2: fuelOn && s.fuel <= 6 ? '#ff5a4f' : '#fff' },
   ]);
 
@@ -259,16 +268,12 @@
   const belt = (): void => { if (beltOn) act({ belt: !s.belt, msg: s.belt ? null : 'SEATBELT SIGN ON' }); };
   const range = (d: number): void => setView({ range: RANGES[Math.max(0, Math.min(RANGES.length - 1, RANGES.indexOf(s.range) + d))] as number });
 
-  // END RND: hold when the setting is on
-  let holding = $state(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  function endDown(): void {
-    if (!settings.holdToEnd) return;
-    holding = true;
-    timer = setTimeout(() => { holding = false; endRnd(); }, 650);
+  // END RND: ask first when the setting is on (the final round opens the landing check instead)
+  let endAsk = $state(false);
+  function endClick(): void {
+    if (settings.confirmEnd && !final && !s.outcome) { endAsk = true; click(); return; }
+    endRnd();
   }
-  function endUp(): void { holding = false; clearTimeout(timer); }
-  function endClick(): void { if (!settings.holdToEnd) endRnd(); }
   function endRnd(): void {
     if (final && !s.outcome) { landOpen = true; click(); return; }
     const p = endRound(s);
@@ -343,7 +348,7 @@
       {/if}
       <div class="bz cof rr" role="group" aria-label={tx(`Reroll tokens: ${s.rerolls ?? 0}`, `重擲標記：${s.rerolls ?? 0}`)}>
         <button disabled={!s.rerolls} onclick={() => act(spendReroll(s), click)} aria-label={tx('Spend a Reroll token', '使用重擲標記')}>−</button>
-        <span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={RR_TOP} fill="none" stroke="#4f86f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><path d={RR_BOT} fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.5" fill="#e8eef4" /><circle cx="10.4" cy="10.4" r="0.9" fill="#1d232a" /><circle cx="13.6" cy="13.6" r="0.9" fill="#1d232a" /></svg><b>{s.rerolls ?? 0}</b></span>
+        <span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={RR_TOP} fill="none" stroke="#4f86f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><path d={RR_BOT} fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.5" fill="#e8eef4" /><circle cx="12" cy="12" r="1.25" fill="#1d232a" /></svg><b>{s.rerolls ?? 0}</b></span>
         <button onclick={() => act(addReroll(s), click)} aria-label={tx('Add a Reroll token', '加一個重擲標記')}>+</button>
       </div>
       <div class="bz cof" role="group" aria-label={tx(`Coffee tokens: ${s.coffee ?? 0} of ${COFFEE_MAX}`, `咖啡標記：${s.coffee ?? 0} / ${COFFEE_MAX}`)}>
@@ -362,7 +367,7 @@
       <div class="glass pfd">
         <svg width="382" height="290" viewBox="0 0 382 290" role="img" aria-label="Primary flight display: speed {spd}, altitude {alt}, axis {axisTxt}">
           <defs>
-            <clipPath id="adiclip"><path d="M118 70 Q191 40 264 70 V214 Q191 244 118 214 Z" /></clipPath>
+            <clipPath id="adiclip"><path d="M118 70 Q191 40 264 70 V{adiB - 15} Q191 {adiB + 15} 118 {adiB - 15} Z" /></clipPath>
             <clipPath id="spdclip"><rect x="14" y="56" width="70" height={tapeH} /></clipPath>
             <clipPath id="altclip"><rect x="300" y="56" width="62" height={tapeH} /></clipPath>
           </defs>
@@ -373,10 +378,10 @@
           {#each [96, 191, 286] as x (x)}<line x1={x} y1="4" x2={x} y2="40" stroke="#9aa6b2" stroke-width="1.4" />{/each}
 
           <g clip-path="url(#adiclip)">
-            <g class="adi" style="transform: rotate({bank}deg); transform-origin: 191px 142px">
-              <rect x="-100" y="-200" width="582" height="342" fill="#2f8fe0" />
-              <rect x="-100" y="142" width="582" height="342" fill="#7a4a2a" />
-              <line x1="-100" y1="142" x2="482" y2="142" stroke="#fff" stroke-width="2" />
+            <g class="adi" style="transform: rotate({bank}deg); transform-origin: 191px {cy}px">
+              <rect x="-100" y={cy - 342} width="582" height="342" fill="#2f8fe0" />
+              <rect x="-100" y={cy} width="582" height="342" fill="#7a4a2a" />
+              <line x1="-100" y1={cy} x2="482" y2={cy} stroke="#fff" stroke-width="2" />
               {#each ladder as l (l.y)}
                 <line x1={l.x1} y1={l.y} x2={l.x2} y2={l.y} stroke="#fff" stroke-width="1.6" />
                 <text x="151" y={l.y} fill="#fff" font-family="B612" font-size="10" dominant-baseline="central" text-anchor="middle">{l.t}</text>
@@ -395,13 +400,13 @@
             <path d="M185 52 L197 52 L191 62 Z" fill="#f6c343" />
           {/if}
           <g class="adi" style="transform: rotate({bank}deg); transform-origin: 191px 142px"><path d="M184 74 L198 74 L191 64 Z" fill={turnBad ? TURN_NO : 'none'} stroke={turnBad ? TURN_NO : '#f6c343'} stroke-width="2" /></g>
-          <path d="M140 140 H172 V152 H166 V146 H140 Z M242 140 H210 V152 H216 V146 H242 Z" fill="#000" stroke="#f6c343" stroke-width="2.2" />
-          <rect x="187" y="138" width="8" height="8" fill="#000" stroke="#f6c343" stroke-width="2" />
-          <text x="191" y="226" fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}</text>
-          {#if turn}<text x="191" y="239" fill={turnBad ? TURN_NO : TURN_OK} font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle">TURN {turnBad ? '✕' : 'OK'}</text>{/if}
+          <g transform="translate(0 {cy - 142})"><path d="M140 140 H172 V152 H166 V146 H140 Z M242 140 H210 V152 H216 V146 H242 Z" fill="#000" stroke="#f6c343" stroke-width="2.2" />
+          <rect x="187" y="138" width="8" height="8" fill="#000" stroke="#f6c343" stroke-width="2" /></g>
+          <text x="191" y={adiB - (turn ? 22 : 10)} fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}</text>
+          {#if turn}<text x="191" y={adiB - 9} fill={turnBad ? TURN_NO : TURN_OK} font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle">TURN {turnBad ? '✕' : 'OK'}</text>{/if}
 
           <!-- speed tape (tap to enter the engine dice) -->
-          <g role="button" tabindex="0" aria-label={tx('Enter engine dice', '輸入引擎骰')} onclick={() => (diePick = 'both')} onkeydown={(e) => e.key === 'Enter' && (diePick = 'both')} style="cursor: pointer">
+          <g class:glide role="button" tabindex={glide ? -1 : 0} aria-disabled={glide} aria-label={glide ? tx('No engines: gliding', '沒有引擎：滑翔中') : tx('Enter engine dice', '輸入引擎骰')} onclick={() => { if (!glide) diePick = 'both'; }} onkeydown={(e) => e.key === 'Enter' && !glide && (diePick = 'both')} style="cursor: {glide ? 'default' : 'pointer'}">
             <rect x="14" y="56" width="62" height={tapeH} fill="#4b5560" />
             <g clip-path="url(#spdclip)">
               <rect x="68" y="56" width="8" height={tapeH} fill="#9aa6b2" />
@@ -410,31 +415,36 @@
                 {#if v % 2 === 0}<text x="52" y={sY(v)} fill="#fff" font-family="B612 Mono" font-size="13" text-anchor="end" dominant-baseline="central">{v}</text>{/if}
               {/each}
               <!-- Aerodynamics markers: rectangle + triangle tip pointing at the boundary between numbers -->
-              {#each final ? [[brk + 0.5, '#e5383b']] : [[s.blue - 0.5, '#2e5bd8'], [s.orange + 0.5, '#f08a24']] as [v, c] (c)}
+              {#each glide ? [] : final ? [[brk + 0.5, '#e5383b']] : [[s.blue - 0.5, '#2e5bd8'], [s.orange + 0.5, '#f08a24']] as [v, c] (c)}
                 <path d={markerPath(sY(v as number))} fill={c as string} stroke="#fff" stroke-width="1.3" stroke-linejoin="round" />
               {/each}
             </g>
           </g>
-          <line x1="8" y1="151" x2="82" y2="151" stroke="#f6c343" stroke-width="2.4" />
-          <path d="M82 151 l8 -6 v12 z" fill="#f6c343" />
-          <text x="45" y="52" fill="#49d17d" font-family="B612 Mono" font-weight="700" font-size="12" text-anchor="middle">{spd}</text>
-          <text x="45" y={tapeLbl} fill={final ? (stopOk ? '#49d17d' : '#ff5a4f') : ['#cfd8e0', '#39c8f0', '#f6c343'][mv]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{final ? (stopOk ? 'STOP OK' : 'OVERRUN') : ['HOLD', '1 SPACE', '2 SPACES'][mv]}</text>
+          {#if !glide}
+            <line x1="8" y1={cy} x2="82" y2={cy} stroke="#f6c343" stroke-width="2.4" />
+            <path d="M82 {cy} l8 -6 v12 z" fill="#f6c343" />
+            <text x="45" y="52" fill="#49d17d" font-family="B612 Mono" font-weight="700" font-size="12" text-anchor="middle">{spd}</text>
+          {:else}
+            <text x="45" y="52" fill="#9aa6b2" font-family="B612 Mono" font-weight="700" font-size="12" text-anchor="middle">—</text>
+          {/if}
+          {#if glide}<text x="45" y={tapeLbl} fill="#9aa6b2" font-family="B612" font-weight="700" font-size="10" text-anchor="middle">GLIDE</text>{:else}<text x="45" y={tapeLbl} fill={final ? (stopOk ? '#49d17d' : '#ff5a4f') : ['#cfd8e0', '#39c8f0', '#f6c343'][mv]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{final ? (stopOk ? 'STOP OK' : 'OVERRUN') : ['HOLD', '1 SPACE', '2 SPACES'][mv]}</text>{/if}
 
           <!-- altitude tape -->
           <rect x="300" y="56" width="62" height={tapeH} fill="#4b5560" />
           <g clip-path="url(#altclip)">
             {#each Array.from({ length: 15 }, (_, i) => i * 500) as ft (ft)}
-              <line x1="300" y1={aY(ft)} x2={ft % 1000 ? 306 : 312} y2={aY(ft)} stroke="#fff" stroke-width="1.6" />
-              {#if ft % 1000 === 0}<text x="316" y={aY(ft)} fill="#fff" font-family="B612 Mono" font-size="11" dominant-baseline="central">{ft}</text>{/if}
+              <line x1="300" y1={aY(ft)} x2={ft % 1000 ? 305 : 310} y2={aY(ft)} stroke="#fff" stroke-width="1.6" />
+              {#if ft % 1000 === 0}<text x="313" y={aY(ft)} fill="#fff" font-family="B612 Mono" font-size="11" dominant-baseline="central">{ft}</text>{/if}
             {/each}
             {#each s.rerollAt ?? [] as ft (ft)}
-              <g transform="translate(348 {aY(ft) - 6.5}) scale(0.54)" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1d232a" /><path d={RR_TOP} fill="none" stroke="#4f86f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><path d={RR_BOT} fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#fff" /></g>
+              <!-- Reroll token still on the board, right of its number -->
+              <g transform="translate(345 {aY(ft) - 8}) scale(0.67)" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1d232a" /><path d={RR_TOP} fill="none" stroke="#4f86f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><path d={RR_BOT} fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#fff" /><circle cx="12" cy="12" r="1.25" fill="#1d232a" /></g>
             {/each}
             <rect x="300" y={aY(0)} width="62" height="300" fill="#e5383b" opacity=".55" />
             <path d="M300 {aY(ideal) - 7} l9 7 l-9 7" fill="none" stroke="#ff4fd8" stroke-width="2.4" />
           </g>
-          <path d="M296 139 H366 V163 H296 L290 151 Z" fill="#000" stroke="#f6c343" stroke-width="2" />
-          <text x="330" y="152" fill="#49d17d" font-family="B612 Mono" font-weight="700" font-size="15" text-anchor="middle" dominant-baseline="central">{alt}</text>
+          <path d="M296 {cy - 12} H366 V{cy + 12} H296 L290 {cy} Z" fill="#000" stroke="#f6c343" stroke-width="2" />
+          <text x="330" y={cy + 1} fill="#49d17d" font-family="B612 Mono" font-weight="700" font-size="15" text-anchor="middle" dominant-baseline="central">{alt}</text>
           <text x="331" y="52" fill="#ff4fd8" font-family="B612 Mono" font-size="11" text-anchor="middle">{ideal}</text>
           <text x="331" y={tapeLbl} fill={PROF[prof]?.[1]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{PROF[prof]?.[0]}</text>
 
@@ -505,7 +515,7 @@
           {/if}
           <path d="M0 -12 V12 M-12 -2 H12 M-5 9 H5" stroke="#f6c343" stroke-width="3" stroke-linecap="round" />
           <text x="-150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10">SPD <tspan fill="#49d17d">{spd}</tspan> ALT <tspan fill="#49d17d">{alt}</tspan></text>
-          {#if windOn}<text x="-150" y="-179" fill="#39c8f0" font-family="B612 Mono" font-size="10">WIND {windValue(s.windTurn) > 0 ? '+' : ''}{windValue(s.windTurn)}</text>{/if}
+          {#if windOn}<text x="-150" y="-179" fill="#39c8f0" font-family="B612 Mono" font-size="10">WIND {windNow(s) > 0 ? '+' : ''}{windNow(s)}</text>{/if}
           <text x="150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10" text-anchor="end">{title.code}</text>
           <text x="150" y="-179" fill="#ff4fd8" font-family="B612 Mono" font-size="10" text-anchor="end">{togo} TO GO</text>
           <text x="-103" y="0" fill="#fff" font-family="B612 Mono" font-size="9" text-anchor="middle">RNG · SPACES</text>
@@ -568,17 +578,17 @@
     <div class="strip">
       <button class="key" onclick={() => act(setAxis(s, -1), click)} aria-label={tx('Axis left', 'Axis 向左')}>◀ AXIS</button>
       <button class="key" onclick={() => act(setAxis(s, 1), click)} aria-label={tx('Axis right', 'Axis 向右')}>AXIS ▶</button>
-      <div class="stepper b" role="group" aria-label={tx('Pilot Engine die (blue) and blue Aerodynamics marker', '機長引擎骰（藍）與藍色空氣動力標記')}>
+      <div class="stepper b" class:glide inert={glide} role="group" aria-label={tx('Pilot Engine die (blue) and blue Aerodynamics marker', '機長引擎骰（藍）與藍色空氣動力標記')}>
         <button class="key k mk-btn" onclick={() => nudgeMarker('blue', -1)} aria-label={tx('Blue Aerodynamics marker down', '藍色空氣動力標記減')}>−</button>
         <button class="die-btn" onclick={() => (diePick = 'engB')} aria-label={tx(`Blue engine die ${s.engB}. Tap to change`, `藍色引擎骰 ${s.engB}。點一下更改`)}>
-          <b>ENG</b><svg viewBox="0 0 30 30" width="20" height="20" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#2e5bd8" stroke="#ffffff55" stroke-width="1.2" />{#each PIPS[s.engB] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="#fff" />{/each}</svg>
+          <b>ENG</b>{#if glide}<EngineIcon side="blue" size={20} crossed />{:else}<svg viewBox="0 0 30 30" width="20" height="20" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#2e5bd8" stroke="#ffffff55" stroke-width="1.2" />{#each PIPS[s.engB] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="#fff" />{/each}</svg>{/if}
         </button>
         <button class="key k mk-btn" onclick={() => nudgeMarker('blue', 1)} aria-label={tx('Blue Aerodynamics marker up', '藍色空氣動力標記加')}>+</button>
       </div>
-      <div class="stepper o" role="group" aria-label={tx('Co-Pilot Engine die (orange) and orange Aerodynamics marker', '副機長引擎骰（橙）與橙色空氣動力標記')}>
+      <div class="stepper o" class:glide inert={glide} role="group" aria-label={tx('Co-Pilot Engine die (orange) and orange Aerodynamics marker', '副機長引擎骰（橙）與橙色空氣動力標記')}>
         <button class="key k mk-btn" onclick={() => nudgeMarker('orange', -1)} aria-label={tx('Orange Aerodynamics marker down', '橙色空氣動力標記減')}>−</button>
         <button class="die-btn" onclick={() => (diePick = 'engO')} aria-label={tx(`Orange engine die ${s.engO}. Tap to change`, `橙色引擎骰 ${s.engO}。點一下更改`)}>
-          <b>ENG</b><svg viewBox="0 0 30 30" width="20" height="20" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#f08a24" stroke="#ffffff55" stroke-width="1.2" />{#each PIPS[s.engO] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="#fff" />{/each}</svg>
+          <b>ENG</b>{#if glide}<EngineIcon side="orange" size={20} crossed />{:else}<svg viewBox="0 0 30 30" width="20" height="20" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#f08a24" stroke="#ffffff55" stroke-width="1.2" />{#each PIPS[s.engO] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="#fff" />{/each}</svg>{/if}
         </button>
         <button class="key k mk-btn" onclick={() => nudgeMarker('orange', 1)} aria-label={tx('Orange Aerodynamics marker up', '橙色空氣動力標記加')}>+</button>
       </div>
@@ -596,9 +606,9 @@
         <button class="key add" onclick={addTraffic} aria-label={tx(`Add a plane ${die} spaces ahead`, `在前方第 ${die} 格加飛機`)}>ADD ✈{#if toRoll > 0}<em>×{toRoll}</em>{/if}</button>
       </div>
       <div class="ann" style="--c: {annC}" role="status">{ann.text}</div>
-      <button class="key appr" onclick={doFly} disabled={final || !!s.outcome}>{final ? 'FINAL' : mv ? 'APPR +' + mv : 'HOLD'}</button>
-      <button class="key end" class:holding onpointerdown={endDown} onpointerup={endUp} onpointerleave={endUp} onclick={endClick}
-        aria-label={final ? tx('Landing check', '降落檢查') : settings.holdToEnd ? tx('End round (hold)', '結束回合（長按）') : tx('End round', '結束回合')}>{final && !s.outcome ? 'LANDING' : 'END RND'}</button>
+      <button class="key appr" onclick={doFly} disabled={final || !!s.outcome || glide}>{final ? 'FINAL' : glide ? 'GLIDE' : mv ? 'APPR +' + mv : 'HOLD'}</button>
+      <button class="key end" onclick={endClick}
+        aria-label={final ? tx('Landing check', '降落檢查') : tx('End round', '結束回合')}>{final && !s.outcome ? 'LANDING' : 'END RND'}</button>
     </div>
   </div>
 </div>
@@ -678,6 +688,20 @@
     <button onclick={() => burn(1)}>−1<small>{tx('fix', '修正')}</small></button>
     <button onclick={() => burn(-1)}>+1<small>{tx('fix', '修正')}</small></button>
     <button onclick={() => burn(s.fuel - 20)}>20<small>{tx('refuel', '加滿')}</small></button>
+  </div>
+</Sheet>
+
+<Sheet dark open={endAsk} onclose={() => (endAsk = false)} label={tx('End round?', '結束回合？')}>
+  <h2 class="title">{tx('END ROUND?', '結束回合？')}</h2>
+  <p class="askend">{tx('Round', '回合')} <b>{s.round}</b> → <b>{s.round + 1}</b> · {tx('Altitude', '高度')} <b>{alt}</b> → <b>{altitude({ ...s, round: s.round + 1 })}</b></p>
+  {#if glide}
+    <p class="askend">{tx('Gliding: the plane advances 1 space', '滑翔：飛機前進 1 格')} · <b>{toGo(s)}</b> → <b>{Math.max(0, toGo(s) - 1)}</b> {tx('to go', '格剩餘')}</p>
+    {#if advanceBreach(s, false) === 'collision'}<p class="askend warn">{tx('An Airplane is still on your position: ending the round is a collision.', '目前位置仍有飛機：結束回合會相撞。')}</p>
+    {:else if turnBreach(s, false) >= 0}<p class="askend warn">{tx('The Axis is not on a permitted Turn position: ending the round loses the flight.', 'Axis 不在允許的轉彎位置：結束回合會失敗。')}</p>{/if}
+  {/if}
+  <div class="landacts">
+    <button class="cancel" onclick={() => (endAsk = false)}>{tx('CANCEL', '取消')}</button>
+    <button class="go" onclick={() => { endAsk = false; endRnd(); }}>{tx('END ROUND', '結束回合')}</button>
   </div>
 </Sheet>
 
@@ -805,6 +829,8 @@
   .strip { display: flex; gap: 5px; align-items: stretch; height: 40px; }
   .key { min-height: 38px; border-radius: 8px; border: 0; background: var(--key); color: #fff; font: 700 11.5px var(--cockpit); cursor: pointer; padding: 0 9px; box-shadow: inset 0 -2px 0 #222a33; white-space: nowrap; }
   .key:active { transform: translateY(1px); }
+  .stepper.glide { opacity: 0.4; filter: grayscale(0.6); }
+  .glide { opacity: 0.45; }
   .stepper { display: flex; align-items: center; gap: 2px; padding: 0 3px; border-radius: 8px; }
   .stepper .k { min-height: 32px; padding: 0 7px; background: #1d232a; }
   .stepper b { font: 700 8px var(--cockpit); letter-spacing: 0.06em; }
@@ -842,9 +868,12 @@
   .ann { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #000; border: 1.5px solid var(--c); color: var(--c); font: 700 10.5px var(--mono); text-align: center; padding: 0 6px; overflow: hidden; }
   .appr { background: #39c8f0; color: #0b1a3a; box-shadow: inset 0 -2px 0 #1f8fb0; }
   .appr:disabled { background: #2b333c; color: #9aa6b2; box-shadow: none; cursor: default; }
-  .end { position: relative; overflow: hidden; background: #f6c343; color: #1b2a5c; box-shadow: inset 0 -2px 0 #b98d1c; }
-  .end::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: #1b2a5c; transform: scaleX(0); transform-origin: left; }
-  .end.holding::after { transform: scaleX(1); transition: transform .65s linear; }
+  .end { background: #f6c343; color: #1b2a5c; box-shadow: inset 0 -2px 0 #b98d1c; }
+  .askend { text-align: center; margin: 4px 0 10px; color: #cfd8e0; }
+  .askend b { color: #fff; }
+  .askend.warn { color: #ff5a4f; font-weight: 700; }
+  .landacts .go { background: #f6c343; color: #1b2a5c; }
+  .landacts .cancel { background: #2b333c; color: #e8eef3; }
 
   .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .stepper2 { align-items: center; }

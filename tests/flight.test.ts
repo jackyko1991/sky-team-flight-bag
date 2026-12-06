@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, setCoffee, addReroll, brakeValue, ICE_BRAKE_VALUES, stops, type FlightState } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, windNow, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, setCoffee, addReroll, brakeValue, ICE_BRAKE_VALUES, ICE_LAST, toGo, stops, altitudeSide, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -30,6 +30,15 @@ describe('flight rules', () => {
     expect(windValue(10)).toBe(-3);
     expect(windValue(-2)).toBe(windValue(2));
     expect(windValue(22)).toBe(windValue(2));
+  });
+
+  it('head-on wind (ring upside down) reverses every value: start at −3', () => {
+    const s = { ...newFlight(), engB: 5, engO: 3, windHeadOn: true };
+    expect(windNow(s)).toBe(-3);
+    expect(speed(s, true)).toBe(5);
+    expect(windNow({ ...s, windTurn: 10 })).toBe(3);
+    expect(windNow({ ...s, windTurn: 4 })).toBe(-windValue(4));
+    expect(windNow({ windTurn: 0 })).toBe(3);
   });
 
   it('turns the wind once per round by the Axis offset', () => {
@@ -171,6 +180,9 @@ describe('Reroll tokens and first player (Altitude Track)', () => {
     const f = newFlight({ startAlt: 5000 });
     expect(f.rerolls).toBe(0);
     expect(spendReroll(f).msg).toBe('NO REROLL TOKEN');
+    // The 6000 space is above the start, so its token is not on the tape; 2000 still is.
+    expect(f.rerollAt).toEqual([2000]);
+    expect(newFlight({ startAlt: 5000, rerollAt: REROLL_ALTS.redBlack }).rerollAt).toEqual([]);
   });
   it('Pilot first at 6000, Co-Pilot at 5000', () => {
     const s = newFlight();
@@ -280,5 +292,63 @@ describe('Brakes: the red marker sits just past the last Brake deployed (R1 p.7)
   it('all three (6): Speed 6 stops, 7 does not', () => {
     expect(stops(at(3, 6), false)).toBe(true);
     expect(stops(at(3, 7), false)).toBe(false);
+  });
+});
+
+describe('Altitude Track side', () => {
+  it('follows the track colour unless the card names a side (Ready to Play)', () => {
+    expect(altitudeSide('base/KUL-yellow@1')).toBe('greenYellow');
+    expect(altitudeSide('base/KEF-black@1')).toBe('redBlack');
+    expect(altitudeSide('base/PRG-green@1', 'redBlack')).toBe('redBlack');
+    expect(REROLL_ALTS[altitudeSide('base/ATL-green@1', 'redBlack')]).toEqual([6000]);
+  });
+});
+
+describe('Glide (no engines, TER): 1 space at the end of every round', () => {
+  const glider = (over: Partial<FlightState> = {}): FlightState => ({ ...newFlight({ spaces: 6 }), traffic: [0, 0, 0, 0, 0, 0, 0], glide: true, ...over });
+  it('has no engine speed, always moves 1, and APPR does nothing by hand', () => {
+    const s = glider({ engB: 6, engO: 6 });
+    expect(speed(s, true)).toBe(0);
+    expect(moves(s, true)).toBe(1);
+    expect(fly(s, false)).toEqual({ msg: 'GLIDE · ADVANCES AT END OF ROUND' });
+  });
+  it('END ROUND advances 1 space and descends 1000 ft', () => {
+    const s = glider();
+    const p = endRound(s);
+    expect(p.pos).toBe(1);
+    expect(p.round).toBe(2);
+    expect(altitude({ ...s, ...p })).toBe(5000);
+    expect(p.outcome).toBeUndefined();
+  });
+  it('7 spaces in 7 rounds: reaches the Airport for the final round', () => {
+    let s = glider();
+    for (let r = 1; r < 7; r++) s = { ...s, ...endRound(s) };
+    expect(s.round).toBe(7);
+    expect(toGo(s)).toBe(0);
+    expect(s.outcome).toBeUndefined();
+    expect(s.msg).toBe('FINAL ROUND · LANDING');
+  });
+  it('an Airplane still on the Current Position at the end of the round is a collision', () => {
+    const p = endRound(glider({ traffic: [1, 0, 0, 0, 0, 0, 0] }));
+    expect(p.outcome).toBe('crashed');
+    expect(p.msg).toBe('COLLISION · FLIGHT LOST');
+  });
+  it('the Axis must be on a permitted Turn position when the plane advances', () => {
+    const turns = [[-2, -1], null, null, null, null, null, null];
+    expect(endRound(glider({ turns, axis: 0 })).outcome).toBe('crashed');
+    expect(endRound(glider({ turns, axis: 0 })).msg).toBe('TURN · FLIGHT LOST');
+    expect(endRound(glider({ turns, axis: -1 })).outcome).toBeUndefined();
+  });
+  it('warns before the round ends', () => {
+    expect(annunciate(glider({ traffic: [1, 0, 0, 0, 0, 0, 0] }), false).text).toBe('TRAFFIC · CLEAR BEFORE END OF ROUND');
+    expect(annunciate(glider(), false).text).toBe('GLIDE · 1 SPACE AT END OF ROUND');
+  });
+  it('landing: no speed check D; with Ice Brakes every brake must be out', () => {
+    const fin = glider({ round: 7, pos: 6, gear: 3, flaps: 4, brakes: 2 });
+    const ids = landingChecks(fin, false, { ice: true }).map((c) => c.id);
+    expect(ids).not.toContain('D');
+    expect(ids).toContain('ICE');
+    expect(landingChecks(fin, false, { ice: true }).every((c) => c.ok)).toBe(false);
+    expect(landingChecks({ ...fin, brakes: ICE_LAST }, false, { ice: true }).every((c) => c.ok)).toBe(true);
   });
 });

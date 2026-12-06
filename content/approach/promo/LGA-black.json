@@ -1,0 +1,19 @@
+{
+  "kind": "approach",
+  "id": "promo/LGA-black",
+  "version": 1,
+  "code": "LGA",
+  "name": {
+    "en": "LaGuardia"
+  },
+  "difficulty": "black",
+  "spaces": [
+    { "turn": [0, 1, 2] },
+    {},
+    { "trafficIcons": 1, "turn": [1, 2] },
+    {},
+    { "airplanes": 1, "trafficIcons": 1, "turn": [-2, -1] },
+    { "airplanes": 1 },
+    {}
+  ]
+}

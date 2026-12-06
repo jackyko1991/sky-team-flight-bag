@@ -17,7 +17,14 @@
   "legs": [
     {
       "phase": "landing",
-      "track": "promo/BUD@1"
+      "track": "promo/BUD-red@1"
+    }
+  ],
+  "setup": [
+    {
+      "op": "startAltitude",
+      "feet": 5000,
+      "reroll": false
     }
   ],
   "blurb": {

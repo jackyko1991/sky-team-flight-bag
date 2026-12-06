@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { go, route, ui } from './app/router.svelte';
+  import { go, route } from './app/router.svelte';
   import Menu from './components/Menu.svelte';
   import RoomModal from './components/RoomModal.svelte';
   import PwaToast from './components/PwaToast.svelte';
@@ -18,7 +18,7 @@
 
   const page = $derived(route.parts[0] ?? '');
   // Old Boarding links: the room is a modal over the panel now.
-  $effect(() => { if (page === 'boarding') { go('panel'); ui.room = true; } });
+  $effect(() => { if (page === 'boarding') go('panel', { room: true }); });
 </script>
 
 {#if page === 'new' && route.parts[1]}

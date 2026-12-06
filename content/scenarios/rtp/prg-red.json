@@ -14,10 +14,11 @@
     "kerosene@1",
     "wind@1"
   ],
+  "altitudeSide": "redBlack",
   "legs": [
     {
       "phase": "landing",
-      "track": "base/PRG@1"
+      "track": "base/PRG-green@1"
     }
   ],
   "setup": [

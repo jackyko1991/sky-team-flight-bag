@@ -1,0 +1,18 @@
+{
+  "kind": "approach",
+  "id": "promo/BLQ-green",
+  "version": 1,
+  "code": "BLQ",
+  "name": {
+    "en": "Guglielmo Marconi"
+  },
+  "difficulty": "green",
+  "spaces": [
+    { "airplanes": 1, "trafficIcons": 3 },
+    { "airplanes": 1, "turn": [-1, 0] },
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "airplanes": 1, "turn": [0, 1] },
+    { "airplanes": 2 },
+    { "airplanes": 2 }
+  ]
+}

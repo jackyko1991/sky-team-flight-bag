@@ -13,10 +13,11 @@
   "modules": [
     "kerosene@1"
   ],
+  "altitudeSide": "redBlack",
   "legs": [
     {
       "phase": "landing",
-      "track": "base/ATL@1"
+      "track": "base/ATL-green@1"
     }
   ],
   "blurb": {

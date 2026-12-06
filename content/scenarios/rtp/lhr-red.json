@@ -11,10 +11,11 @@
   "difficulty": "red",
   "abilities": 1,
   "modules": [],
+  "altitudeSide": "redBlack",
   "legs": [
     {
       "phase": "landing",
-      "track": "base/LHR@1"
+      "track": "base/LHR-green@1"
     }
   ],
   "setup": [

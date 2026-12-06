@@ -1,0 +1,43 @@
+{
+  "kind": "story",
+  "id": "british-airways-9",
+  "airport": "KUL",
+  "flight": "British Airways 9",
+  "date": "1982-06-24",
+  "aircraft": "Boeing 747-200",
+  "route": "Kuala Lumpur → Perth",
+  "landed": "Halim Perdanakusuma, Jakarta",
+  "outcome": {
+    "en": "All 263 aboard survived",
+    "zh-Hant": "機上 263 人全部生還"
+  },
+  "summary": {
+    "en": "After leaving Kuala Lumpur, the 747 flew into volcanic ash at night and all four engines stopped. It glided out of the ash, the crew restarted the engines and landed at Jakarta.",
+    "zh-Hant": "從吉隆坡起飛後，這架 747 夜間闖入火山灰，四具引擎全部熄火。滑翔離開火山灰後，機組重啟引擎並降落雅加達。"
+  },
+  "facts": [
+    {
+      "en": "The ash came from Mount Galunggung in Java.",
+      "zh-Hant": "火山灰來自爪哇的加隆貢火山。"
+    },
+    {
+      "en": "One engine was shut down again after the restart because it vibrated.",
+      "zh-Hant": "重啟後其中一具引擎因震動再次關閉。"
+    },
+    {
+      "en": "The ash had sandblasted the windscreen, so the crew landed looking through small clear patches.",
+      "zh-Hant": "火山灰磨花了擋風玻璃，機組只能從小塊較清晰的地方看着降落。"
+    }
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/British_Airways_Flight_009",
+  "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/BA_747-200_G-BDXH_at_LHR_%2816748337441%29.jpg/960px-BA_747-200_G-BDXH_at_LHR_%2816748337441%29.jpg",
+    "file": "https://commons.wikimedia.org/wiki/File:BA_747-200_G-BDXH_at_LHR_(16748337441).jpg",
+    "author": "G B_NZ",
+    "license": "CC BY-SA 2.0",
+    "subject": {
+      "en": "The same 747 (G-BDXH) earlier in 1982",
+      "zh-Hant": "同一架 747（G-BDXH），攝於 1982 年初"
+    }
+  }
+}

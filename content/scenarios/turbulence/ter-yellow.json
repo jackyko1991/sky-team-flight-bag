@@ -23,6 +23,7 @@
   "blurb": {
     "en": "Out of fuel, engines off. Glide to a tiny island base."
   },
+  "story": "air-transat-236",
   "rulesRef": {
     "doc": "Turbulence rulebook",
     "page": "Turb. p.8"

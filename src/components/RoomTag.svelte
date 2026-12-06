@@ -4,7 +4,8 @@
   import { formatRoom, matchCode } from '../engine/room';
   import { tx } from '../i18n/i18n.svelte';
 
-  /** Shown on module pages so players can see which flight (room) this device is on. */
+  /** Shown on module pages so players can see which flight (room) this device is on.
+   *  Every module page puts it in the same place: centred, right under the page header. */
   /** inline: no page padding, for placing inside a card. */
   let { dark = false, inline = false }: { dark?: boolean; inline?: boolean } = $props();
 </script>
@@ -21,7 +22,7 @@
 {/if}
 
 <style>
-  .bar { display: flex; padding: 0 16px calc(12px + var(--safe-b)); }
+  .bar { display: flex; justify-content: center; padding: 0 16px 10px; }
   .bar.inline { padding: 0; justify-content: center; }
   .tag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); text-decoration: none; font: 700 0.78rem var(--mono); border: 0; cursor: pointer; }
   .tag.dark { background: #0e2550; box-shadow: inset 0 0 0 1.5px #39c8f066; color: #e7f7fd; }

@@ -1,0 +1,20 @@
+{
+  "kind": "approach",
+  "id": "promo/NZIR-black",
+  "version": 1,
+  "code": "NZIR",
+  "name": {
+    "en": "Ice Runway"
+  },
+  "difficulty": "black",
+  "spaces": [
+    { "trafficIcons": 2 },
+    { "airplanes": 1 },
+    { "turn": [-1, 0] },
+    {},
+    { "turn": [1, 2] },
+    {},
+    { "turn": [-1, 0] },
+    {}
+  ]
+}
