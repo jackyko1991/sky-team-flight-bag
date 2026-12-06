@@ -108,16 +108,18 @@
     return out;
   });
   /** Airplane diamonds on ring k: count of them spread evenly along the arc, centred on the track line. */
-  const GAP = 20;
+  /** Names show when rings are wide apart; then diamonds are spaced so the names under them fit. */
+  const NAMED = (): boolean => RING >= 26;
+  const gap = (): number => (NAMED() ? 38 : 20);
   const planeAt = (k: number, i: number, count: number): { x: number; y: number } => {
-    const r = k * RING, step = (GAP / r) * DEG;
+    const r = k * RING, step = (gap() / r) * DEG;
     const a = Math.max(-(HALF - 4), Math.min(HALF - 4, (i - (count - 1) / 2) * step));
     const [x, y] = pol(r, a);
     return { x, y };
   };
   /** Traffic die icons on ring k: along the arc, left of that ring's diamonds. */
   const iconAt = (k: number, m: number, planes: number): { x: number; y: number } => {
-    const r = k * RING, step = (GAP / r) * DEG;
+    const r = k * RING, step = (gap() / r) * DEG;
     const a = Math.max(-(HALF - 4), -((planes ? ((planes - 1) / 2) * step + step * 0.8 : step * 0.6) + m * (13 / r) * DEG));
     const [x, y] = pol(r, a);
     return { x, y };
@@ -174,7 +176,7 @@
         const p = k === 0 ? { x: 24 + m * 22, y: 0 } : planeAt(k, m, count), near = k <= 1, last = m === n - 1;
         const lp = k === 0 ? { x: 24 + (count - 1) * 22, y: 0 } : planeAt(k, count - 1, count);
         const { x, y } = p;
-        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: lp.x + 10, ly: lp.y, call: last && n === 1 && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) : '', sub: last && !(TIGHT() && k > 0 && k <= 2 && turnAt(s, s.pos + k)) ? (k === 0 ? 'ON POS' : near ? 'NEXT' : String(k)) : '', index: s.pos + k });
+        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: lp.x + 10, ly: lp.y, call: NAMED() && k > 0 ? (CALLS[(k + m) % 4] as string) + (10 + k * 7 + m * 3) : '', sub: '', index: s.pos + k });
       }
     }
     return out;
@@ -439,8 +441,8 @@
             <g role="button" tabindex="0" aria-label="Clear traffic {t.call}" onclick={() => clear(t.index)} onkeydown={(e) => e.key === 'Enter' && clear(t.index)} style="cursor: pointer">
               <circle cx={t.x} cy={t.y} r="18" fill="transparent" />
               <path d="M{t.x} {t.y - 6.5} L{t.x + 6.5} {t.y} L{t.x} {t.y + 6.5} L{t.x - 6.5} {t.y} Z" fill={t.c} />
-              <text x={t.lx} y={t.ly - 2} fill="#ff4fd8" font-family="B612 Mono" font-size="10">{t.call}</text>
-              <text x={t.lx} y={t.call ? t.ly + 9 : t.ly + 3} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>
+              {#if t.call}<text x={t.x} y={t.y + 17} fill="#ff4fd8" stroke="#000" stroke-width="3" paint-order="stroke" font-family="B612 Mono" font-size="9" text-anchor="middle">{t.call}</text>{/if}
+              {#if t.sub}<text x={t.lx} y={t.ly + 3} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>{/if}
             </g>
           {/each}
           {#if ghost}
@@ -652,8 +654,8 @@
   .tmr { text-decoration: none; font: 700 12px var(--mono); color: #f6a623; min-width: 58px; }
   .tmr.hot { color: #ff5a4f; }
   .tmr.dead { background: #d8262c; color: #fff; }
-  .room { text-decoration: none; font-size: 10px; gap: 6px; }
-  .room b { font: 700 11px var(--mono); color: #fff; letter-spacing: 0.06em; }
+  .room { text-decoration: none; font-size: 10px; gap: 6px; white-space: nowrap; flex: none; }
+  .room b { font: 700 11px var(--mono); color: #fff; letter-spacing: 0.04em; white-space: nowrap; }
   .room i { font: 700 10px var(--mono); font-style: normal; padding: 1px 4px; border-radius: 4px; background: #2e5bd8; color: #fff; }
   .rdot { width: 7px; height: 7px; border-radius: 4px; background: #49d17d; }
   .first { font: 700 10px var(--cockpit); letter-spacing: 0.08em; padding: 3px 8px; border-radius: 5px; white-space: nowrap; color: #fff; }
