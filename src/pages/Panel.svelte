@@ -130,6 +130,23 @@
   // ---------- actions
   let die = $state(1);
   const toRoll = $derived(trafficToRoll(s));
+  /** Preview where the Traffic die would add a plane: while a roll is due, or for a few seconds after changing the die. */
+  let dieTouched = $state(false);
+  let touchTimer: ReturnType<typeof setTimeout> | undefined;
+  function setDie(v: number): void {
+    die = v;
+    dieTouched = true;
+    clearTimeout(touchTimer);
+    touchTimer = setTimeout(() => (dieTouched = false), 6000);
+  }
+  /** Spaces ahead of the Current Position (0 = on it) where the plane would go; past the end it goes on the Airport. */
+  const ghost = $derived.by(() => {
+    if (!(toRoll > 0 || dieTouched)) return null;
+    const k = Math.min(toGo(s), die - 1), n = s.traffic[s.pos + k] ?? 0;
+    if (k > s.range) return { out: true, k, x: 0, y: -s.range * RING - 10 };
+    // After any planes and their label on that space.
+    return { out: false, k, x: (k === 0 ? 24 : 0) + (n ? (n - 1) * 22 + 76 : 0), y: -k * RING };
+  });
 
   function act(patch: Parameters<typeof apply>[0], sound?: () => void): void {
     apply(patch);
@@ -140,7 +157,7 @@
     const p = fly(s, windOn);
     act(p, p.msg ? alarm : click);
   };
-  const addTraffic = (): void => act(rollTraffic(s, [die]), click);
+  const addTraffic = (): void => { act(rollTraffic(s, [die]), click); dieTouched = false; };
   const clear = (i: number): void => act(clearTraffic(s, i), radioCleared);
   const belt = (): void => { if (beltOn) act({ belt: !s.belt, msg: s.belt ? null : 'SEATBELT SIGN ON' }); };
   const range = (d: number): void => setView({ range: RANGES[Math.max(0, Math.min(RANGES.length - 1, RANGES.indexOf(s.range) + d))] as number });
@@ -336,12 +353,22 @@
               <text x={t.lx} y={t.call ? t.y + 9 : t.y + 3} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>
             </g>
           {/each}
+          {#if ghost}
+            <g class="ghost" aria-hidden="true">
+              {#if ghost.out}
+                <text x="0" y={ghost.y} fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle">▲ TFC +{ghost.k}</text>
+              {:else}
+                <path d="M{ghost.x} {ghost.y - 8} L{ghost.x + 8} {ghost.y} L{ghost.x} {ghost.y + 8} L{ghost.x - 8} {ghost.y} Z" fill="#39c8f033" stroke="#39c8f0" stroke-width="1.6" stroke-dasharray="3 2" />
+                <text x={ghost.x + 11} y={ghost.y + 3} fill="#39c8f0" font-family="B612 Mono" font-weight="700" font-size="9">TFC {die}</text>
+              {/if}
+            </g>
+          {/if}
           <path d="M0 -12 V12 M-12 -2 H12 M-5 9 H5" stroke="#f6c343" stroke-width="3" stroke-linecap="round" />
           <text x="-150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10">SPD <tspan fill="#49d17d">{spd}</tspan> ALT <tspan fill="#49d17d">{alt}</tspan></text>
           {#if windOn}<text x="-150" y="-179" fill="#39c8f0" font-family="B612 Mono" font-size="10">WIND {windValue(s.windTurn) > 0 ? '+' : ''}{windValue(s.windTurn)}</text>{/if}
           <text x="150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10" text-anchor="end">{title.code}</text>
           <text x="150" y="-179" fill="#ff4fd8" font-family="B612 Mono" font-size="10" text-anchor="end">{togo} SP</text>
-          <text x="-150" y="0" fill="#fff" font-family="B612 Mono" font-size="9">RANGE · SPACES</text>
+          <text x="-103" y="0" fill="#fff" font-family="B612 Mono" font-size="9" text-anchor="middle">RANGE · SPACES</text>
           <g role="button" tabindex="0" aria-label={tx('Zoom in', '放大')} onclick={() => range(-1)} onkeydown={(e) => e.key === 'Enter' && range(-1)} style="cursor: pointer">
             <rect x="-152" y="8" width="32" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
             <text x="-136" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="14" text-anchor="middle" dominant-baseline="central">−</text>
@@ -402,9 +429,9 @@
         <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><rect x="1" y="3" width="8.5" height="12" rx="2" fill="currentColor" /><rect x="3.6" y="7" width="3.3" height="4" rx="0.6" fill="var(--bgk)" /><path d="M15 9h-4.2M12.8 6.6 10.4 9l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /><rect x="15.6" y="7.2" width="3.2" height="3.6" rx="0.5" fill="currentColor" /><rect x="18.4" y="5.5" width="6" height="7" rx="1.6" fill="currentColor" /></svg>
       </button>
       <div class="stepper t" class:due={toRoll > 0} role="group" aria-label={tx('Traffic die', '交通骰')}>
-        <button class="key k" onclick={() => (die = die <= 1 ? 6 : die - 1)} aria-label={tx('Traffic die down', '交通骰減')}>−</button>
+        <button class="key k" onclick={() => setDie(die <= 1 ? 6 : die - 1)} aria-label={tx('Traffic die down', '交通骰減')}>−</button>
         <span><b>TFC</b><i>{die}</i></span>
-        <button class="key k" onclick={() => (die = die >= 6 ? 1 : die + 1)} aria-label={tx('Traffic die up', '交通骰加')}>+</button>
+        <button class="key k" onclick={() => setDie(die >= 6 ? 1 : die + 1)} aria-label={tx('Traffic die up', '交通骰加')}>+</button>
         <button class="key add" onclick={addTraffic} aria-label={tx(`Add a plane ${die} spaces ahead`, `在前方第 ${die} 格加飛機`)}>ADD ✈{#if toRoll > 0}<em>×{toRoll}</em>{/if}</button>
       </div>
       <div class="ann" style="--c: {annC}" role="status">{ann.text}</div>
@@ -418,9 +445,10 @@
 <Sheet open={trackOpen} onclose={() => (trackOpen = false)} label={tx('Approach track', '進場航道')}>
   <div class="sh-head">
     <h2 class="title">{tx('APPROACH TRACK', '進場航道')}</h2>
+    <span class="small muted sp-lbl">{tx('Spaces', '格數')}</span>
     <div class="seg stepper2" role="group" aria-label={tx('Spaces to go', '剩餘格數')}>
       <button onclick={() => apply(setTrackLength(s, togo - 1))} aria-label={tx('Fewer spaces', '減少格數')}>−</button>
-      <span class="mono">{togo} SP</span>
+      <span class="mono">{togo}</span>
       <button onclick={() => apply(setTrackLength(s, togo + 1))} aria-label={tx('More spaces', '增加格數')}>+</button>
     </div>
   </div>
@@ -482,6 +510,9 @@
   .pfd { width: 382px; flex: none; }
   .nd { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
   .nd svg { width: 100%; height: 100%; }
+  .ghost { animation: ghost 1s ease-in-out infinite alternate; }
+  @keyframes ghost { from { opacity: 1; } to { opacity: 0.6; } }
+  @media (prefers-reduced-motion: reduce) { .ghost { animation: none; } }
   .adi { transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
   .fuel.off { filter: grayscale(1); opacity: 0.35; }
   .fuel { width: 52px; flex: none; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; }
@@ -528,6 +559,7 @@
   .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .stepper2 { align-items: center; }
   .stepper2 button, .mini button { flex: none; width: 34px; background: #fff; }
+  .sp-lbl { margin-left: auto; }
   .stepper2 span { min-width: 54px; text-align: center; font-size: 0.8rem; }
   .track { max-height: 50dvh; overflow: auto; }
   .sp { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }

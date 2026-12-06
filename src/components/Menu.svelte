@@ -24,6 +24,10 @@
   </a>
   <div class="items">
     <span class="eyebrow">{tx('Fly', '飛行')}</span>
+    <a href={href('new')} class="item" class:on={here === 'new'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <span>{tx('New flight', '新航班')}</span>
+    </a>
     <a href={href('panel')} class="item" class:on={here === 'panel'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
       <span>{tx('Flight panel', '飛行儀表')}</span>
@@ -35,23 +39,20 @@
         <span>{lt(m!.name)}</span>
       </a>
     {/each}
-    <a href={href('new')} class="item" class:on={here === 'new'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-      <span>{tx('New flight', '新航班')}</span>
+    <a href={href('scenarios')} class="item" class:on={here === 'scenarios'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2" /><path d="M8 21h10a2 2 0 0 0 2-2V7" /></svg>
+      <span>{tx('Scenarios', '情境卡')}</span>
     </a>
     <a href={href('modules')} class="item" class:on={here === 'modules'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
       <span>{tx('Modules', '模組')}</span>
       {#if mods.length}<span class="badge mono">{mods.length} ON</span>{/if}
     </a>
-    <a href={href('scenarios')} class="item" class:on={here === 'scenarios'}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2" /><path d="M8 21h10a2 2 0 0 0 2-2V7" /></svg>
-      <span>{tx('Scenarios', '情境卡')}</span>
-    </a>
-    <a href={href('solo')} class="item" class:on={here === 'solo'}>
+    <span class="item soon" aria-disabled="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f08a24" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.2" fill="#f08a24" /><circle cx="15" cy="15" r="1.2" fill="#f08a24" /></svg>
       <span>{tx('Solo partner', '單人夥伴')}</span>
-    </a>
+      <span class="soonb">{tx('COMING SOON', '即將推出')}</span>
+    </span>
     <span class="eyebrow">{tx('Learn', '學習')}</span>
     <a href={href('rules')} class="item" class:on={here === 'rules'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" /><path d="M9 10h6M9 14h6" /></svg>
@@ -101,6 +102,9 @@
   .badge { font: 700 0.69rem var(--mono); background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 10px; }
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
   .item.on .tag { color: #9fb0c0; }
+  .item.soon { color: var(--faint); cursor: default; }
+  .item.soon svg { filter: grayscale(1); opacity: 0.6; }
+  .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--paper-2); color: var(--muted); font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
   .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }
   .install span:first-of-type { flex: 1; }
