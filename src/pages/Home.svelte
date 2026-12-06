@@ -5,7 +5,9 @@
   import { settings } from '../app/settings.svelte';
   import { altitude, rounds, toGo } from '../engine/flight';
   import { iconOf, moduleById } from '../data/modules';
-  import { cardById, DIFF_COLOUR } from '../data/scenarios';
+  import { CARDS, cardById, DIFF_COLOUR, isReady } from '../data/scenarios';
+  import { formatRoom } from '../engine/room';
+  import { progress } from '../app/progress.svelte';
   import { lt, tx } from '../i18n/i18n.svelte';
   import LangToggle from '../components/LangToggle.svelte';
 
@@ -14,6 +16,15 @@
   const chip = $derived(card ? DIFF_COLOUR[card.difficulty] : '#1d8fb8');
   const mods = $derived(activeModules().slice(0, 3));
   const art = `${import.meta.env.BASE_URL}art/hero.webp`;
+  /** Flight Log progress: playable scenarios ticked Accomplished. */
+  const ready = CARDS.filter(isReady);
+  const done = $derived(ready.filter((c) => progress.done.includes(c.id)).length);
+  const TOOLS: { to: string; en: string; zh: string; d: string }[] = [
+    { to: 'scenarios', en: 'Scenarios', zh: '情境', d: 'M5 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zM9 3v18M20 7v14' },
+    { to: 'modules', en: 'Modules', zh: '模組', d: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z' },
+    { to: 'rules/official', en: 'Rules', zh: '規則', d: 'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z' },
+    { to: 'rules/print', en: 'Printing', zh: '列印', d: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z' },
+  ];
 </script>
 
 <div class="page">
@@ -40,7 +51,7 @@
       <a class="cont" href={href('panel')}>
         <div class="row">
           <span class="eyebrow light">{tx('Continue flight', '繼續航班')}</span>
-          {#if flight.code}<span class="code mono">{flight.code.slice(0, 4)}…</span>{/if}
+          {#if flight.code}<span class="code mono" aria-label={tx('Room code', '房間碼')}>{formatRoom(flight.code)}</span>{/if}
         </div>
         <div class="row start">
           <span class="ap" style="background: {chip}">{title.code}</span>
@@ -51,11 +62,12 @@
           <span style="--c: #f6c343"><b>{tx('ALTITUDE', '高度')}</b><i class="mono">{altitude(flight.s)}</i></span>
           <span style="--c: #39c8f0"><b>{tx('TO GO', '剩餘')}</b><i class="mono">{toGo(flight.s)}</i></span>
         </div>
-        {#if mods.length}
+        <div class="row foot2">
           <div class="chips">
             {#each mods as id (id)}<span class="chip"><img src={iconOf(id)} alt="" width="18" height="18" />{lt(moduleById(id)?.name)}</span>{/each}
           </div>
-        {/if}
+          <span class="go">{tx('COCKPIT', '駕駛艙')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></span>
+        </div>
       </a>
     {/if}
 
@@ -71,17 +83,21 @@
       {/if}
     {/if}
 
+    <!-- Flight Log: progress and the reference pages, one tap from home. -->
+    <section class="log card">
+      <a class="logrow" href={href('scenarios')}>
+        <span class="eyebrow">{tx('Flight Log', '飛行日誌')}</span>
+        <span class="lognum"><b class="mono">{done}</b> / {ready.length} {tx('Accomplished', '已達成')} ›</span>
+      </a>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={ready.length} aria-valuenow={done} aria-label={tx('Scenarios accomplished', '已達成情境')}><span style="width: {(100 * done) / ready.length}%"></span></div>
+      <nav class="tools">
+        {#each TOOLS as t (t.to)}
+          <a href={href(t.to)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.d} /></svg>{tx(t.en, t.zh)}</a>
+        {/each}
+      </nav>
+    </section>
+
     <span class="grow"></span>
-    <div class="actions">
-      <a class="btn big join sub" href={href('scenarios')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="13" height="17" rx="2" /><path d="M8 3v17M20 7v14H9" /></svg>
-        {tx('Scenarios', '情境')}
-      </a>
-      <a class="btn big join sub" href={href('modules')}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e5bd8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></svg>
-        {tx('Modules', '模組')}
-      </a>
-    </div>
     <div class="actions">
       <a class="btn btn-primary big" href={href('new')}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -102,7 +118,7 @@
 <style>
   header { display: flex; align-items: center; padding: calc(14px + var(--safe-t)) 16px 8px; }
   .grow { flex: 1; }
-  .hero { margin: 0 16px; height: 228px; border-radius: 22px; background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 14px #0001; }
+  .hero { margin: 0 16px; height: 188px; border-radius: 22px; background-size: cover; background-position: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 4px 14px #0001; }
   .lockup { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--title); }
   .rule { align-self: stretch; min-width: 128px; height: 2px; background: var(--title); }
   .rule.top { position: relative; margin-bottom: 4px; }
@@ -123,12 +139,21 @@
   .stats b { font: 800 0.62rem var(--font); letter-spacing: 0.1em; color: var(--c); }
   .stats i { font: 700 1.45rem/1.1 var(--mono); font-style: normal; }
   .stats small { font-size: 0.8rem; color: #39c8f0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .foot2 { align-items: flex-end; }
+  .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: #39c8f0; color: #0b1a3a; font: 800 0.72rem var(--font); letter-spacing: 0.1em; }
+  .log { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+  .logrow { display: flex; align-items: baseline; justify-content: space-between; text-decoration: none; color: inherit; }
+  .lognum { font: 700 0.8rem var(--font); color: var(--muted); }
+  .lognum b { font-size: 1.05rem; color: var(--ink); }
+  .bar { height: 8px; border-radius: 4px; background: #efe9da; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4fa83a, #9bc53d); }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+  .tools a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 12px; background: #f6f2e7; color: var(--ink); text-decoration: none; font: 700 0.74rem var(--font); }
   .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #3a4652; font: 700 0.72rem var(--font); }
   .chip img { border-radius: 4px; }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sub { min-height: 52px !important; }
   .big { min-height: 64px; border-radius: 16px; font-size: 1rem; }
   .join { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 

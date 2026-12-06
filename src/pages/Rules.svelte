@@ -95,7 +95,7 @@
     },
   };
   const cur = $derived(DATA[tab] ?? DATA.official!);
-  const TABS: [string, [string, string]][] = [['official', ['Official', '官方']], ['fan', ['Fan', '粉絲']], ['print', ['Printing tips', '列印提示']]];
+  const TABS: [string, [string, string]][] = [['official', ['Official', '官方']], ['fan', ['Fan', '粉絲']], ['print', ['Printing', '列印']]];
   const ext = (h?: string): boolean => !!h?.startsWith('http');
 </script>
 

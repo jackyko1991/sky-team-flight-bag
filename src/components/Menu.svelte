@@ -60,7 +60,7 @@
     </a>
     <a href={href('rules/print')} class="item">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></svg>
-      <span>{tx('Printing tips', '列印提示')}</span>
+      <span>{tx('Printing', '列印')}</span>
     </a>
   </div>
   <div class="foot">
