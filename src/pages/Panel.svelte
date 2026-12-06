@@ -8,8 +8,8 @@
   import { radioCleared, alarm, click } from '../app/sound';
   import {
     altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, moves, rollTraffic, rounds,
-    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound, spendReroll, firstPlayer,
-    setSwitches, landingChecks, profile, brakeValue, BRAKE_NAMES, leakLoss,
+    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound, spendReroll, addReroll, firstPlayer, setCoffee, COFFEE_MAX,
+    setSwitches, landingChecks, profile, brakeValue, stops, BRAKE_NAMES, ICE_BRAKE_VALUES, leakLoss,
   } from '../engine/flight';
   import { iconOf, moduleById } from '../data/modules';
   import { progress } from '../app/progress.svelte';
@@ -44,8 +44,10 @@
   };
   const final = $derived(lastRound(s));
   const ice = $derived(hasModule('ice'));
-  const brk = $derived(brakeValue(s));
-  const brkName = $derived(ice && (s.brakes ?? 0) === 3 ? 'PAST 5' : (BRAKE_NAMES[s.brakes ?? 0] as string));
+  const brk = $derived(brakeValue(s, { ice }));
+  const stopOk = $derived(stops(s, windOn, { ice }));
+  const ICE_NAMES = ['START', '2', '3', '4', '5'];
+  const brkName = $derived(ice ? (ICE_NAMES[s.brakes ?? 0] ?? 'START') : (BRAKE_NAMES[s.brakes ?? 0] as string));
   /** Systems sheet (Landing Gear, Flaps, Brakes) and the landing check. */
   let sysOpen = $state(false);
   /** Fuel sheet: set the gauge from the panel, like the Systems switches (the Kerosene page stays for a second device). */
@@ -62,12 +64,13 @@
   });
   const burn = (n: number): void => act({ fuel: Math.max(0, Math.min(20, s.fuel - n)), msg: null }, click);
   let landOpen = $state(false);
-  const checks = $derived(landingChecks(s, windOn));
+  const checks = $derived(landingChecks(s, windOn, { ice }));
   const CHECK_TXT: Record<string, [string, string]> = {
     A: ['No Airplane tokens on the Approach Track', '航道上沒有飛機標記'],
     B: ['All Landing Gear and Flaps switches green', '起落架與襟翼開關全部亮綠燈'],
     C: ['Axis completely horizontal', 'Axis 完全水平'],
     D: ['Speed lower than the Brakes', '速度低於煞車'],
+    ICE: ['Ice Brakes: Brake marker past the 5', '冰面煞車：煞車標記越過 5'],
   };
   function land(ok: boolean): void {
     act({ outcome: ok ? 'landed' : 'crashed', msg: ok ? 'LANDED' : 'FLIGHT LOST' }, ok ? click : alarm);
@@ -81,6 +84,9 @@
   const sY = (v: number): number => 151 - (v - spd) * SPX;
   const APX = 0.045;
   const aY = (ft: number): number => 151 - (ft - alt) * APX;
+  /** Tapes run down into the bottom strip unless the Heading tape needs it. */
+  const tapeH = $derived(headingOn ? 190 : 214);
+  const tapeLbl = $derived(headingOn ? 262 : 285);
   const bank = $derived(s.axis * 15);
   const crash = $derived(Math.abs(s.axis) >= 3);
   const ladder = [-20, -10, 10, 20].map((p) => ({ y: 142 - p * 2.2, x1: 191 - (p % 20 ? 14 : 26), x2: 191 + (p % 20 ? 14 : 26), t: p % 20 ? '' : String(Math.abs(p)) }));
@@ -148,7 +154,7 @@
   const axisTxt = $derived((s.axis > 0 ? 'R' : s.axis < 0 ? 'L' : '') + Math.abs(s.axis));
   const fma = $derived([
     final
-      ? { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: 'BRK ' + brkName, c2: spd < brk ? '#39c8f0' : '#ff5a4f' }
+      ? { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: 'BRK ' + brkName, c2: stopOk ? '#39c8f0' : '#ff5a4f' }
       : { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: ['HOLD', '+1', '+2'][mv] as string, c2: '#39c8f0' },
     { x: 143, l1: lastRound(s) ? 'FINAL' : 'APPR', c1: '#49d17d', l2: `RND ${s.round}/${nRounds}`, c2: '#fff' },
     { x: 238, l1: windOn ? 'WIND' : 'AXIS', c1: '#49d17d', l2: windOn ? (windValue(s.windTurn) > 0 ? '+' : '') + windValue(s.windTurn) : axisTxt, c2: '#39c8f0' },
@@ -213,7 +219,7 @@
   });
   const rwyIn = $derived(togo <= s.range);
   const rwy = $derived(pol(Math.min(togo, s.range) * RING, 0));
-  const ann = $derived(annunciate(s, windOn));
+  const ann = $derived(annunciate(s, windOn, { ice }));
   const annC = $derived(ann.level === 'warning' ? '#ff5a4f' : ann.level === 'caution' ? '#f6c343' : '#49d17d');
 
   // ---------- actions
@@ -297,7 +303,13 @@
   }
   /** Pips for a die face on a 3×3 grid (index 0 … 8). */
   /** Reroll icon (24×24): two curved arrows around a die. */
-  const RR_ARROWS = 'M4.2 10.5A8 8 0 0 1 17.6 5.4 M20 3.5v3.6h-3.6 M19.8 13.5A8 8 0 0 1 6.4 18.6 M4 20.5v-3.6h3.6';
+  /** Systems sheet icons (our own drawings), in their marker colours. */
+  const ICON_GEAR = 'M12 2v6 M9 8h6 M12 8v2';
+  const ICON_FLAP = 'M2 11 Q9 7 17 9.5 L17 12 Q9 12.5 2 11 Z M18.5 11 L22 15';
+  const ICON_SNOW = 'M12 3v10 M7.7 5.5l8.6 5 M16.3 5.5l-8.6 5 M10.5 3.8L12 5l1.5-1.2 M10.5 12.2L12 11l1.5 1.2';
+  /** Reroll arrows split in two: the top one blue (Pilot), the bottom one orange (Co-pilot). */
+  const RR_TOP = 'M4.2 10.5A8 8 0 0 1 17.6 5.4 M20 3.5v3.6h-3.6';
+  const RR_BOT = 'M19.8 13.5A8 8 0 0 1 6.4 18.6 M4 20.5v-3.6h3.6';
   const first = $derived(firstPlayer(s));
   /** Traffic icon glyph (centred, about 10 px): a small airplane on a dark tile. */
   const TFC_PLANE = 'M0 -3.6 L0.7 -1 L3.6 0.6 L3.6 1.5 L0.7 0.8 L0.5 2.6 L1.6 3.4 L-1.6 3.4 L-0.5 2.6 L-0.7 0.8 L-3.6 1.5 L-3.6 0.6 L-0.7 -1 Z';
@@ -325,14 +337,20 @@
         </a>
       {/if}
       {#if flight.code}
-        <a class="bz room" href={href('boarding')} aria-label={tx(`Room ${formatRoom(flight.code)}`, `房間 ${formatRoom(flight.code)}`)}>
+        <button class="bz room" onclick={() => (ui.room = true)} aria-label={tx(`Room ${formatRoom(flight.code)}`, `房間 ${formatRoom(flight.code)}`)}>
           <span class="rdot" aria-hidden="true"></span>ROOM <b>{formatRoom(flight.code)}</b><i>{matchCode(flight.code, roomData)}</i>
-        </a>
+        </button>
       {/if}
-      <button class="bz rr" disabled={!s.rerolls} onclick={() => act(spendReroll(s), click)} aria-label={tx(`Spend a Reroll token (${s.rerolls ?? 0} left)`, `使用重擲標記（剩 ${s.rerolls ?? 0}）`)}>
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={RR_ARROWS} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="12" cy="12" r="1.1" fill="currentColor" /></svg>
-        REROLL <b>{s.rerolls ?? 0}</b>
-      </button>
+      <div class="bz cof rr" role="group" aria-label={tx(`Reroll tokens: ${s.rerolls ?? 0}`, `重擲標記：${s.rerolls ?? 0}`)}>
+        <button disabled={!s.rerolls} onclick={() => act(spendReroll(s), click)} aria-label={tx('Spend a Reroll token', '使用重擲標記')}>−</button>
+        <span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d={RR_TOP} fill="none" stroke="#4f86f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><path d={RR_BOT} fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.5" fill="#e8eef4" /><circle cx="10.4" cy="10.4" r="0.9" fill="#1d232a" /><circle cx="13.6" cy="13.6" r="0.9" fill="#1d232a" /></svg><b>{s.rerolls ?? 0}</b></span>
+        <button onclick={() => act(addReroll(s), click)} aria-label={tx('Add a Reroll token', '加一個重擲標記')}>+</button>
+      </div>
+      <div class="bz cof" role="group" aria-label={tx(`Coffee tokens: ${s.coffee ?? 0} of ${COFFEE_MAX}`, `咖啡標記：${s.coffee ?? 0} / ${COFFEE_MAX}`)}>
+        <button disabled={!(s.coffee ?? 0)} onclick={() => act(setCoffee(s, -1), click)} aria-label={tx('Spend a Coffee token', '使用咖啡標記')}>−</button>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" /><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16" /><path d="M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3" /></svg><b>{s.coffee ?? 0}</b></span>
+        <button disabled={(s.coffee ?? 0) >= COFFEE_MAX} onclick={() => act(setCoffee(s, 1), click)} aria-label={tx('Add a Coffee token (Concentration)', '加一個咖啡標記（專注）')}>+</button>
+      </div>
       <button class="bz undo" onclick={() => { if (undo()) click(); }} aria-label={tx('Undo last action', '復原')}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>UNDO
       </button>
@@ -345,8 +363,8 @@
         <svg width="382" height="290" viewBox="0 0 382 290" role="img" aria-label="Primary flight display: speed {spd}, altitude {alt}, axis {axisTxt}">
           <defs>
             <clipPath id="adiclip"><path d="M118 70 Q191 40 264 70 V214 Q191 244 118 214 Z" /></clipPath>
-            <clipPath id="spdclip"><rect x="14" y="56" width="70" height="190" /></clipPath>
-            <clipPath id="altclip"><rect x="300" y="56" width="62" height="190" /></clipPath>
+            <clipPath id="spdclip"><rect x="14" y="56" width="70" height={tapeH} /></clipPath>
+            <clipPath id="altclip"><rect x="300" y="56" width="62" height={tapeH} /></clipPath>
           </defs>
           {#each fma as f (f.x)}
             <text x={f.x} y="18" fill={f.c1} font-family="B612" font-weight="700" font-size="13" text-anchor="middle">{f.l1}</text>
@@ -384,15 +402,15 @@
 
           <!-- speed tape (tap to enter the engine dice) -->
           <g role="button" tabindex="0" aria-label={tx('Enter engine dice', '輸入引擎骰')} onclick={() => (diePick = 'both')} onkeydown={(e) => e.key === 'Enter' && (diePick = 'both')} style="cursor: pointer">
-            <rect x="14" y="56" width="62" height="190" fill="#4b5560" />
+            <rect x="14" y="56" width="62" height={tapeH} fill="#4b5560" />
             <g clip-path="url(#spdclip)">
-              <rect x="68" y="56" width="8" height="190" fill="#9aa6b2" />
+              <rect x="68" y="56" width="8" height={tapeH} fill="#9aa6b2" />
               {#each Array.from({ length: 25 }, (_, v) => v) as v (v)}
                 <line x1="58" y1={sY(v)} x2="68" y2={sY(v)} stroke="#fff" stroke-width="1.6" />
                 {#if v % 2 === 0}<text x="52" y={sY(v)} fill="#fff" font-family="B612 Mono" font-size="13" text-anchor="end" dominant-baseline="central">{v}</text>{/if}
               {/each}
               <!-- Aerodynamics markers: rectangle + triangle tip pointing at the boundary between numbers -->
-              {#each final ? [[brk - 0.5, '#e5383b']] : [[s.blue - 0.5, '#2e5bd8'], [s.orange + 0.5, '#f08a24']] as [v, c] (c)}
+              {#each final ? [[brk + 0.5, '#e5383b']] : [[s.blue - 0.5, '#2e5bd8'], [s.orange + 0.5, '#f08a24']] as [v, c] (c)}
                 <path d={markerPath(sY(v as number))} fill={c as string} stroke="#fff" stroke-width="1.3" stroke-linejoin="round" />
               {/each}
             </g>
@@ -400,17 +418,17 @@
           <line x1="8" y1="151" x2="82" y2="151" stroke="#f6c343" stroke-width="2.4" />
           <path d="M82 151 l8 -6 v12 z" fill="#f6c343" />
           <text x="45" y="52" fill="#49d17d" font-family="B612 Mono" font-weight="700" font-size="12" text-anchor="middle">{spd}</text>
-          <text x="45" y="262" fill={final ? (spd < brk ? '#49d17d' : '#ff5a4f') : ['#cfd8e0', '#39c8f0', '#f6c343'][mv]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{final ? (spd < brk ? 'STOP OK' : 'OVERRUN') : ['HOLD', '1 SPACE', '2 SPACES'][mv]}</text>
+          <text x="45" y={tapeLbl} fill={final ? (stopOk ? '#49d17d' : '#ff5a4f') : ['#cfd8e0', '#39c8f0', '#f6c343'][mv]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{final ? (stopOk ? 'STOP OK' : 'OVERRUN') : ['HOLD', '1 SPACE', '2 SPACES'][mv]}</text>
 
           <!-- altitude tape -->
-          <rect x="300" y="56" width="62" height="190" fill="#4b5560" />
+          <rect x="300" y="56" width="62" height={tapeH} fill="#4b5560" />
           <g clip-path="url(#altclip)">
             {#each Array.from({ length: 15 }, (_, i) => i * 500) as ft (ft)}
               <line x1="300" y1={aY(ft)} x2={ft % 1000 ? 306 : 312} y2={aY(ft)} stroke="#fff" stroke-width="1.6" />
               {#if ft % 1000 === 0}<text x="316" y={aY(ft)} fill="#fff" font-family="B612 Mono" font-size="11" dominant-baseline="central">{ft}</text>{/if}
             {/each}
             {#each s.rerollAt ?? [] as ft (ft)}
-              <g transform="translate(348 {aY(ft) - 6.5}) scale(0.54)" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1d232a" /><path d={RR_ARROWS} fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#fff" /></g>
+              <g transform="translate(348 {aY(ft) - 6.5}) scale(0.54)" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1d232a" /><path d={RR_TOP} fill="none" stroke="#4f86f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><path d={RR_BOT} fill="none" stroke="#f08a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="8.6" y="8.6" width="6.8" height="6.8" rx="1.4" fill="#fff" /></g>
             {/each}
             <rect x="300" y={aY(0)} width="62" height="300" fill="#e5383b" opacity=".55" />
             <path d="M300 {aY(ideal) - 7} l9 7 l-9 7" fill="none" stroke="#ff4fd8" stroke-width="2.4" />
@@ -418,7 +436,7 @@
           <path d="M296 139 H366 V163 H296 L290 151 Z" fill="#000" stroke="#f6c343" stroke-width="2" />
           <text x="330" y="152" fill="#49d17d" font-family="B612 Mono" font-weight="700" font-size="15" text-anchor="middle" dominant-baseline="central">{alt}</text>
           <text x="331" y="52" fill="#ff4fd8" font-family="B612 Mono" font-size="11" text-anchor="middle">{ideal}</text>
-          <text x="331" y="262" fill={PROF[prof]?.[1]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{PROF[prof]?.[0]}</text>
+          <text x="331" y={tapeLbl} fill={PROF[prof]?.[1]} font-family="B612" font-weight="700" font-size="10" text-anchor="middle">{PROF[prof]?.[0]}</text>
 
           {#if headingOn}
             <rect x="126" y="254" width="130" height="30" fill="#4b5560" />
@@ -516,18 +534,18 @@
       <div class="col">
       <!-- Systems: what the board's switches show, for the Aerodynamics markers and the landing check. -->
       <button class="glass sys" onclick={() => (sysOpen = true)} aria-label={tx(`Landing Gear ${s.gear ?? 0} of 3, Flaps ${s.flaps ?? 0} of 4, Brakes ${brkName}. Tap to change`, `起落架 ${s.gear ?? 0}/3，襟翼 ${s.flaps ?? 0}/4，煞車 ${brkName}。點一下更改`)}>
-        <span class="sl">LDG GEAR</span>
+        <span class="sl" style="color: #5b8cff">LDG GEAR</span>
         <svg width="48" height="13" viewBox="0 0 48 13" aria-hidden="true">
           {#each [0, 1, 2] as i (i)}{@const on = i < (s.gear ?? 0)}<path d="M{2 + i * 16} 1.5 h12 l-6 10 z" fill={on ? '#49d17d' : 'none'} stroke={on ? '#49d17d' : final ? '#ff5a4f' : '#56626e'} stroke-width="1.5" stroke-linejoin="round" />{/each}
         </svg>
-        <span class="sl">FLAPS</span>
+        <span class="sl" style="color: #f08a24">FLAPS</span>
         <svg width="48" height="16" viewBox="0 0 48 16" aria-hidden="true">
           <path d="M3 4 Q14 1 22 3.5 L22 6 Q12 6 3 4 Z" fill="#cfd8e0" />
           {#each [0, 1, 2, 3] as i (i)}{@const on = i < (s.flaps ?? 0)}<circle cx={27 + i * 5.4} cy={5 + i * 2.6} r="2.1" fill={on ? '#49d17d' : 'none'} stroke={on ? '#49d17d' : final ? '#ff5a4f' : '#56626e'} stroke-width="1.2" />{/each}
         </svg>
         <span class="sv" style="color: {(s.flaps ?? 0) === 4 ? '#49d17d' : '#fff'}">{FLAP_NAMES[s.flaps ?? 0]}</span>
-        <span class="sl">{ice ? 'ICE BRK' : 'BRK'}</span>
-        <span class="sv" style="color: {(s.brakes ?? 0) ? '#39c8f0' : '#9aa6b2'}">{brkName}</span>
+        <span class="sl" style="color: {ice ? '#8fd9f2' : '#5b8cff'}">{ice ? 'ICE BRK' : 'BRK'}</span>
+        <span class="sv" style="color: {(s.brakes ?? 0) ? '#49d17d' : '#9aa6b2'}">{brkName}</span>
       </button>
       <!-- Every cockpit has the fuel gauge; it is greyed out when the scenario has no Kerosene. -->
       <svelte:element this={fuelOn ? 'button' : 'div'} class="glass fuel" class:off={!fuelOn} onclick={fuelOn ? () => (fuelOpen = true) : undefined} role={fuelOn ? undefined : 'img'}
@@ -612,18 +630,39 @@
 <Sheet dark open={sysOpen} onclose={() => (sysOpen = false)} label={tx('Systems', '系統')}>
   <h2 class="title">{tx('SYSTEMS', '系統')}</h2>
   <p class="small muted">{tx('Match the switches on your board. Gear and Flaps also move the Aerodynamics markers.', '跟棋盤上的開關一致。起落架與襟翼會同時移動氣動力標記。')}</p>
-  <span class="syslbl">{tx('LANDING GEAR · blue marker', '起落架 · 藍色標記')}</span>
-  <div class="sysrow" role="group" aria-label={tx('Landing Gear', '起落架')}>
+  <span class="syslbl c-blue">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b8cff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={ICON_GEAR} /><circle cx="12" cy="16" r="5.5" /><circle cx="12" cy="16" r="1.8" fill="#5b8cff" /></svg>
+    {tx('LANDING GEAR', '起落架')}
+  </span>
+  <div class="sysrow c-blue" role="group" aria-label={tx('Landing Gear', '起落架')}>
     {#each [0, 1, 2, 3] as n (n)}<button aria-pressed={(s.gear ?? 0) === n} onclick={() => act(setSwitches(s, 'gear', n), click)}>{n === 0 ? 'UP' : n}<small>{n === 3 ? tx('down', '放下') : `${n}/3`}</small></button>{/each}
   </div>
-  <span class="syslbl">{tx('FLAPS · orange marker', '襟翼 · 橙色標記')}</span>
-  <div class="sysrow" role="group" aria-label={tx('Flaps', '襟翼')}>
+  <span class="syslbl c-orange">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f08a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_FLAP} /></svg>
+    {tx('FLAPS', '襟翼')}
+  </span>
+  <div class="sysrow c-orange" role="group" aria-label={tx('Flaps', '襟翼')}>
     {#each [0, 1, 2, 3, 4] as n (n)}<button aria-pressed={(s.flaps ?? 0) === n} onclick={() => act(setSwitches(s, 'flaps', n), click)}>{FLAP_NAMES[n]}<small>{n}/4</small></button>{/each}
   </div>
-  <span class="syslbl">{ice ? tx('ICE BRAKES', '冰面煞車') : tx('BRAKES', '煞車')}</span>
-  <div class="sysrow" role="group" aria-label={tx('Brakes', '煞車')}>
-    {#each [0, 1, 2, 3] as n (n)}<button aria-pressed={(s.brakes ?? 0) === n} onclick={() => act({ brakes: n, msg: null }, click)}>{ice && n === 3 ? 'PAST 5' : BRAKE_NAMES[n]}<small>{n === 0 ? tx('none', '未放') : ice ? `${n}/3` : `< ${[0, 2, 4, 6][n]}`}</small></button>{/each}
+  <span class="syslbl c-blue">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b8cff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2.2" /><path d="M17.5 5.5 a8.5 8.5 0 0 1 0 13" stroke-width="3.4" /></svg>
+    {tx('BRAKES', '煞車')}
+  </span>
+  <div class="sysrow c-blue" role="group" aria-label={tx('Brakes', '煞車')}>
+    {#each [0, 1, 2, 3] as n (n)}<button class:off={ice} aria-disabled={ice} aria-pressed={!ice && (s.brakes ?? 0) === n} onclick={() => { if (!ice) act({ brakes: n, msg: null }, click); }}>{BRAKE_NAMES[n]}<small>{n === 0 ? tx('none', '未放') : `≤ ${[0, 2, 4, 6][n]}`}</small></button>{/each}
+    <button class="icekey" class:off={!ice} class:lit={ice} aria-disabled={!ice} aria-pressed={ice}
+      aria-label={ice ? tx('Ice Brakes in play: set them below', '冰面煞車使用中：在下方設定') : tx('Ice Brakes: module not in this flight', '冰面煞車：本航班沒有此模組')}>
+      <svg width="26" height="22" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ICON_SNOW} /><path d="M4 17.5q2.5-2 5 0t5 0 M10 20.5q2.5-2 5 0t5 0" /></svg>
+      <small>ICE</small>
+    </button>
   </div>
+  {#if ice}
+    <span class="syslbl c-ice">{tx('ICE BRAKES · a pair of equal dice per space, left to right', '冰面煞車 · 每格需兩顆同點數骰，由左至右')}</span>
+    <div class="sysrow c-ice" role="group" aria-label={tx('Ice Brakes', '冰面煞車')}>
+      {#each ICE_BRAKE_VALUES as v, n (n)}<button aria-pressed={(s.brakes ?? 0) === n} onclick={() => act({ brakes: n, msg: null }, click)}>{ICE_NAMES[n]}<small>{n === 0 ? tx('no pairs', '未放') : `≤ ${v}`}</small></button>{/each}
+    </div>
+    <p class="small muted">{tx('To win, all four pairs must be placed (the marker goes past the 5), and your Speed must be 5 or less.', '要贏，四組骰子都要放上（標記越過 5），且速度不超過 5。')}</p>
+  {/if}
 </Sheet>
 
 <Sheet dark open={fuelOpen} onclose={() => (fuelOpen = false)} label={tx('Kerosene', '燃油')}>
@@ -646,7 +685,7 @@
   <h2 class="title">{tx('LANDING CHECK', '降落檢查')}</h2>
   <ul class="checks">
     {#each checks as c (c.id)}
-      <li><b>{c.id}</b><span>{tx(...(CHECK_TXT[c.id] as [string, string]))}{#if c.id === 'D'}<span class="mono muted"> · {spd} / {brk}</span>{/if}</span><span class="r" style="color: {c.ok ? '#49d17d' : '#ff5a4f'}">{c.ok ? '✓' : '✕'}</span></li>
+      <li><b>{c.id}</b><span>{tx(...(CHECK_TXT[c.id] as [string, string]))}{#if c.id === 'D'}<span class="mono muted"> · {spd} ≤ {brk}</span>{/if}</span><span class="r" style="color: {c.ok ? '#49d17d' : '#ff5a4f'}">{c.ok ? '✓' : '✕'}</span></li>
     {/each}
   </ul>
   <p class="small muted">{tx('Also check any extra condition printed on your scenario card or module.', '也要檢查情境卡或模組上的額外條件。')}</p>
@@ -710,6 +749,12 @@
   .first.copilot { background: #f08a24; color: #1a1206; }
   .rr b { color: #f6c343; font-size: 13px; }
   .rr:disabled { opacity: 0.4; cursor: default; }
+  .cof { padding: 0 5px; gap: 0; cursor: default; }
+  .cof span { padding: 0 4px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .cof b { color: #f6c343; font-size: 13px; }
+  .cof button { width: 26px; height: 26px; border-radius: 5px; border: 0; background: none; color: #cfd8e0; font: 700 15px var(--cockpit); cursor: pointer; }
+  .cof button:disabled { opacity: 0.35; cursor: default; }
+  .bz svg { flex: none; }
   .nofl { font: 700 10px var(--cockpit); color: #f6c343; text-decoration: none; padding: 3px 8px; border: 1px solid #f6c343; border-radius: 5px; }
   .grow { flex: 1; }
   .mid { flex: 1; display: flex; gap: 8px; min-height: 0; }
@@ -733,7 +778,17 @@
   .sysrow button { min-height: 44px; border-radius: 9px; border: 1.5px solid #56626e; background: #11161c; color: #e8eef3; font: 700 13px var(--mono); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
   .sysrow button small { font: 600 10px var(--font); color: #9fb0c0; }
   .sysrow button[aria-pressed='true'] { border-color: #49d17d; color: #49d17d; box-shadow: 0 0 10px #49d17d44; }
-  .syslbl { font: 700 11px var(--cockpit); color: #cfd8e0; letter-spacing: 0.08em; margin-top: 6px; }
+  .syslbl { display: flex; align-items: center; gap: 7px; font: 700 11px var(--cockpit); color: #cfd8e0; letter-spacing: 0.08em; margin-top: 6px; }
+  .syslbl[class*='c-'] { font-size: 15px; gap: 9px; margin-top: 10px; }
+  .syslbl[class*='c-'] svg { width: 24px; height: 24px; }
+  .c-blue { --rc: #5b8cff; }
+  .c-orange { --rc: #f08a24; }
+  .c-ice { --rc: #8fd9f2; }
+  .syslbl[class*='c-'] { color: var(--rc); }
+  .sysrow button.off { opacity: 0.35; cursor: not-allowed; }
+  .icekey { color: #8fd9f2; }
+  .icekey.lit { border-color: #8fd9f2 !important; box-shadow: 0 0 10px #8fd9f244 !important; color: #8fd9f2 !important; background: #0e2a38 !important; }
+  .icekey small { color: inherit !important; font-family: var(--cockpit) !important; letter-spacing: 0.08em; }
   .checks { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; }
   .checks li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; background: #11161c; font-size: 0.92rem; }
   .checks b { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: #2b333c; font: 700 12px var(--mono); flex: none; }
@@ -759,8 +814,9 @@
   .stepper.o b { color: #f08a24; }
   .die-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 34px; min-width: 44px; padding: 0 4px; border: 0; border-radius: 6px; background: #0006; color: #fff; cursor: pointer; line-height: 1; gap: 1px; overflow: hidden; }
   .die-btn b { font: 700 7px var(--cockpit); letter-spacing: 0.06em; }
-  .stepper.b .mk-btn { color: #9fbcff; }
-  .stepper.o .mk-btn { color: #ffbf80; }
+  .stepper .mk-btn, .stepper.t .k { background: transparent; box-shadow: none; }
+  .stepper.b .mk-btn { color: #cfdcff; }
+  .stepper.o .mk-btn { color: #ffe0c2; }
   .dp { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 360px; margin: 0 auto; }
   .fc { display: flex; flex-direction: column; align-items: center; gap: 3px; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, type FlightState } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, spendReroll, firstPlayer, REROLL_ALTS, landingChecks, setSwitches, profile, setCoffee, addReroll, brakeValue, ICE_BRAKE_VALUES, stops, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -213,5 +213,72 @@ describe('End of round and final round', () => {
     s = { ...s, ...setSwitches(s, 'gear', 3), brakes: 3, engB: 2, engO: 3 };
     expect(landingChecks(s, false).every((c) => c.ok)).toBe(true);
     expect(landingChecks({ ...s, brakes: 2 }, false).find((c) => c.id === 'D')?.ok).toBe(false);
+  });
+});
+
+describe('Coffee tokens (Concentration)', () => {
+  it('starts with none and stays within 0–3', () => {
+    const s = newFlight();
+    expect(s.coffee ?? 0).toBe(0);
+    let t = { ...s, ...setCoffee(s, 1) };
+    expect(t.coffee).toBe(1);
+    t = { ...t, ...setCoffee(t, 5) };
+    expect(t.coffee).toBe(3);
+    t = { ...t, ...setCoffee(t, -9) };
+    expect(t.coffee).toBe(0);
+  });
+});
+
+describe('Ice Brakes landing', () => {
+  // Flight Log p.5: the marker starts left of the 2; each pair of equal dice moves it one space: 2, 3, 4, 5.
+  const ready = (brakes: number, engB = 2, engO = 2): FlightState => {
+    let s = newFlight({ spaces: 1 });
+    s = { ...s, pos: 1, round: 7, axis: 0, engB, engO, brakes };
+    s = { ...s, ...setSwitches(s, 'gear', 3) };
+    return { ...s, ...setSwitches(s, 'flaps', 4) };
+  };
+  it('the Ice Brakes track has its own values', () => {
+    expect(ICE_BRAKE_VALUES).toEqual([0, 2, 3, 4, 5]);
+    expect(brakeValue(ready(4), { ice: true })).toBe(5);
+    expect(brakeValue(ready(3), { ice: true })).toBe(4);
+    expect(brakeValue(ready(3))).toBe(6);
+  });
+  it('without Ice Brakes there is no end-of-track check', () => {
+    expect(landingChecks(ready(3), false).map((c) => c.id)).toEqual(['A', 'B', 'C', 'D']);
+  });
+  it('with Ice Brakes the marker must reach the end of the track and speed must be below it', () => {
+    const ok = landingChecks(ready(4), false, { ice: true });
+    expect(ok.map((c) => c.id)).toEqual(['A', 'B', 'C', 'D', 'ICE']);
+    expect(ok.every((c) => c.ok)).toBe(true);
+    expect(landingChecks(ready(3), false, { ice: true }).find((c) => c.id === 'ICE')?.ok).toBe(false);
+    // Past the 5: Speed 5 stops, Speed 6 doesn't.
+    expect(landingChecks(ready(4, 3, 2), false, { ice: true }).find((c) => c.id === 'D')?.ok).toBe(true);
+    expect(landingChecks(ready(4, 3, 3), false, { ice: true }).find((c) => c.id === 'D')?.ok).toBe(false);
+  });
+});
+
+describe('Reroll tokens by hand', () => {
+  it('+ adds a token, − spends one, never below 0', () => {
+    const s = { ...newFlight(), rerolls: 0 };
+    const t = { ...s, ...addReroll(s) };
+    expect(t.rerolls).toBe(1);
+    const u = { ...t, ...spendReroll(t) };
+    expect(u.rerolls).toBe(0);
+    expect(spendReroll(u).rerolls).toBeUndefined();
+  });
+});
+
+describe('Brakes: the red marker sits just past the last Brake deployed (R1 p.7)', () => {
+  const at = (brakes: number, total: number): FlightState => ({ ...newFlight(), brakes, engB: 1, engO: total - 1 });
+  it('2nd Brake (4) puts the marker between 4 and 5: Speed 4 stops, 5 does not', () => {
+    expect(stops(at(2, 4), false)).toBe(true);
+    expect(stops(at(2, 5), false)).toBe(false);
+  });
+  it('no Brakes: nothing stops', () => {
+    expect(stops(at(0, 2), false)).toBe(false);
+  });
+  it('all three (6): Speed 6 stops, 7 does not', () => {
+    expect(stops(at(3, 6), false)).toBe(true);
+    expect(stops(at(3, 7), false)).toBe(false);
   });
 });

@@ -74,9 +74,10 @@
         <div class="list">
           {#each sec.items as it, ii (ii)}
             {#if it.href}
-              <a class="row" href={it.href} target="_blank" rel="noopener">
+              {@const inApp = it.href.startsWith('#/')}
+              <a class="row" href={inApp ? href(it.href.slice(2)) : it.href} target={inApp ? undefined : '_blank'} rel={inApp ? undefined : 'noopener'}>
                 <span class="rn"><b>{lt(it.name)}</b><span class="small muted">{lt(it.desc)}</span></span>
-                <span class="chev" aria-hidden="true">↗</span>
+                <span class="chev" aria-hidden="true">{inApp ? '›' : '↗'}</span>
               </a>
             {:else}
               <div class="row tip"><span class="rn"><b>{lt(it.name)}</b><span class="small muted">{lt(it.desc)}</span></span></div>

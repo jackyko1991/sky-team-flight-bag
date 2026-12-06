@@ -1,3 +1,5 @@
+import type { SyncMode } from './sync-core';
+
 const KEY = 'fb.settings';
 
 export interface Settings {
@@ -13,11 +15,16 @@ export interface Settings {
   text: 's' | 'm' | 'l';
   /** Home install card dismissed. */
   installDismissed: boolean;
+  /** Live room sync: the official server (VITE_SYNC_URL; acts as off when the build has none), a custom one, or off. */
+  syncMode: SyncMode;
+  /** Custom sync server URL. */
+  syncUrl: string;
 }
 
 const defaults: Settings = {
   keepAwake: true, holdToEnd: true, sound: true, vibration: true,
   dice: 'buttons', dieMm: 16, touchLock: true, text: 'm', installDismissed: false,
+  syncMode: 'official', syncUrl: '',
 };
 
 function load(): Settings {
