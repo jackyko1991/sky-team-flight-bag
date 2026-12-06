@@ -123,3 +123,34 @@ describe('Turns', () => {
     expect(turnBreach(s, false)).toBe(-1);
   });
 });
+
+describe('Advance the Approach Track (Collision / Overshoot)', () => {
+  const base = (): FlightState => ({ ...newFlight({ spaces: 4 }), engB: 3, engO: 3, blue: 5, orange: 9 });
+
+  it('planes on spaces ahead do not stop a move: they move into your Current Position', () => {
+    const s = { ...base(), traffic: [0, 1, 0, 0, 0] };
+    expect(fly(s, false).pos).toBe(1);
+  });
+
+  it('a plane on the Current Position screen is a collision when you advance', () => {
+    const s = { ...base(), traffic: [1, 0, 0, 0, 0] };
+    expect(fly(s, false).msg).toMatch(/COLLISION/);
+    expect(annunciate(s, false).text).toMatch(/TRAFFIC · CLEAR/);
+  });
+
+  it('advancing 2 collides with a plane on the first screen flown through', () => {
+    const s = { ...base(), engB: 6, engO: 6, traffic: [0, 1, 0, 0, 0] };
+    expect(fly(s, false).msg).toMatch(/COLLISION/);
+  });
+
+  it('no move: planes on the Current Position are harmless', () => {
+    const s = { ...base(), engB: 1, engO: 1, traffic: [2, 0, 0, 0, 0] };
+    expect(fly(s, false).msg).toBe('HOLD · NO MOVE');
+  });
+
+  it('overshoots only from the Airport', () => {
+    expect(fly({ ...base(), pos: 3 }, false).pos).toBe(4);
+    expect(fly({ ...base(), pos: 4 }, false).msg).toBe('OVERSHOOT');
+    expect(fly({ ...base(), pos: 3, engB: 6, engO: 6 }, false).msg).toBe('OVERSHOOT');
+  });
+});

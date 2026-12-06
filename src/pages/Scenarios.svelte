@@ -1,6 +1,6 @@
 <script lang="ts">
   import { go } from '../app/router.svelte';
-  import { iconOf, moduleById, MODULES } from '../data/modules';
+  import { iconOf, moduleById } from '../data/modules';
   import { BOX_NAME, CARDS, CITY, isReady, DIFF_COLOUR, DIFF_NAME, rawCard, toYaml, TUTORIAL, type Box, type Card, type Difficulty } from '../data/scenarios';
   import { lt, tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
@@ -26,8 +26,7 @@
   const counts = $derived({ all: base.length, done: base.filter((c) => progress.done.includes(c.id)).length, todo: base.filter((c) => !progress.done.includes(c.id)).length });
   let openId = $state<string>(CARDS.find((c) => c.box === 'base')?.id ?? CARDS[0]!.id);
   let exporting = $state<Card | null>(null);
-  /** Legend: the base-game Modules and Special Abilities, as the Flight Log names them. Tap (or hover on a PC) to explain. */
-  const LEGEND = MODULES.filter((m) => m.group === 'official');
+  /** Tap a Module icon or the ★ on a card to explain it (hover shows a short hint on a PC). */
   let explain = $state<string | null>(null);
   const explained = $derived(explain && explain !== 'abilities' ? moduleById(explain) : undefined);
   let fmt = $state<'json' | 'yaml'>('json');
@@ -97,30 +96,18 @@
   </div>
 
   <main class="page-body wallet">
-    <section class="legend" aria-label={tx('Legend', '圖例')}>
-      <h2 class="eyebrow">{tx('Modules', '模組')}</h2>
-      <div class="lg-row">
-        {#each LEGEND as m (m.id)}
-          <button class="lg" title={lt(m.short)} onclick={() => (explain = m.id)}><img src={iconOf(m.id)} alt="" width="22" height="22" /><span>{lt(m.name)}</span></button>
-        {/each}
-      </div>
-      <h2 class="eyebrow">{tx('Special Abilities', '特殊能力')}</h2>
-      <div class="lg-row">
-        <button class="lg" title={tx('How many Special Ability cards to choose', '可選的特殊能力卡數量')} onclick={() => (explain = 'abilities')}><span class="lg-star">★2</span><span>{tx('Special Ability cards', '特殊能力卡')}</span></button>
-      </div>
-    </section>
     <!-- The tapped card opens where it is in the list; the page does not jump. -->
     {#each list as c (c.id)}
       {#if c.id === open?.id}
         <article class="card-open" class:soon={!isReady(c)} style="--c: {DIFF_COLOUR[c.difficulty]}">
-          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</header>
+          <header>{@render tick(c)}<span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if c.abilities}<button class="star" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}>★{c.abilities}</button>{/if}</header>
           <div class="body">
             <span class="meta">{tx(...BOX_NAME[c.box])} · {tx(...DIFF_NAME[c.difficulty])}{c.altitudeTrack ? ` · ${tx('Altitude', '高度軌')} ${c.altitudeTrack}` : ''}</span>
             {#if c.box === 'promo'}<span class="rtp">{tx('Promotional scenario with an extra airport: print its approach track from the ', '推廣情境與額外機場：請從 ')}<a href={PP} target="_blank" rel="noopener">{tx('Print & Play file ↗', 'Print & Play 檔案 ↗')}</a>{tx('.', ' 列印進場軌。')}</span>{/if}
             {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
             <p>{c.blurb}</p>
             <div class="mods">
-              {#each c.modules as k (k)}<span class="m"><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}</span>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
+              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true">ⓘ</span></button>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
             </div>
             {#if c.setup?.length}
               <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
@@ -143,7 +130,7 @@
           {@render tick(c)}
           <button class="open" onclick={() => { openId = c.id; }} aria-label={tx(`Open ${c.code} ${c.name}`, `開啟 ${c.code} ${c.name}`)}></button>
           <span class="code">{head(c)}</span><span class="nm">{c.name}</span>{#if c.id === TUTORIAL}<span class="tut">{tx('Tutorial', '教學')}</span>{/if}{#if !isReady(c)}<span class="soonb">{tx('COMING SOON', '即將推出')}</span>{/if}
-          <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<img src={iconOf(k)} alt="" width="20" height="20" />{/each}{#if c.abilities}<span class="star">★{c.abilities}</span>{/if}</span>
+          <span class="ics">{#each c.modules.slice(0, 3) as k (k)}<button class="ic" title={lt(moduleById(k)?.name)} aria-label={lt(moduleById(k)?.name)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="20" height="20" /></button>{/each}{#if c.abilities}<button class="star" title={tx('Special Abilities', '特殊能力')} aria-label={tx(`Special Abilities: ${c.abilities}`, `特殊能力：${c.abilities}`)} onclick={() => (explain = 'abilities')}>★{c.abilities}</button>{/if}</span>
         </div>
       {/if}
     {:else}
@@ -205,10 +192,6 @@
   .chip { flex: none; min-height: 32px; padding: 0 12px; border-radius: 17px; border: 1.5px solid var(--line-2); background: #fff; color: var(--ink); font: 800 0.75rem var(--font); cursor: pointer; display: flex; align-items: center; gap: 5px; }
   .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .wallet { gap: 6px; }
-  .legend { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); margin-bottom: 4px; }
-  .lg-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .lg { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: 700 0.78rem var(--font); cursor: pointer; }
-  .lg:hover { border-color: var(--accent); }
   .lg-star { padding: 2px 6px; border-radius: 6px; background: #3559a8; color: #fff; font: 900 0.78rem var(--font); }
   .lg-star.big { font-size: 1.4rem; padding: 4px 10px; }
   .lg-head { display: flex; align-items: center; gap: 10px; }
@@ -218,7 +201,12 @@
   .tick.on { color: var(--c); box-shadow: inset 0 0 0 2px #fff; }
   .tick:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
   .card-head { position: relative; }
-  .card-head > :not(.open):not(.tick) { pointer-events: none; }
+  .card-head > :not(.open):not(.tick):not(.ics) { pointer-events: none; }
+  .ics { position: relative; z-index: 1; }
+  .ic { display: grid; padding: 0; border: 0; background: none; cursor: pointer; }
+  button.star { border: 0; cursor: pointer; }
+  button.m { border: 0; cursor: pointer; color: inherit; font: inherit; }
+  .m .i { margin-left: 2px; font-size: 0.75em; color: var(--muted); }
   .open { position: absolute; inset: 0; border: 0; background: none; border-radius: inherit; cursor: pointer; }
   .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
   .nm { flex: 1; min-width: 0; font: 800 0.82rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }

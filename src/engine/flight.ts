@@ -77,14 +77,28 @@ export function idealAltitude(s: FlightState): number {
 
 export type Patch = Partial<FlightState>;
 
-/** Move along the approach. Returns the patch, or a message if the move is blocked. */
+/** What would go wrong if you advanced now: the first screen you leave that has traffic, or the Airport. */
+export function advanceBreach(s: FlightState, windOn: boolean): 'collision' | 'overshoot' | null {
+  const n = moves(s, windOn), last = s.traffic.length - 1;
+  for (let k = 0; k < n; k++) {
+    if (s.pos + k >= last) return 'overshoot';
+    if (s.traffic[s.pos + k]) return 'collision';
+  }
+  return null;
+}
+
+/**
+ * Advance the Approach Track one space at a time (Rulebook p.6). Before each step the
+ * Current Position screen must be clear of Airplane tokens (else Collision) and must not
+ * be the Airport (else Overshoot). Planes on the spaces ahead are fine: they only matter
+ * once they are on your Current Position. Returns the patch, or a message if blocked.
+ */
 export function fly(s: FlightState, windOn: boolean): Patch {
   const n = moves(s, windOn);
   if (n === 0) return { msg: 'HOLD · NO MOVE' };
-  for (let k = 1; k <= n; k++) {
-    if (s.pos + k > s.traffic.length - 1) return { msg: 'OVERSHOOT' };
-    if (s.traffic[s.pos + k]) return { msg: 'COLLISION · CLEAR TRAFFIC FIRST' };
-  }
+  const b = advanceBreach(s, windOn);
+  if (b === 'overshoot') return { msg: 'OVERSHOOT' };
+  if (b === 'collision') return { msg: 'COLLISION · CLEAR TRAFFIC FIRST' };
   if (turnBreach(s, windOn) >= 0) return { msg: 'TURN · AXIS NOT PERMITTED' };
   return { pos: s.pos + n, msg: null };
 }
@@ -146,12 +160,14 @@ export function annunciate(s: FlightState, windOn: boolean): Annunciation {
     : s.fuel === 0 ? 'OUT OF FUEL'
     : turnBreach(s, windOn) >= 0 ? 'TURN · AXIS NOT PERMITTED'
     : Math.abs(s.axis) === 2 ? 'BANK ANGLE'
+    : advanceBreach(s, windOn) === 'collision' ? 'TRAFFIC · CLEAR BEFORE ADVANCING'
+    : advanceBreach(s, windOn) === 'overshoot' ? 'OVERSHOOT RISK · SLOW DOWN'
     : (s.traffic[s.pos + 1] ?? 0) > 0 && moves(s, windOn) > 0 ? 'TRAFFIC NEXT SPACE'
     : altitude(s) > idealAltitude(s) + 500 ? 'ABOVE PROFILE'
     : lastRound(s) ? 'FINAL APPROACH'
     : 'APPROACH NORMAL');
   const level = /CRASH|COLLISION|OVERSHOOT|OUT OF FUEL|NOT PERMITTED/.test(text) ? 'warning'
-    : /BANK|TRAFFIC NEXT|ABOVE|FINAL|HOLD|SEATBELT|LOW FUEL/.test(text) ? 'caution' : 'normal';
+    : /BANK|TRAFFIC|ABOVE|FINAL|HOLD|SEATBELT|LOW FUEL|RISK/.test(text) ? 'caution' : 'normal';
   return { text, level };
 }
 

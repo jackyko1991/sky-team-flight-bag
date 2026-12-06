@@ -101,12 +101,13 @@
   const CALLS = ['SKY', 'TMA', 'ORC', 'BLU'];
   const tgts = $derived.by(() => {
     const out: { key: string; x: number; y: number; c: string; lx: number; call: string; sub: string; index: number }[] = [];
-    for (let k = 1; k <= Math.min(s.range, togo); k++) {
+    // k = 0: Airplane tokens on the Current Position screen (a collision if you advance).
+    for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const n = s.traffic[s.pos + k] ?? 0;
       for (let m = 0; m < n; m++) {
         // Diamonds run right from the centreline (the left side holds Turn tabs); one label per space, after the last.
-        const x = m * 22, y = -k * RING, near = k === 1, last = m === n - 1;
-        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10, call: last && RING >= 26 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (near ? 'NEXT' : k + ' SP') + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
+        const x = k === 0 ? 24 + m * 22 : m * 22, y = -k * RING, near = k <= 1, last = m === n - 1;
+        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10, call: last && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (k === 0 ? 'ON POS' : near ? 'NEXT' : k + ' SP') + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
       }
     }
     return out;
@@ -156,8 +157,20 @@
   function endClick(): void { if (!settings.holdToEnd) act(endRound(s)); }
 
   let trackOpen = $state(false);
-  let markersOpen = $state(false);
-  const MARKERS = $derived<['blue' | 'orange', string, string][]>([['blue', tx('Blue marker', '藍色標記'), '#2e5bd8'], ['orange', tx('Orange marker', '橙色標記'), '#f08a24']]);
+  /** Engine dice picker: which die (or both, from the speed tape). */
+  let diePick = $state<null | 'engB' | 'engO' | 'both'>(null);
+  function pickDie(k: 'engB' | 'engO', v: number): void {
+    act({ [k]: v, msg: null }, click);
+    if (diePick !== 'both') diePick = null;
+  }
+  /** Aerodynamics markers: − / + on each engine gauge. Blue never passes orange. */
+  function nudgeMarker(k: 'blue' | 'orange', d: number): void {
+    const v = Math.max(2, Math.min(18, s[k] + d));
+    if (k === 'blue' ? v > s.orange : v < s.blue) return;
+    act({ [k]: v, msg: null }, click);
+  }
+  /** Pips for a die face on a 3×3 grid (index 0 … 8). */
+  const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 </script>
 
 <svelte:window bind:innerWidth={vw} bind:innerHeight={vh} />
@@ -221,8 +234,8 @@
           <rect x="187" y="138" width="8" height="8" fill="#000" stroke="#f6c343" stroke-width="2" />
           <text x="191" y="226" fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}{#if turn}<tspan fill={turn.includes(s.axis) ? TURN_OK : TURN_NO}> · TURN {turn.includes(s.axis) ? 'OK' : '✕'}</tspan>{/if}</text>
 
-          <!-- speed tape (tap to set the blue/orange markers) -->
-          <g role="button" tabindex="0" aria-label={tx('Aerodynamics markers', '空氣動力標記')} onclick={() => (markersOpen = true)} onkeydown={(e) => e.key === 'Enter' && (markersOpen = true)} style="cursor: pointer">
+          <!-- speed tape (tap to enter the engine dice) -->
+          <g role="button" tabindex="0" aria-label={tx('Enter engine dice', '輸入引擎骰')} onclick={() => (diePick = 'both')} onkeydown={(e) => e.key === 'Enter' && (diePick = 'both')} style="cursor: pointer">
             <rect x="14" y="56" width="62" height="190" fill="#4b5560" />
             <g clip-path="url(#spdclip)">
               <rect x="68" y={sY(s.blue - 0.5)} width="8" height="400" fill="#cfd8e0" />
@@ -357,15 +370,19 @@
     <div class="strip">
       <button class="key" onclick={() => act(setAxis(s, -1), click)} aria-label={tx('Axis left', 'Axis 向左')}>◀ AXIS</button>
       <button class="key" onclick={() => act(setAxis(s, 1), click)} aria-label={tx('Axis right', 'Axis 向右')}>AXIS ▶</button>
-      <div class="stepper b" role="group" aria-label={tx('Blue engine die', '藍色引擎骰')}>
-        <button class="key k" onclick={() => act({ engB: Math.max(1, s.engB - 1), msg: null })} aria-label={tx('Blue engine die down', '藍骰減')}>−</button>
-        <span><b>ENG B</b><i>{s.engB}</i></span>
-        <button class="key k" onclick={() => act({ engB: Math.min(6, s.engB + 1), msg: null })} aria-label={tx('Blue engine die up', '藍骰加')}>+</button>
+      <div class="stepper b" role="group" aria-label={tx('Blue engine die and blue Aerodynamics marker', '藍色引擎骰與藍色空氣動力標記')}>
+        <button class="key k mk-btn" onclick={() => nudgeMarker('blue', -1)} aria-label={tx('Blue Aerodynamics marker down', '藍色空氣動力標記減')}>−</button>
+        <button class="die-btn" onclick={() => (diePick = 'engB')} aria-label={tx(`Blue engine die ${s.engB}. Tap to change`, `藍色引擎骰 ${s.engB}。點一下更改`)}>
+          <b>ENG B</b><i>{s.engB}</i><small>MKR {s.blue}</small>
+        </button>
+        <button class="key k mk-btn" onclick={() => nudgeMarker('blue', 1)} aria-label={tx('Blue Aerodynamics marker up', '藍色空氣動力標記加')}>+</button>
       </div>
-      <div class="stepper o" role="group" aria-label={tx('Orange engine die', '橙色引擎骰')}>
-        <button class="key k" onclick={() => act({ engO: Math.max(1, s.engO - 1), msg: null })} aria-label={tx('Orange engine die down', '橙骰減')}>−</button>
-        <span><b>ENG O</b><i>{s.engO}</i></span>
-        <button class="key k" onclick={() => act({ engO: Math.min(6, s.engO + 1), msg: null })} aria-label={tx('Orange engine die up', '橙骰加')}>+</button>
+      <div class="stepper o" role="group" aria-label={tx('Orange engine die and orange Aerodynamics marker', '橙色引擎骰與橙色空氣動力標記')}>
+        <button class="key k mk-btn" onclick={() => nudgeMarker('orange', -1)} aria-label={tx('Orange Aerodynamics marker down', '橙色空氣動力標記減')}>−</button>
+        <button class="die-btn" onclick={() => (diePick = 'engO')} aria-label={tx(`Orange engine die ${s.engO}. Tap to change`, `橙色引擎骰 ${s.engO}。點一下更改`)}>
+          <b>ENG O</b><i>{s.engO}</i><small>MKR {s.orange}</small>
+        </button>
+        <button class="key k mk-btn" onclick={() => nudgeMarker('orange', 1)} aria-label={tx('Orange Aerodynamics marker up', '橙色空氣動力標記加')}>+</button>
       </div>
       <button class="key belt" class:lit={beltOn && s.belt} class:off={!beltOn} onclick={belt} aria-pressed={beltOn && s.belt} aria-disabled={!beltOn}
         aria-label={!beltOn ? tx('Seatbelt sign: module not in this flight', '安全帶燈號：本航班沒有此模組') : s.belt ? tx('Seatbelt sign on', '安全帶燈號開') : tx('Seatbelt sign off', '安全帶燈號關')}>
@@ -409,21 +426,24 @@
   </div>
 </Sheet>
 
-<Sheet open={markersOpen} onclose={() => (markersOpen = false)} label={tx('Aerodynamics markers', '空氣動力標記')}>
-  <h2 class="title">{tx('SPEED MARKERS', '速度標記')}</h2>
-  <p class="small muted">{tx('Set them where the blue and orange airplane markers sit on your board. Below blue: no move. Up to orange: 1 space. Above: 2 spaces.', '設定成實體板上藍色與橙色飛機標記的位置。低於藍色：不前進；到橙色：1 格；高於橙色：2 格。')}</p>
-  <div class="list">
-    {#each MARKERS as [k, name, c] (k)}
-      <div class="mk">
-        <span class="dot" style="background: {c}"></span><b>{name}</b>
-        <div class="seg mini">
-          <button onclick={() => apply({ [k]: Math.max(2, s[k] - 1) })} aria-label="−">−</button>
-          <span class="mono">{s[k]}</span>
-          <button onclick={() => apply({ [k]: Math.min(18, s[k] + 1) })} aria-label="+">+</button>
+<Sheet open={diePick !== null} onclose={() => (diePick = null)} label={tx('Engine dice', '引擎骰')}>
+  <h2 class="title">{tx('ENGINE DICE', '引擎骰')}</h2>
+  {#each [['engB', 'b', tx('Blue engine die', '藍色引擎骰')], ['engO', 'o', tx('Orange engine die', '橙色引擎骰')]] as [k, c, name] (k)}
+    {#if diePick === 'both' || diePick === k}
+      <div class="dp">
+        <span class="small muted">{name}</span>
+        <div class="faces" role="group" aria-label={name}>
+          {#each [1, 2, 3, 4, 5, 6] as v (v)}
+            <button class="face {c}" aria-pressed={s[k as 'engB' | 'engO'] === v} aria-label={String(v)} onclick={() => pickDie(k as 'engB' | 'engO', v)}>
+              <svg viewBox="0 0 30 30" width="34" height="34" aria-hidden="true">{#each PIPS[v] as p (p)}<circle cx={7 + (p % 3) * 8} cy={7 + Math.floor(p / 3) * 8} r="2.6" fill="currentColor" />{/each}</svg>
+            </button>
+          {/each}
         </div>
       </div>
-    {/each}
-  </div>
+    {/if}
+  {/each}
+  <p class="small muted">{tx('Speed = blue + orange', '速度 = 藍 + 橙')}{windOn ? tx(' + wind', ' + 風') : ''} = <b>{spd}</b> · {tx('Aerodynamics markers', '空氣動力標記')} {s.blue}–{s.orange}: {[tx('no move', '不前進'), tx('1 space', '1 格'), tx('2 spaces', '2 格')][mv]}</p>
+  {#if diePick === 'both'}<button class="btn btn-primary" onclick={() => (diePick = null)}>{tx('Done', '完成')}</button>{/if}
 </Sheet>
 
 <style>
@@ -468,6 +488,20 @@
   .stepper.b b { color: #5b8cff; }
   .stepper.o { background: #3a2412; box-shadow: inset 0 0 0 1.5px #f08a24; }
   .stepper.o b { color: #f08a24; }
+  .die-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 34px; min-width: 44px; padding: 0 4px; border: 0; border-radius: 6px; background: #0006; color: #fff; cursor: pointer; line-height: 1; gap: 1px; overflow: hidden; }
+  .die-btn b { font: 700 7px var(--cockpit); letter-spacing: 0.06em; }
+  .die-btn i { font: 700 15px/1 var(--mono); font-style: normal; }
+  .die-btn small { font: 700 7px/1 var(--cockpit); letter-spacing: 0.04em; opacity: 0.9; }
+  .stepper.b .mk-btn { color: #9fbcff; }
+  .stepper.o .mk-btn { color: #ffbf80; }
+  .stepper.b small { color: #9fbcff; }
+  .stepper.o small { color: #ffbf80; }
+  .dp { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 340px; }
+  .face { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid transparent; border-radius: 10px; cursor: pointer; color: #fff; }
+  .face.b { background: #2e5bd8; }
+  .face.o { background: #f08a24; }
+  .face[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 3px #fff inset; }
   .stepper.t { background: #1a1f25; box-shadow: inset 0 0 0 1.5px #9aa6b2; }
   .stepper.t b { color: #cfd8e0; }
   .stepper.t.due { box-shadow: inset 0 0 0 1.5px #f6c343, 0 0 8px #f6c34366; }
@@ -495,7 +529,4 @@
   .mini { align-items: center; padding: 2px; }
   .mini button { width: 30px; min-height: 30px; }
   .mini span { min-width: 22px; text-align: center; font-size: 0.85rem; }
-  .mk { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-  .mk b { flex: 1; }
-  .dot { width: 14px; height: 14px; border-radius: 7px; }
 </style>
