@@ -191,7 +191,8 @@
   const dice = $derived.by(() => {
     const out: { key: string; x: number; y: number }[] = [];
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
-      const n = s.trafficDice[s.pos + k] ?? 0;
+      // On the current space, icons already rolled with ADD this round are spent: show only those left.
+      const n = k === 0 ? trafficToRoll(s) : (s.trafficDice[s.pos + k] ?? 0);
       const x0 = -24;
       for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, ...(k === 0 ? { x: x0 - m * 13, y: 0 } : iconAt(k, m)) });
     }
