@@ -36,6 +36,15 @@ $effect.root(() => {
   });
 });
 
+// Other tabs or windows of this browser (e.g. the panel in one window, Kerosene in another) follow each change at once.
+// Separate devices share only the room code, not live state: there is no server.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY || !e.newValue) return;
+    Object.assign(flight, load());
+  });
+}
+
 /** Room-code mode, from the card's box: no card means a Clear Skies custom route. */
 export function modeOf(card: Card | null | undefined): Mode {
   if (!card || card.box === 'cs') return 'cs';
