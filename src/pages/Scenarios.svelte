@@ -107,7 +107,7 @@
             {#if c.box === 'rtp'}<span class="rtp">{tx(`Revisits ${c.code} from the Sky Team box: use its base approach track.`, `重訪 Sky Team 盒內的 ${c.code}：使用基本遊戲的進場軌。`)}</span>{/if}
             <p>{c.blurb}</p>
             <div class="mods">
-              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true">ⓘ</span></button>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
+              {#each c.modules as k (k)}<button class="m" title={lt(moduleById(k)?.short)} onclick={() => (explain = k)}><img src={iconOf(k)} alt="" width="22" height="22" />{lt(moduleById(k)?.name)}<span class="i" aria-hidden="true"><svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="10" cy="6" r="1.3" fill="currentColor" /><rect x="9.1" y="8.6" width="1.8" height="6.4" rx="0.9" fill="currentColor" /></svg></span></button>{:else}<span class="small muted">{tx('No modules', '無模組')}</span>{/each}
             </div>
             {#if c.setup?.length}
               <div class="setup"><span class="meta">{tx('Additional setup', '額外設置')}</span>
@@ -206,7 +206,7 @@
   .ic { display: grid; padding: 0; border: 0; background: none; cursor: pointer; }
   button.star { border: 0; cursor: pointer; }
   button.m { border: 0; cursor: pointer; color: inherit; font: inherit; }
-  .m .i { margin-left: 2px; font-size: 0.75em; color: var(--muted); }
+  .m .i { margin-left: 2px; font-size: 1.1em; color: var(--muted); display: inline-grid; place-items: center; }
   .open { position: absolute; inset: 0; border: 0; background: none; border-radius: inherit; cursor: pointer; }
   .code { font: 900 1.25rem/1 var(--font); white-space: nowrap; }
   .nm { flex: 1; min-width: 0; font: 800 0.82rem var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
