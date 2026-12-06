@@ -55,7 +55,7 @@
       <span>{tx('All boxes', '全部盒裝與變體')}</span>
     </a>
     {#each BOXES as b (b.key)}
-      <a href={href(`box/${b.key}`)} class="item sub" class:on={here === 'box' && route.parts[1] === b.key}>
+      <a href={href(`box/${b.key}`)} class="item sub" class:soon={!b.ready} class:on={here === 'box' && route.parts[1] === b.key}>
         <img class="bx" src={iconOf(b.icon)} alt="" width="22" height="22" style="box-shadow: 0 0 0 2px {b.art.match(/#[0-9a-f]{6}/g)?.[1]}" />
         <span>{lt(b.name)}</span>
         {#if !b.ready}<span class="soonb">{tx('SOON', '即將')}</span>{/if}
@@ -108,6 +108,10 @@
   .bx { flex: none; border-radius: 6px; }
   .roomitem { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
   .rc { white-space: nowrap; font-family: var(--mono); font-size: 0.95rem; letter-spacing: 0.04em; }
+  /* Boxes not playable yet: greyed, still openable for their rules and files. */
+  .item.soon { color: var(--muted); }
+  .item.soon .bx { filter: grayscale(1); opacity: 0.55; }
+  .item.soon .kind { color: var(--faint); }
   .kind { flex: none; min-width: 3.4em; text-align: right; font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .kind.official { color: var(--accent); }
   .kind.fan { color: #1a8ab0; }

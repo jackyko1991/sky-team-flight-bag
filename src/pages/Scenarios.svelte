@@ -45,7 +45,7 @@
   const list = $derived(CARDS.filter((c) => (catalog.box === 'all' || c.box === catalog.box) && (catalog.diff === 'all' || c.difficulty === catalog.diff) && matches(c, catalog.q) && (catalog.status === 'all' || (catalog.status === 'done') === progress.done.includes(c.id))));
   const open = $derived(list.find((c) => c.id === catalog.openId) ?? list[0]);
 
-  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['promo', ['Print & Play', '列印遊玩']], ['turbulence', ['Turbulence', '亂流']], ['cs', ['CS', 'CS']]];
+  const BOXES: ['all' | Box, [string, string]][] = [['all', ['All', '全部']], ['base', ['Base', '基本']], ['rtp', ['Ready to Play', 'Ready to Play']], ['promo', ['Print & Play', 'Print & Play']], ['turbulence', ['Turbulence', '亂流']], ['cs', ['CS', 'CS']]];
   const DIFFS: ('all' | Difficulty)[] = ['all', 'green', 'yellow', 'red', 'black'];
 
   function exportData(c: Card): unknown {

@@ -66,7 +66,7 @@ export const BOXES: BoxDef[] = [
       ] },
     ] },
   { key: 'rtp', kind: 'official', name: t('Ready to Play', 'Ready to Play'), sub: t('Revisit the base-box airports', '重訪基本遊戲的機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
-    art: 'linear-gradient(160deg, #a8e0b0, #3f9f5a 55%, #1d5a2e)', ready: true, groups: [],
+    art: 'linear-gradient(160deg, #a8e0b0, #3f9f5a 55%, #1d5a2e)', ready: false, groups: [],
     scenarios: [{ box: 'rtp', name: t('Ready to Play', 'Ready to Play') }],
     rules: [
       { title: t('How it works', '玩法'), items: [
@@ -79,9 +79,9 @@ export const BOXES: BoxDef[] = [
       ] },
       PRINT_TIPS,
     ] },
-  { key: 'pnp', kind: 'official', name: t('Print & Play', '列印遊玩'), sub: t('Promo scenarios and extra airports', '推廣情境與額外機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
-    art: 'linear-gradient(160deg, #f5b8c8, #c8506e 55%, #6e1f36)', ready: true, groups: [],
-    scenarios: [{ box: 'promo', name: t('Print & Play', '列印遊玩') }],
+  { key: 'pnp', kind: 'official', name: t('Print & Play', 'Print & Play'), sub: t('Promo scenarios and extra airports', '推廣情境與額外機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
+    art: 'linear-gradient(160deg, #f5b8c8, #c8506e 55%, #6e1f36)', ready: false, groups: [],
+    scenarios: [{ box: 'promo', name: t('Print & Play', 'Print & Play') }],
     rules: [
       { title: t('File to print', '列印檔案'), items: [
         link(PP, t('Print & Play PDF', 'Print & Play PDF'), t('14 pages · promotional scenarios and extra airports', '14 頁 · 推廣情境與額外機場')),
