@@ -48,7 +48,8 @@
           <span class="covered"><img src={iconOf('leak')} alt="" width="28" height="28" /><b>{tx('NO DIE', '不可放')}</b></span>
         {:else if die === null || die === 0}
           <span class="mono minus">−6</span>
-          <img src={iconOf('kerosene')} alt="" width="30" height="30" />
+          <!-- Just the fuel truck, drawn straight on the slot (no icon tile). -->
+          <svg class="truck" width="40" height="30" viewBox="2 7 21 13" aria-hidden="true"><rect x="2.5" y="8" width="11" height="7" rx="3.5" fill="#fff" /><path fill="#fff" d="M14.5 10h3.5l3 3v3h-6.5z" /><rect x="2.5" y="15" width="18.5" height="1.6" fill="#fff" /><circle cx="6.5" cy="18" r="1.8" fill="#fff" /><circle cx="17" cy="18" r="1.8" fill="#fff" /></svg>
         {:else}
           <span class="die mono">{die}</span>
         {/if}
