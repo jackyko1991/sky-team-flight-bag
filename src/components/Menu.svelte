@@ -4,6 +4,7 @@
   import { install, installAvailable, promptInstall } from '../app/install.svelte';
   import { moduleById, iconOf } from '../data/modules';
   import { BOXES } from '../data/boxes';
+  import { formatRoom } from '../engine/room';
   import { lt, tx } from '../i18n/i18n.svelte';
 
   const here = $derived(route.parts[0] ?? '');
@@ -34,6 +35,14 @@
       <span>{tx('Flight panel', '飛行儀表')}</span>
       {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
     </a>
+    {#if flight.code}
+      <!-- The current room: tap for the QR code so others can join. -->
+      <a href={href('boarding')} class="room" class:on={here === 'boarding'} aria-label={tx(`Room code ${formatRoom(flight.code)}, show QR to join`, `房間代碼 ${formatRoom(flight.code)}，顯示加入 QR 碼`)}>
+        <span class="rl">{tx('ROOM', '房間')}</span>
+        <span class="rc mono">{formatRoom(flight.code)}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" /></svg>
+      </a>
+    {/if}
     {#each panels as m (m!.id)}
       <a href={href(m!.page!)} class="item sub" class:on={here === m!.page}>
         <img src={iconOf(m!.id)} alt="" width="22" height="22" />
@@ -41,8 +50,12 @@
       </a>
     {/each}
     <span class="eyebrow">{tx('Boxes', '盒裝與變體')}</span>
+    <a href={href('box')} class="item" class:on={here === 'box' && !route.parts[1]}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M4 7.5l8 4.5 8-4.5M12 12v9" /></svg>
+      <span>{tx('All boxes', '全部盒裝與變體')}</span>
+    </a>
     {#each BOXES as b (b.key)}
-      <a href={href(`box/${b.key}`)} class="item" class:on={here === 'box' && route.parts[1] === b.key}>
+      <a href={href(`box/${b.key}`)} class="item sub" class:on={here === 'box' && route.parts[1] === b.key}>
         <img class="bx" src={iconOf(b.icon)} alt="" width="22" height="22" style="box-shadow: 0 0 0 2px {b.art.match(/#[0-9a-f]{6}/g)?.[1]}" />
         <span>{lt(b.name)}</span>
         {#if !b.ready}<span class="soonb">{tx('SOON', '即將')}</span>{/if}
@@ -98,6 +111,10 @@
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
   .item.on .tag { color: #9fb0c0; }
   .bx { flex: none; border-radius: 6px; }
+  .room { display: flex; align-items: center; gap: 10px; margin: 2px 2px 4px 14px; padding: 8px 12px; border-radius: 12px; background: #26313c; color: #9fb0c0; text-decoration: none; }
+  .room.on { box-shadow: 0 0 0 2px #f6c343; }
+  .rl { font: 800 0.66rem/1 var(--font); letter-spacing: 0.12em; }
+  .rc { flex: 1; white-space: nowrap; font: 700 0.9rem/1 var(--mono); color: #f6c343; letter-spacing: 0.06em; }
   .soonb { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--paper-2); color: var(--muted); font: 800 0.6rem var(--font); letter-spacing: 0.08em; }
   .foot { border-top: 1px solid var(--line); padding: 10px 10px calc(14px + var(--safe-b)); display: flex; flex-direction: column; gap: 6px; }
   .install { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: 800 0.9rem var(--font); cursor: pointer; text-align: left; }

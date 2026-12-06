@@ -136,21 +136,21 @@
   .nm { font: 800 1.15rem var(--font); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: #0e2550; box-shadow: inset 0 0 0 1.5px var(--c); }
-  .stats b { font: 800 0.62rem var(--font); letter-spacing: 0.1em; color: var(--c); }
+  .stats b { font: 800 0.62rem/1.3 var(--font); letter-spacing: 0.1em; color: var(--c); }
   .stats i { font: 700 1.45rem/1.1 var(--mono); font-style: normal; }
   .stats small { font-size: 0.8rem; color: #39c8f0; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .foot2 { align-items: flex-end; }
-  .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: #39c8f0; color: #0b1a3a; font: 800 0.72rem var(--font); letter-spacing: 0.1em; }
+  .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: #39c8f0; color: #0b1a3a; font: 800 0.72rem/1.3 var(--font); letter-spacing: 0.1em; }
   .log { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .logrow { display: flex; align-items: baseline; justify-content: space-between; text-decoration: none; color: inherit; }
-  .lognum { font: 700 0.8rem var(--font); color: var(--muted); }
+  .lognum { font: 700 0.8rem/1.3 var(--font); color: var(--muted); }
   .lognum b { font-size: 1.05rem; color: var(--ink); }
   .bar { height: 8px; border-radius: 4px; background: #efe9da; overflow: hidden; }
   .bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4fa83a, #9bc53d); }
   .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
-  .tools a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 12px; background: #f6f2e7; color: var(--ink); text-decoration: none; font: 700 0.74rem var(--font); }
-  .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #3a4652; font: 700 0.72rem var(--font); }
+  .tools a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 12px; background: #f6f2e7; color: var(--ink); text-decoration: none; font: 700 0.74rem/1.3 var(--font); }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #3a4652; font: 700 0.72rem/1.3 var(--font); }
   .chip img { border-radius: 4px; }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
