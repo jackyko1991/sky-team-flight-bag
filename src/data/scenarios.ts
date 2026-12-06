@@ -15,6 +15,8 @@ export interface Card {
   altitudeTrack?: string;
   /** ADDITIONAL SETUP on the card. */
   setup?: SetupStep[];
+  /** Approach Track ref of the landing leg ("base/TGU-red@1"). */
+  track?: string;
   blurb: string;
   ref: string;
   /** Clear Skies routes. */
@@ -41,6 +43,7 @@ const official: Card[] = Object.values(files)
     modules: s.modules.map((m) => m.split('@')[0] as string),
     altitudeTrack: s.altitudeTrack,
     setup: s.setup,
+    track: s.legs.find((l) => l.phase === 'landing')?.track,
     blurb: s.blurb.en,
     ref: s.rulesRef.page,
   }))

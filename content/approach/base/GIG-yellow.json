@@ -1,0 +1,19 @@
+{
+  "kind": "approach",
+  "id": "base/GIG-yellow",
+  "version": 1,
+  "code": "GIG",
+  "name": {
+    "en": "Galeão"
+  },
+  "difficulty": "yellow",
+  "spaces": [
+    { "trafficIcons": 2 },
+    {},
+    { "airplanes": 2 },
+    { "airplanes": 1, "trafficIcons": 1 },
+    { "airplanes": 2, "trafficIcons": 1 },
+    { "airplanes": 3 },
+    { "airplanes": 1 }
+  ]
+}

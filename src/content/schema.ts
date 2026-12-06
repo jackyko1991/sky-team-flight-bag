@@ -39,3 +39,29 @@ export const Scenario = z.object({
   rulesRef: z.object({ doc: z.string(), page: z.string() }),
 });
 export type Scenario = z.infer<typeof Scenario>;
+
+/** Axis positions on a Turn tab, left to right: -2 … +2 (negative = toward the Pilot, left). */
+const AxisPos = z.number().int().min(-2).max(2);
+
+/** One screen of an Approach Track. */
+export const ApproachSpace = z.object({
+  /** Airplane tokens placed on this space at setup. */
+  airplanes: z.number().int().min(1).max(4).optional(),
+  /** Traffic icons: roll the Traffic die this many times at the start of a round spent here. */
+  trafficIcons: z.number().int().min(1).max(4).optional(),
+  /** Turn tab: the permitted Axis positions when you advance from this space. */
+  turn: z.array(AxisPos).min(1).max(4).optional(),
+}).strict();
+export type ApproachSpace = z.infer<typeof ApproachSpace>;
+
+/** One Approach Track tile (see content/approach/README.md). spaces[0] is the starting space, the last is the Airport. */
+export const Approach = z.object({
+  kind: z.literal('approach'),
+  id: z.string().regex(/^(base|turbulence|promo)\/[A-Z]{3,4}-(green|yellow|red|black)$/),
+  version: z.number().int().min(1),
+  code: z.string().regex(/^[A-Z]{3,4}$/),
+  name: Text,
+  difficulty: z.enum(['green', 'yellow', 'red', 'black']),
+  spaces: z.array(ApproachSpace).min(2),
+});
+export type Approach = z.infer<typeof Approach>;

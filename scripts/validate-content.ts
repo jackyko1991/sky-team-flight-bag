@@ -5,7 +5,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Scenario } from '../src/content/schema';
+import { Approach, Scenario } from '../src/content/schema';
 import { MODULES } from '../src/data/modules';
 
 const root = join(import.meta.dirname, '..');
@@ -13,6 +13,27 @@ const dir = join(root, 'content', 'scenarios');
 const errors: string[] = [];
 const ids = new Set<string>();
 let count = 0;
+
+// Approach Tracks first, so cards can be checked against them.
+const tracks = new Set<string>();
+const adir = join(root, 'content', 'approach');
+for (const box of readdirSync(adir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+  for (const file of readdirSync(join(adir, box.name)).filter((f) => f.endsWith('.json'))) {
+    const path = `content/approach/${box.name}/${file}`;
+    let data: unknown;
+    try { data = JSON.parse(readFileSync(join(root, path), 'utf8')); } catch (e) { errors.push(`${path}: invalid JSON (${(e as Error).message})`); continue; }
+    const res = Approach.safeParse(data);
+    if (!res.success) { for (const issue of res.error.issues) errors.push(`${path}: ${issue.path.join('.')} ${issue.message}`); continue; }
+    const a = res.data;
+    if (`${box.name}/${file.replace(/.json$/, '')}` !== a.id) errors.push(`${path}: id ${a.id} does not match the file path`);
+    if (tracks.has(a.id)) errors.push(`${path}: duplicate id ${a.id}`);
+    tracks.add(a.id);
+    a.spaces.forEach((sp, i) => {
+      if (sp.turn && new Set(sp.turn).size !== sp.turn.length) errors.push(`${path}: space ${i + 1} turn repeats a position`);
+      if (sp.turn && i === a.spaces.length - 1) errors.push(`${path}: the Airport cannot have a Turn tab`);
+    });
+  }
+}
 
 for (const box of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
   for (const file of readdirSync(join(dir, box.name)).filter((f) => f.endsWith('.json'))) {
@@ -34,6 +55,11 @@ for (const box of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDi
     if (ids.has(s.id)) errors.push(`${path}: duplicate id ${s.id}`);
     ids.add(s.id);
     if (`${box.name}/${file.replace(/\.json$/, '')}`.toLowerCase() !== s.id.toLowerCase()) errors.push(`${path}: id ${s.id} does not match the file path`);
+    // A track ref with a colour ("base/TGU-red@1") must name a track file; colourless refs are not transcribed yet.
+    for (const leg of s.legs) {
+      const id = leg.track?.split('@')[0];
+      if (id && /-(green|yellow|red|black)$/.test(id) && !tracks.has(id)) errors.push(`${path}: track ${id} has no file in content/approach`);
+    }
     for (const ref of s.modules) {
       const [id, ver] = ref.split('@');
       const m = MODULES.find((x) => x.id === id);
@@ -48,4 +74,4 @@ if (errors.length) {
   console.error(`\n${errors.length} problem(s) in content.`);
   process.exit(1);
 }
-console.log(`Content OK: ${count} scenario cards.`);
+console.log(`Content OK: ${count} scenario cards, ${tracks.size} approach tracks.`);

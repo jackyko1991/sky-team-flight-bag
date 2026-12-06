@@ -2,6 +2,7 @@ import { newFlight, type FlightState, type Patch } from '../engine/flight';
 import { encodeRoom, type RoomData, type Setup } from '../engine/room';
 import { MODULES } from '../data/modules';
 import { AIRPORTS, CARDS, cardById, type Card } from '../data/scenarios';
+import { approachByRef } from '../data/approach';
 
 const KEY = 'fb.flight';
 const MAX_UNDO = 100;
@@ -69,9 +70,17 @@ export function startFlight(setup: Setup): string {
   const mods = activeModules(setup);
   flight.setup = setup;
   flight.code = code;
-  const s = newFlight({ startAlt: mods.includes('alt5000') ? 5000 : 6000 });
+  const card = cardOf(setup);
+  const track = approachByRef(card?.track);
+  const s = newFlight({ startAlt: mods.includes('alt5000') ? 5000 : 6000, spaces: track ? track.spaces.length - 1 : undefined });
+  // The card's Approach Track: Airplane tokens, Traffic icons and Turn tabs, space 1 = start.
+  if (track) {
+    s.traffic = track.spaces.map((sp) => sp.airplanes ?? 0);
+    s.trafficDice = track.spaces.map((sp) => sp.trafficIcons ?? 0);
+    s.turns = track.spaces.map((sp) => sp.turn ?? null);
+  }
   // The card's ADDITIONAL SETUP: planes on given spaces (space 1 = start), lower start altitude.
-  for (const step of cardOf(setup)?.setup ?? []) {
+  for (const step of card?.setup ?? []) {
     if (step.op === 'traffic') for (const n of step.spaces) if (n - 1 < s.traffic.length) s.traffic[n - 1] = (s.traffic[n - 1] ?? 0) + 1;
     if (step.op === 'startAltitude') s.startAlt = step.feet;
   }

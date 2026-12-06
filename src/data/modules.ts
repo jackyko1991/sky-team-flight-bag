@@ -27,7 +27,7 @@ export const MODULES: ModuleDef[] = [
     name: { en: 'Kerosene', 'zh-Hant': '燃油' },
     short: { en: 'Fuel from 20 down to empty', 'zh-Hant': '燃油由 20 用到 0' },
     long: { en: 'Track fuel from 20. Each round, spend the die you place on kerosene; with no die, lose 6. At 0 the flight is lost.', 'zh-Hant': '燃油由 20 開始。每回合扣除放在燃油格的骰子點數；沒放骰子就扣 6。歸零即失敗。' } },
-  { id: 'intern', group: 'official', version: 1, panel: true, boardFirst: true, ref: 'Flight log p.4',
+  { id: 'intern', group: 'official', version: 1, panel: false, ref: 'Flight log p.4',
     name: { en: 'Intern', 'zh-Hant': '實習生' },
     short: { en: 'Train every token before landing', 'zh-Hant': '降落前完成所有訓練' },
     long: { en: 'Train the intern by covering their tokens with dice before you land.', 'zh-Hant': '降落前用骰子蓋滿實習生的標記來完成訓練。' } },

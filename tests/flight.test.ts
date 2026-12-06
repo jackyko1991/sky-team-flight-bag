@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnWind, windValue } from '../src/engine/flight';
+import { rollTraffic, setTrackLength, trafficToRoll, altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, leakLoss, moves, newFlight, rounds, setAxis, spendKerosene, speed, turnBreach, turnWind, windValue, type FlightState } from '../src/engine/flight';
 
 describe('flight rules', () => {
   it('counts rounds and altitude from the start altitude', () => {
@@ -88,5 +88,38 @@ describe('flight rules', () => {
     const s = { ...newFlight({ spaces: 3 }), traffic: [0, 1, 0, 0] };
     expect(setTrackLength(s, 5).traffic).toEqual([0, 1, 0, 0, 0, 0]);
     expect(setTrackLength(s, 1).traffic).toEqual([0, 1]);
+  });
+});
+
+describe('Turns', () => {
+  // TGU red: space 2 permits -2/-1, space 3 permits -1/0.
+  const tgu = (): FlightState => ({ ...newFlight({ spaces: 4 }), traffic: [0, 0, 0, 0, 0], turns: [null, [-2, -1], [-1, 0], [-2, -1], null] });
+
+  it('blocks the advance when the Axis is not permitted on the Current Position screen', () => {
+    const s = { ...tgu(), pos: 1, axis: 0, engB: 3, engO: 3, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(1);
+    expect(fly(s, false).msg).toBe('TURN · AXIS NOT PERMITTED');
+    expect(annunciate(s, false).level).toBe('warning');
+  });
+
+  it('allows the advance in a permitted position', () => {
+    const s = { ...tgu(), pos: 1, axis: -1, engB: 3, engO: 3, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(-1);
+    expect(fly(s, false).pos).toBe(2);
+  });
+
+  it('checks both screens flown through when advancing 2', () => {
+    const s = { ...tgu(), pos: 1, axis: -2, engB: 6, engO: 6, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(2);
+  });
+
+  it('ignores Turns when the plane does not move', () => {
+    const s = { ...tgu(), pos: 1, axis: 2, engB: 1, engO: 1, blue: 5, orange: 9 };
+    expect(turnBreach(s, false)).toBe(-1);
+  });
+
+  it('keeps flights saved without turns working', () => {
+    const s = { ...newFlight(), turns: undefined };
+    expect(turnBreach(s, false)).toBe(-1);
   });
 });

@@ -8,7 +8,7 @@
   import { radioCleared, alarm, click } from '../app/sound';
   import {
     altitude, annunciate, clearTraffic, endRound, fly, idealAltitude, moves, rollTraffic, rounds,
-    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, windValue, lastRound,
+    RANGES, setAxis, setSpace, setTrackLength, speed, toGo, trafficToRoll, turnAt, windValue, lastRound,
   } from '../engine/flight';
   import { iconOf } from '../data/modules';
   import { tx } from '../i18n/i18n.svelte';
@@ -44,9 +44,23 @@
   const bank = $derived(s.axis * 15);
   const crash = $derived(Math.abs(s.axis) >= 3);
   const ladder = [-20, -10, 10, 20].map((p) => ({ y: 142 - p * 2.2, x1: 191 - (p % 20 ? 14 : 26), x2: 191 + (p % 20 ? 14 : 26), t: p % 20 ? '' : String(Math.abs(p)) }));
-  const bankTicks = [-45, -30, -15, 15, 30, 45].map((a) => {
+  /** Turn tab on the Current Position screen: permitted Axis positions, or null. */
+  const turn = $derived(turnAt(s, s.pos));
+  const TURN_OK = '#49d17d', TURN_NO = '#ff5a4f';
+  const bankTicks = $derived([-45, -30, -15, 15, 30, 45].map((a) => {
     const r0 = 82, r1 = Math.abs(a) === 45 ? 94 : 90, rad = (a * Math.PI) / 180;
-    return { x1: 191 + r0 * Math.sin(rad), y1: 142 - r0 * Math.cos(rad), x2: 191 + r1 * Math.sin(rad), y2: 142 - r1 * Math.cos(rad), c: Math.abs(a) === 45 ? '#ff5a4f' : Math.abs(a) === 30 ? '#f6c343' : '#fff' };
+    const p = a / 15, onTab = turn && Math.abs(p) <= 2;
+    const c = onTab ? (turn!.includes(p) ? TURN_OK : TURN_NO) : Math.abs(a) === 45 ? '#ff5a4f' : Math.abs(a) === 30 ? '#f6c343' : '#fff';
+    return { x1: 191 + r0 * Math.sin(rad), y1: 142 - r0 * Math.cos(rad), x2: 191 + r1 * Math.sin(rad), y2: 142 - r1 * Math.cos(rad), c, w: onTab ? 4 : 2 };
+  }));
+  /** Radar: a small Turn tab beside each screen that has one (k = spaces ahead, 0 = current). */
+  const turnTabs = $derived.by(() => {
+    const out: { k: number; x0: number; y: number; marks: { x: number; ok: boolean; mid: boolean }[] }[] = [];
+    for (let k = 0; k <= Math.min(s.range, togo); k++) {
+      const t = turnAt(s, s.pos + k);
+      if (t) { const x0 = k === 0 ? -68 : -52; out.push({ k, x0, y: k === 0 ? 0 : -k * RING, marks: [-2, -1, 0, 1, 2].map((p, i) => ({ x: x0 + 6 + i * 9, ok: t.includes(p), mid: p === 0 })) }); }
+    }
+    return out;
   });
   const axisTxt = $derived((s.axis > 0 ? 'R' : s.axis < 0 ? 'L' : '') + Math.abs(s.axis));
   const fma = $derived([
@@ -69,7 +83,8 @@
   const RING = $derived(RMAX / s.range);
   const rings = $derived(Array.from({ length: s.range }, (_, i) => i + 1).map((k) => {
     const [lx, ly] = pol(k * RING, -HALF);
-    return { d: arc(k * RING, -HALF, HALF), dash: k === s.range ? '' : '4 4', lx: lx - 2, ly: ly + 4, label: s.range > 4 && k % 2 ? '' : String(k) };
+    const hit = turnTabs.some((t) => lx - 2 > t.x0 && lx - 10 < t.x0 + 48 && ly + 4 > t.y - 8 && ly - 4 < t.y + 8);
+    return { d: arc(k * RING, -HALF, HALF), dash: k === s.range ? '' : '4 4', lx: lx - 2, ly: ly + 4, label: hit || (s.range > 4 && k % 2) ? '' : String(k) };
   }));
   const rose = (() => {
     const out: { x1: number; y1: number; x2: number; y2: number; tx: number; ty: number; w: number; t: string; fs: number }[] = [];
@@ -89,8 +104,9 @@
     for (let k = 1; k <= Math.min(s.range, togo); k++) {
       const n = s.traffic[s.pos + k] ?? 0;
       for (let m = 0; m < n; m++) {
-        const x = (m - (n - 1) / 2) * 64, y = -k * RING, near = k === 1;
-        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: n > 1 && m === 0 ? x - 44 : x + 10, call: (CALLS[(k + m) % 4] as string) + (10 + k * 7 + m), sub: near ? 'NEXT' : k + ' SP', index: s.pos + k });
+        // Diamonds run right from the centreline (the left side holds Turn tabs); one label per space, after the last.
+        const x = m * 22, y = -k * RING, near = k === 1, last = m === n - 1;
+        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10, call: last && RING >= 26 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (near ? 'NEXT' : k + ' SP') + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
       }
     }
     return out;
@@ -100,7 +116,8 @@
     const out: { key: string; x: number; y: number }[] = [];
     for (let k = 0; k <= Math.min(s.range, togo); k++) {
       const n = s.trafficDice[s.pos + k] ?? 0;
-      for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, x: 26 + m * 13, y: k === 0 ? 22 : -k * RING - 6 });
+      const tabbed = !!turnAt(s, s.pos + k), x0 = k === 0 ? (tabbed ? -80 : -24) : tabbed ? -62 : -12;
+      for (let m = 0; m < n; m++) out.push({ key: `${k}-${m}`, x: x0 - m * 13, y: k === 0 ? 0 : -k * RING });
     }
     return out;
   });
@@ -197,12 +214,12 @@
               {/each}
             </g>
           </g>
-          {#each bankTicks as b (b.x1)}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} stroke={b.c} stroke-width="2" />{/each}
-          <path d="M185 52 L197 52 L191 62 Z" fill="#f6c343" />
+          {#each bankTicks as b (b.x1)}<line x1={b.x1} y1={b.y1} x2={b.x2} y2={b.y2} stroke={b.c} stroke-width={b.w} />{/each}
+          <path d="M185 52 L197 52 L191 62 Z" fill={turn ? (turn.includes(0) ? TURN_OK : TURN_NO) : '#f6c343'} />
           <g class="adi" style="transform: rotate({bank}deg); transform-origin: 191px 142px"><path d="M184 74 L198 74 L191 64 Z" fill="none" stroke="#f6c343" stroke-width="2" /></g>
           <path d="M140 140 H172 V152 H166 V146 H140 Z M242 140 H210 V152 H216 V146 H242 Z" fill="#000" stroke="#f6c343" stroke-width="2.2" />
           <rect x="187" y="138" width="8" height="8" fill="#000" stroke="#f6c343" stroke-width="2" />
-          <text x="191" y="226" fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}</text>
+          <text x="191" y="226" fill={crash ? '#ff5a4f' : Math.abs(s.axis) === 2 ? '#f6c343' : '#fff'} font-family="B612 Mono" font-weight="700" font-size="11" text-anchor="middle">AXIS {axisTxt}{#if turn}<tspan fill={turn.includes(s.axis) ? TURN_OK : TURN_NO}> · TURN {turn.includes(s.axis) ? 'OK' : '✕'}</tspan>{/if}</text>
 
           <!-- speed tape (tap to set the blue/orange markers) -->
           <g role="button" tabindex="0" aria-label={tx('Aerodynamics markers', '空氣動力標記')} onclick={() => (markersOpen = true)} onkeydown={(e) => e.key === 'Enter' && (markersOpen = true)} style="cursor: pointer">
@@ -270,6 +287,15 @@
               <line x1="0" y1="16" x2="0" y2="40" stroke="#ff4fd8" stroke-width="1.5" stroke-dasharray="4 4" />
             </g>
           {/if}
+          {#each turnTabs as t (t.k)}
+            <g aria-hidden="true">
+              <rect x={t.x0} y={t.y - 7} width="48" height="14" rx="3" fill="#f2f4f6" />
+              {#each t.marks as m (m.x)}
+                {#if m.ok}<path d="M{m.x - 3.2} {t.y - 3} h6.4 l-3.2 6 z" fill={m.mid ? '#1e2a22' : 'none'} stroke="#1f9a4a" stroke-width="1.3" stroke-linejoin="round" />
+                {:else}<path d="M{m.x - 2.6} {t.y - 2.6} l5.2 5.2 M{m.x + 2.6} {t.y - 2.6} l-5.2 5.2" stroke="#d8262c" stroke-width="1.8" stroke-linecap="round" />{/if}
+              {/each}
+            </g>
+          {/each}
           {#each dice as d (d.key)}
             <g transform="translate({d.x} {d.y})" aria-hidden="true">
               <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#11161c" stroke="#9aa6b2" stroke-width="1" />
@@ -281,7 +307,7 @@
               <circle cx={t.x} cy={t.y} r="18" fill="transparent" />
               <path d="M{t.x} {t.y - 7} L{t.x + 7} {t.y} L{t.x} {t.y + 7} L{t.x - 7} {t.y} Z" fill={t.c} />
               <text x={t.lx} y={t.y - 2} fill="#ff4fd8" font-family="B612 Mono" font-size="10">{t.call}</text>
-              <text x={t.lx} y={t.y + 9} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>
+              <text x={t.lx} y={t.call ? t.y + 9 : t.y + 3} fill={t.c} font-family="B612 Mono" font-size="9">{t.sub}</text>
             </g>
           {/each}
           <path d="M0 -12 V12 M-12 -2 H12 M-5 9 H5" stroke="#f6c343" stroke-width="3" stroke-linecap="round" />

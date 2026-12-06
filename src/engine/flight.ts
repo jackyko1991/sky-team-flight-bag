@@ -18,6 +18,8 @@ export interface FlightState {
   traffic: number[];
   /** Traffic die icons printed on each approach space (an approach track effect, not a module). */
   trafficDice: number[];
+  /** Turn tab on each space: permitted Axis positions (-2 … +2), or null for no tab. Optional for flights saved before Turns. */
+  turns?: (number[] | null)[];
   /** Traffic planes added from the current space this round. */
   trafficAdded: number;
   fuel: number;
@@ -83,6 +85,7 @@ export function fly(s: FlightState, windOn: boolean): Patch {
     if (s.pos + k > s.traffic.length - 1) return { msg: 'OVERSHOOT' };
     if (s.traffic[s.pos + k]) return { msg: 'COLLISION · CLEAR TRAFFIC FIRST' };
   }
+  if (turnBreach(s, windOn) >= 0) return { msg: 'TURN · AXIS NOT PERMITTED' };
   return { pos: s.pos + n, msg: null };
 }
 
@@ -118,18 +121,36 @@ export function leakLoss(s: FlightState): number {
   return Math.abs(s.engB - s.engO) + 1;
 }
 
+/** Turn tab on a space (null if none). */
+export const turnAt = (s: FlightState, index: number): number[] | null => s.turns?.[index] ?? null;
+
+/**
+ * Turns: when you Advance the Approach Track, the Axis must be in a permitted position on the
+ * Current Position screen, and on both screens you fly through when advancing 2. Moving 0 is exempt.
+ * Returns the index of the first screen that would be broken, or -1.
+ */
+export function turnBreach(s: FlightState, windOn: boolean): number {
+  const n = moves(s, windOn);
+  for (let k = 0; k < n; k++) {
+    const t = turnAt(s, s.pos + k);
+    if (t && !t.includes(s.axis)) return s.pos + k;
+  }
+  return -1;
+}
+
 export type Annunciation = { text: string; level: 'normal' | 'caution' | 'warning' };
 
 export function annunciate(s: FlightState, windOn: boolean): Annunciation {
   const text = s.msg ?? (
     Math.abs(s.axis) >= 3 ? 'AXIS LIMIT · CRASH'
     : s.fuel === 0 ? 'OUT OF FUEL'
+    : turnBreach(s, windOn) >= 0 ? 'TURN · AXIS NOT PERMITTED'
     : Math.abs(s.axis) === 2 ? 'BANK ANGLE'
     : (s.traffic[s.pos + 1] ?? 0) > 0 && moves(s, windOn) > 0 ? 'TRAFFIC NEXT SPACE'
     : altitude(s) > idealAltitude(s) + 500 ? 'ABOVE PROFILE'
     : lastRound(s) ? 'FINAL APPROACH'
     : 'APPROACH NORMAL');
-  const level = /CRASH|COLLISION|OVERSHOOT|OUT OF FUEL/.test(text) ? 'warning'
+  const level = /CRASH|COLLISION|OVERSHOOT|OUT OF FUEL|NOT PERMITTED/.test(text) ? 'warning'
     : /BANK|TRAFFIC NEXT|ABOVE|FINAL|HOLD|SEATBELT|LOW FUEL/.test(text) ? 'caution' : 'normal';
   return { text, level };
 }
@@ -155,7 +176,7 @@ export function rollTraffic(s: FlightState, rolls: number[]): Patch {
 export function setTrackLength(s: FlightState, spacesToGo: number): Patch {
   const len = Math.max(1, Math.min(14, spacesToGo)) + s.pos + 1;
   const fit = (a: number[]): number[] => Array.from({ length: len }, (_, i) => a[i] ?? 0);
-  return { traffic: fit(s.traffic), trafficDice: fit(s.trafficDice) };
+  return { traffic: fit(s.traffic), trafficDice: fit(s.trafficDice), turns: Array.from({ length: len }, (_, i) => s.turns?.[i] ?? null) };
 }
 
 export function setSpace(s: FlightState, index: number, key: 'traffic' | 'trafficDice', delta: number): Patch {
