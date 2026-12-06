@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { go, route } from '../app/router.svelte';
+  import { go, route, ui } from '../app/router.svelte';
   import { ADDABLE, buildSetup, lockedModules, modeOf, startFlight } from '../app/flight.svelte';
   import { iconOf, moduleById } from '../data/modules';
   import { AIRPORTS, BOX_NAME, cardById, isReady, DIFF_COLOUR, DIFF_NAME } from '../data/scenarios';
@@ -52,7 +52,9 @@
   function board(): void {
     if (!flyable) return;
     startFlight(buildSetup({ card: card?.id ?? null, route: custom ? { dep, arr } : undefined, extras: added, printed, devices }));
-    go('boarding');
+    // Straight to the panel, with the room (QR, code, share) open on top.
+    go('panel');
+    ui.room = true;
   }
   const CREW: { k: 'solo' | 'two' | 'three'; en: string; zh: string; soon: boolean }[] = [
     { k: 'solo', en: 'Solo', zh: '單人', soon: true },

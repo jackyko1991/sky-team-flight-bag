@@ -76,7 +76,7 @@
     <video bind:this={video} playsinline muted></video>
     <span class="frame" aria-hidden="true"></span>
   </div>
-  {#if error}<p class="err" role="alert">{error}</p>{:else}<p class="hint">{tx('Point at the QR code on the host’s Boarding screen', '對準主機登機畫面上的 QR 碼')}</p>{/if}
+  {#if error}<p class="err" role="alert">{error}</p>{:else}<p class="hint">{tx('Point at the QR code in the host’s Room window', '對準主機房間視窗中的 QR 碼')}</p>{/if}
   <button class="btn close" onclick={() => { stop(); onclose(); }}>{tx('Cancel', '取消')}</button>
 </div>
 

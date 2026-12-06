@@ -55,7 +55,7 @@ export const BOXES: BoxDef[] = [
         page(R1, 8, t('Flaps · Concentration', '襟翼 · 專注'), t('Flap order, coffee tokens', '襟翼順序、咖啡標記')),
         page(R1, 9, t('Brakes · End of round', '煞車 · 回合結束'), t('Brake strength, altitude drop', '煞車力、高度下降')),
         page(R1, 10, t('Special cases', '特殊情況'), t('Holding pattern, last round', '盤旋等待、最後回合')),
-        page(R1, 11, t('Winning the game', '勝利條件'), t('All six landing checks', '六項降落檢查')),
+        page(R1, 11, t('Winning the game', '勝利條件'), t('The four landing checks (A–D)', '四項降落檢查（A–D）')),
       ] },
       { title: t('Flight Log', '飛行日誌'), items: [
         page(R2, 2, t('Special abilities · difficulty', '特殊能力 · 難度'), t('Colour levels from Routine to Heroic', '由例行到英雄的顏色等級')),
@@ -125,6 +125,7 @@ export const BOXES: BoxDef[] = [
     rules: [{ title: t('Make and share', '製作與分享'), items: [
       link(FORMAT, t('Make your own scenario', '自製情境'), t('Card format (JSON or YAML) and how to share it', '卡片格式（JSON 或 YAML）與分享方式')),
       link(REPO, t('Suggest or share homebrew', '建議或分享自製規則'), t('Open an issue or pull request on GitHub', '在 GitHub 開 issue 或 pull request')),
+      link('#/api', t('Sync API standard', '同步 API 標準'), t('Make your module sync with the flight panel', '讓你的模組與飛行儀表同步')),
     ] }] },
 ];
 

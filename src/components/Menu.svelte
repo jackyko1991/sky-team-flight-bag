@@ -62,6 +62,11 @@
         <span class="kind {b.kind}">{b.kind === 'official' ? tx('OFFICIAL', '官方') : b.kind === 'fan' ? tx('FAN', '粉絲') : tx('HOMEBREW', '自製')}</span>
       </a>
     {/each}
+    <span class="eyebrow">{tx('Developers', '開發者')}</span>
+    <a href={href('api')} class="item" class:on={here === 'api'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" /></svg>
+      <span>{tx('Sync API standard', '同步 API 標準')}</span>
+    </a>
   </div>
   <div class="foot">
     {#if installAvailable()}

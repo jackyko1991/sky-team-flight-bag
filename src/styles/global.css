@@ -74,6 +74,8 @@ h1, h2, h3, p { margin: 0; }
   flex-direction: column;
   padding-bottom: var(--safe-b);
 }
+/* Document pages (e.g. the Sync API guide) use the full width like a normal web page. */
+.page.wide { max-width: 1200px; }
 .page-body { flex: 1; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 
 .title { font: italic 900 1.6rem/1 var(--font); color: var(--title); letter-spacing: -0.01em; }

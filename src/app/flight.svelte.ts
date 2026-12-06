@@ -1,4 +1,5 @@
 import { newFlight, REROLL_ALTS, type FlightState, type Patch } from '../engine/flight';
+import { inversePatch } from '../engine/patch';
 import { encodeRoom, type Mode, type RoomData, type Setup } from '../engine/room';
 import { MODULES } from '../data/modules';
 import { AIRPORTS, CARDS, cardById, type Card } from '../data/scenarios';
@@ -17,7 +18,8 @@ interface Stored {
   setup: Setup | null;
   code: string | null;
   s: FlightState;
-  hist: FlightState[];
+  /** Undo steps: inverse patches of this device's own actions (older saves hold whole snapshots, which work the same). */
+  hist: Patch[];
 }
 
 function load(): Stored {
@@ -138,22 +140,45 @@ export function joinFlight(setup: Setup, code: string): void {
   startFlight(setup);
 }
 
+/** Listeners for each change made on this device (live sync pushes them). */
+const changeListeners = new Set<(patch: Patch) => void>();
+export function onChange(fn: (patch: Patch) => void): () => void {
+  changeListeners.add(fn);
+  return () => changeListeners.delete(fn);
+}
+function changed(patch: Patch): void {
+  for (const fn of changeListeners) fn(patch);
+}
+
 export function apply(patch: Patch): void {
   if (Object.keys(patch).length === 0) return;
-  flight.hist = [...flight.hist.slice(-MAX_UNDO + 1), $state.snapshot(flight.s)];
+  flight.hist = [...flight.hist.slice(-MAX_UNDO + 1), inversePatch($state.snapshot(flight.s) as FlightState, patch)];
   Object.assign(flight.s, patch);
+  changed(patch);
+}
+
+/**
+ * A change that came from another device (live sync): no undo step, and not echoed back to listeners.
+ * `null` values (JSON Merge Patch deletions) clear the key.
+ */
+export function applyRemote(patch: Record<string, unknown>): void {
+  for (const [k, v] of Object.entries(patch)) {
+    (flight.s as unknown as Record<string, unknown>)[k] = v === null ? undefined : v;
+  }
 }
 
 /** Change without an undo step (view settings such as radar range). */
 export function setView(patch: Patch): void {
   Object.assign(flight.s, patch);
+  changed(patch);
 }
 
 export function undo(): boolean {
   const prev = flight.hist.at(-1);
   if (!prev) return false;
   flight.hist = flight.hist.slice(0, -1);
-  flight.s = prev;
+  Object.assign(flight.s, prev);
+  changed(prev);
   return true;
 }
 

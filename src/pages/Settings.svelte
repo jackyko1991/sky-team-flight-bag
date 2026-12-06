@@ -5,6 +5,8 @@
   import { route } from '../app/router.svelte';
   import { MODULES } from '../data/modules';
   import { REPO_URL } from '../app/links';
+  import { OFFICIAL_SYNC } from '../app/sync.svelte';
+  import { checkHealth, normalizeServer, type HealthResult, type SyncMode } from '../app/sync-core';
   import { tx } from '../i18n/i18n.svelte';
   import PageHeader from '../components/PageHeader.svelte';
 
@@ -12,6 +14,25 @@
   const homebrew = MODULES.filter((m) => m.group === 'homebrew');
   const version = __APP_VERSION__;
   let confirmReset = $state(false);
+
+  /* Sync server: Official (VITE_SYNC_URL) / Custom / Off. Without an official server, Official acts as Off. */
+  const syncMode = $derived<SyncMode>(settings.syncMode === 'official' && !OFFICIAL_SYNC ? 'off' : settings.syncMode);
+  let urlTyped = $state(settings.syncUrl);
+  let health = $state<HealthResult | 'checking' | null>(null);
+  const customServer = $derived(normalizeServer(settings.syncUrl));
+  $effect(() => {
+    const server = syncMode === 'custom' ? customServer : null;
+    health = null;
+    if (!server) return;
+    let gone = false;
+    health = 'checking';
+    const t = setTimeout(() => { void checkHealth(fetch, server).then((h) => { if (!gone) health = h; }); }, 400);
+    return () => { gone = true; clearTimeout(t); };
+  });
+  function setUrl(): void {
+    settings.syncUrl = normalizeServer(urlTyped) ?? urlTyped.trim();
+    urlTyped = settings.syncUrl;
+  }
 
   $effect(() => {
     if (route.parts[1] === 'about') document.getElementById('about')?.scrollIntoView();
@@ -101,6 +122,34 @@
     </section>
 
     <section>
+      <h2 class="eyebrow">{tx('Sync server', '同步伺服器')}</h2>
+      <div class="list">
+        <div class="row">
+          <span class="lbl"><b>{tx('Live sync', '即時同步')}</b><span class="muted small">{tx('Keeps the devices at the table in step. Off: no network use.', '讓桌邊各裝置保持同步。關閉：完全不連網。')}</span></span>
+          <div class="seg dark" role="group" aria-label={tx('Sync server', '同步伺服器')}>
+            <button aria-pressed={syncMode === 'official'} disabled={!OFFICIAL_SYNC} title={OFFICIAL_SYNC ? '' : tx('This build has no official server', '此版本沒有官方伺服器')} onclick={() => (settings.syncMode = 'official')}>{tx('Official', '官方')}</button>
+            <button aria-pressed={syncMode === 'custom'} onclick={() => (settings.syncMode = 'custom')}>{tx('Custom', '自訂')}</button>
+            <button aria-pressed={syncMode === 'off'} onclick={() => (settings.syncMode = 'off')}>{tx('Off', '關閉')}</button>
+          </div>
+        </div>
+        {#if syncMode === 'custom'}
+          <div class="row col">
+            <label class="lbl" for="syncurl"><b>{tx('Server URL', '伺服器網址')}</b><span class="muted small">{tx('Your own Flight Bag sync server (HTTPS)', '你自架的 Flight Bag 同步伺服器（HTTPS）')}</span></label>
+            <input id="syncurl" class="url mono" type="url" bind:value={urlTyped} onchange={setUrl} onblur={setUrl} placeholder="https://your.host" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" />
+            <span class="health small" data-h={typeof health === 'object' && health ? health.kind : health ?? 'none'} role="status">
+              {#if !settings.syncUrl}{tx('Enter the server address', '請輸入伺服器網址')}
+              {:else if !customServer}{tx('That isn’t a web address', '這不是有效的網址')}
+              {:else if health === 'checking'}{tx('Checking…', '檢查中…')}
+              {:else if health?.kind === 'ok'}{tx('Connected', '已連線')} · v{health.version}
+              {:else if health?.kind === 'incompatible'}{tx('Incompatible API: this app needs a v1 server', 'API 不相容：此 App 需要 v1 伺服器')}
+              {:else if health?.kind === 'unreachable'}{tx('Unreachable', '無法連線')}{/if}
+            </span>
+          </div>
+        {/if}
+      </div>
+    </section>
+
+    <section>
       <h2 class="eyebrow">{tx('Modules & rules', '模組與規則')}</h2>
       <div class="list">
         <div class="row"><span class="lbl"><b>{tx('Rules data', '規則資料')}</b><span class="muted small">{tx('Used by the room code match check', '加入航班時用來比對')}</span></span><span class="val mono">v{MODULES.length}.{version}</span></div>
@@ -152,4 +201,11 @@
   .hb { color: #e07a1a; }
   .act { flex: none; height: 34px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font: 800 0.75rem var(--font); cursor: pointer; }
   .act.red { border-color: var(--red); color: var(--red); }
+  .col { flex-direction: column; align-items: stretch; gap: 6px; }
+  .url { height: 44px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #fff; padding: 0 12px; font: 600 0.9rem var(--mono); color: var(--ink); }
+  .url:focus { outline: 3px solid var(--amber); }
+  .health { font-weight: 700; color: var(--muted); }
+  .health[data-h='ok'] { color: #2c8a3a; }
+  .health[data-h='incompatible'], .health[data-h='unreachable'] { color: var(--red); }
+  .seg button:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
