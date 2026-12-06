@@ -65,12 +65,16 @@ export const BOXES: BoxDef[] = [
         page(R2, 6, t('Scenarios', '情境'), t('Airport, modules and difficulty per flight', '每次飛行的機場、模組與難度')),
       ] },
     ] },
-  { key: 'rtp', kind: 'official', name: t('Ready to Play', 'Ready to Play'), sub: t('Print and play without the box', '不用盒子也能列印遊玩'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
+  { key: 'rtp', kind: 'official', name: t('Ready to Play', 'Ready to Play'), sub: t('Revisit the base-box airports', '重訪基本遊戲的機場'), tag: t('OFFICIAL · PRINT', '官方 · 列印'), icon: 'scenario',
     art: 'linear-gradient(160deg, #a8e0b0, #3f9f5a 55%, #1d5a2e)', ready: true, groups: [],
     scenarios: [{ box: 'rtp', name: t('Ready to Play', 'Ready to Play') }],
     rules: [
+      { title: t('How it works', '玩法'), items: [
+        tip(t('Needs the base game', '需要基本遊戲'), t('Each card names an Approach Track from the box, plus its modules and changes', '每張卡指定盒中的一條進場軌，以及模組與調整')),
+        tip(t('Same airports, new challenge', '同樣機場，新挑戰'), t('PRG, ATL, YUL and LHR, played differently from their original track', 'PRG、ATL、YUL、LHR，玩法與原進場軌不同')),
+      ] },
       { title: t('File to print', '列印檔案'), items: [
-        link(RTP, t('Ready to Play PDF', 'Ready to Play PDF'), t('2 pages · 4 scenarios that revisit the base-box airports', '2 頁 · 重訪基本遊戲機場的 4 個情境')),
+        link(RTP, t('Ready to Play PDF', 'Ready to Play PDF'), t('2 pages · 4 scenarios', '2 頁 · 4 個情境')),
         link(SITE, t('Publisher site', '出版社網站'), t('All official files', '所有官方檔案')),
       ] },
       PRINT_TIPS,
