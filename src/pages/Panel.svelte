@@ -64,7 +64,7 @@
   });
   const axisTxt = $derived((s.axis > 0 ? 'R' : s.axis < 0 ? 'L' : '') + Math.abs(s.axis));
   const fma = $derived([
-    { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: ['HOLD', '1 SP', '2 SP'][mv] as string, c2: '#39c8f0' },
+    { x: 48, l1: 'SPD ' + spd, c1: '#49d17d', l2: ['HOLD', '+1', '+2'][mv] as string, c2: '#39c8f0' },
     { x: 143, l1: lastRound(s) ? 'FINAL' : 'APPR', c1: '#49d17d', l2: `RND ${s.round}/${nRounds}`, c2: '#fff' },
     { x: 238, l1: windOn ? 'WIND' : 'AXIS', c1: '#49d17d', l2: windOn ? (windValue(s.windTurn) > 0 ? '+' : '') + windValue(s.windTurn) : axisTxt, c2: '#39c8f0' },
     { x: 334, l1: fuelOn ? 'FUEL' : 'TO GO', c1: '#fff', l2: fuelOn ? String(s.fuel) : String(toGo(s)), c2: fuelOn && s.fuel <= 6 ? '#ff5a4f' : '#fff' },
@@ -107,7 +107,7 @@
       for (let m = 0; m < n; m++) {
         // Diamonds run right from the centreline (the left side holds Turn tabs); one label per space, after the last.
         const x = k === 0 ? 24 + m * 22 : m * 22, y = -k * RING, near = k <= 1, last = m === n - 1;
-        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10 + (k === ghostK ? 22 : 0), call: last && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (k === 0 ? 'ON POS' : near ? 'NEXT' : k + ' SP') + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
+        out.push({ key: `${k}-${m}`, x, y, c: near ? '#ff5a4f' : '#f6c343', lx: x + 10 + (k === ghostK ? 22 : 0), call: last && RING >= 26 && k > 0 ? (CALLS[k % 4] as string) + (10 + k * 7) + (n > 1 ? ` ×${n}` : '') : '', sub: last ? (k === 0 ? 'ON POS' : near ? 'NEXT' : String(k)) + (n > 1 && RING < 26 ? ` ×${n}` : '') : '', index: s.pos + k });
       }
     }
     return out;
@@ -369,7 +369,7 @@
           <text x="-150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10">SPD <tspan fill="#49d17d">{spd}</tspan> ALT <tspan fill="#49d17d">{alt}</tspan></text>
           {#if windOn}<text x="-150" y="-179" fill="#39c8f0" font-family="B612 Mono" font-size="10">WIND {windValue(s.windTurn) > 0 ? '+' : ''}{windValue(s.windTurn)}</text>{/if}
           <text x="150" y="-192" fill="#fff" font-family="B612 Mono" font-size="10" text-anchor="end">{title.code}</text>
-          <text x="150" y="-179" fill="#ff4fd8" font-family="B612 Mono" font-size="10" text-anchor="end">{togo} SP</text>
+          <text x="150" y="-179" fill="#ff4fd8" font-family="B612 Mono" font-size="10" text-anchor="end">{togo} TO GO</text>
           <text x="-103" y="0" fill="#fff" font-family="B612 Mono" font-size="9" text-anchor="middle">RNG · SPACES</text>
           <g role="button" tabindex="0" aria-label={tx('Zoom in', '放大')} onclick={() => range(-1)} onkeydown={(e) => e.key === 'Enter' && range(-1)} style="cursor: pointer">
             <rect x="-152" y="8" width="32" height="24" rx="4" fill="#1d232a" stroke="#56626e" />
@@ -385,10 +385,10 @@
             <text x="-29" y="21" fill="#fff" font-family="B612 Mono" font-weight="700" font-size="10" text-anchor="middle" dominant-baseline="central">TRK</text>
           </g>
           <g font-family="B612" font-size="8.5" fill="#cfd8e0">
-            <path d="M100 -18 l4 -4 l4 4 l-4 4 z" fill="#f6c343" /><text x="112" y="-15">TRAFFIC</text>
-            <path d="M100 -6 l4 -4 l4 4 l-4 4 z" fill="#ff5a4f" /><text x="112" y="-3">NEXT SP</text>
-            <rect x="102" y="3" width="4" height="9" fill="none" stroke="#fff" stroke-width="1.3" /><text x="112" y="10">RUNWAY</text>
-            <rect x="100" y="16" width="8" height="8" rx="1.5" fill="#11161c" stroke="#9aa6b2" /><text x="112" y="23">TFC DIE</text>
+            <path d="M76 -18 l4 -4 l4 4 l-4 4 z" fill="#f6c343" /><text x="88" y="-15">AIRPLANE</text>
+            <path d="M76 -6 l4 -4 l4 4 l-4 4 z" fill="#ff5a4f" /><text x="88" y="-3">NEXT SPACE</text>
+            <rect x="78" y="3" width="4" height="9" fill="none" stroke="#fff" stroke-width="1.3" /><text x="88" y="10">AIRPORT</text>
+            <rect x="76" y="16" width="8" height="8" rx="1.5" fill="#11161c" stroke="#9aa6b2" /><text x="88" y="23">TRAFFIC ICON</text>
           </g>
         </svg>
       </div>
