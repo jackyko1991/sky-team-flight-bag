@@ -175,7 +175,7 @@
     return out.join(' ') + ' Z';
   }
   /** Speed-tape marker: rectangle + triangle tip pointing left at y, small rounded corners. */
-  const markerPath = (y: number): string => roundPoly([[57, y], [64, y - 4.5], [83, y - 4.5], [83, y + 4.5], [64, y + 4.5]], 1.5);
+  const markerPath = (y: number): string => roundPoly([[61, y], [67, y - 6.5], [80, y - 6.5], [80, y + 6.5], [67, y + 6.5]], 1.5);
   /** Aerodynamics markers: − / + on each engine gauge. Blue never passes orange. */
   function nudgeMarker(k: 'blue' | 'orange', d: number): void {
     const v = Math.max(2, Math.min(18, s[k] + d));
