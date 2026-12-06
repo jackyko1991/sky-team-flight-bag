@@ -8,8 +8,10 @@
   import { CARDS, cardById, DIFF_COLOUR, isReady } from '../data/scenarios';
   import { formatRoom } from '../engine/room';
   import { progress } from '../app/progress.svelte';
-  import { lt, tx } from '../i18n/i18n.svelte';
+  import { i18n, lt, tx } from '../i18n/i18n.svelte';
   import LangToggle from '../components/LangToggle.svelte';
+  import QrCode from '../components/QrCode.svelte';
+  import { joinUrl } from '../app/links';
 
   const title = $derived(flightTitle());
   const card = $derived(flight.setup?.card ? cardById(flight.setup.card) : undefined);
@@ -40,33 +42,41 @@
     <div class="lockup">
       <span class="rule top"></span>
       <span class="sky">SKY TEAM</span>
-      <span class="fan">FAN COMPANION APP</span>
+      <span class="fan">{tx('FAN COMPANION APP', '粉絲輔助 App')}</span>
       <span class="rule"></span>
     </div>
-    <h1>FLIGHT<br />BAG</h1>
+    <h1>{#if i18n.locale === 'zh-Hant'}電子飛行包{:else}FLIGHT<br />BAG{/if}<span class="efb" aria-label="Electronic Flight Bag">EFB</span></h1>
   </section>
 
   <main class="page-body">
     {#if flight.setup}
       <a class="cont" href={href('panel')}>
         <div class="row">
-          <span class="eyebrow light">{tx('Continue flight', '繼續航班')}</span>
+          <span class="eyebrow">{tx('Continue flight', '繼續航班')}</span>
           {#if flight.code}<span class="code mono" aria-label={tx('Room code', '房間碼')}>{formatRoom(flight.code)}</span>{/if}
         </div>
+        <div class="body">
+          <div class="left">
         <div class="row start">
           <span class="ap" style="background: {chip}">{title.code}</span>
           <span class="nm">{title.name}</span>
         </div>
         <div class="stats">
-          <span style="--c: #39c8f0"><b>{tx('ROUND', '回合')}</b><i class="mono">{flight.s.round}<small>/{rounds(flight.s)}</small></i></span>
-          <span style="--c: #f6c343"><b>{tx('ALTITUDE', '高度')}</b><i class="mono">{altitude(flight.s)}</i></span>
-          <span style="--c: #39c8f0"><b>{tx('TO GO', '剩餘')}</b><i class="mono">{toGo(flight.s)}</i></span>
+          <span style="--c: #2e5bd8"><b>{tx('ROUND', '回合')}</b><i class="mono">{flight.s.round}<small>/{rounds(flight.s)}</small></i></span>
+          <span style="--c: #d98a00"><b>{tx('ALTITUDE', '高度')}</b><i class="mono">{altitude(flight.s)}</i></span>
+          <span style="--c: #2e5bd8"><b>{tx('TO GO', '剩餘')}</b><i class="mono">{toGo(flight.s)}</i></span>
         </div>
         <div class="row foot2">
           <div class="chips">
             {#each mods as id (id)}<span class="chip"><img src={iconOf(id)} alt="" width="18" height="18" />{lt(moduleById(id)?.name)}</span>{/each}
           </div>
           <span class="go">{tx('COCKPIT', '駕駛艙')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></span>
+        </div>
+        </div>
+        {#if flight.code}
+          <!-- Others scan this to join the same flight. -->
+          <span class="qr"><QrCode text={joinUrl(flight.code)} size={92} label={tx('QR code to join this flight', '加入航班的 QR 碼')} /><small>{tx('Scan to join', '掃描加入')}</small></span>
+        {/if}
         </div>
       </a>
     {/if}
@@ -125,23 +135,28 @@
   .rule.top::after { content: ''; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 5px solid transparent; border-top: 6px solid var(--title); border-bottom: 0; }
   .sky { font: 900 1.45rem/1 var(--font); letter-spacing: 0.02em; }
   .fan { font: 800 0.62rem var(--font); letter-spacing: 0.16em; }
-  h1 { margin-top: 10px; font: italic 900 2.9rem/0.92 var(--font); color: var(--title); }
+  h1 { position: relative; margin-top: 10px; font: italic 900 2.9rem/0.92 var(--font); color: var(--title); }
+  /* EFB: electronic flight bag, the tablet pilots carry; set right after the last word. */
+  .efb { position: absolute; left: 100%; top: 0.1em; margin-left: 0.4em; padding: 0.12em 0.32em; border: 2px solid var(--title); border-radius: 6px; font: 800 0.3em/1 var(--font); font-style: normal; letter-spacing: 0.08em; }
 
-  .cont { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: #26313c; color: #fff; text-decoration: none; box-shadow: inset 0 0 0 1px #3a4652; }
+  .cont { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line), 0 4px 14px #0001; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .row.start { justify-content: flex-start; }
-  .light { color: #9fb0c0; }
-  .code { font: 700 0.85rem var(--mono); color: #f6c343; letter-spacing: 0.1em; }
+  .body { display: flex; gap: 12px; align-items: stretch; }
+  .left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .qr { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .qr small { font: 700 0.62rem/1.2 var(--font); color: var(--muted); letter-spacing: 0.04em; }
+  .code { font: 700 0.85rem var(--mono); color: var(--title); letter-spacing: 0.1em; }
   .ap { padding: 5px 12px; border-radius: 8px; font: 900 1rem var(--font); color: #fff; }
-  .nm { font: 800 1.15rem var(--font); }
+  .nm { font: 800 1.15rem var(--font); color: var(--ink); }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: #0e2550; box-shadow: inset 0 0 0 1.5px var(--c); }
+  .stats span { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, #fff); }
   .stats b { font: 800 0.62rem/1.3 var(--font); letter-spacing: 0.1em; color: var(--c); }
   .stats i { font: 700 1.45rem/1.1 var(--mono); font-style: normal; }
-  .stats small { font-size: 0.8rem; color: #39c8f0; }
+  .stats small { font-size: 0.8rem; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .foot2 { align-items: flex-end; }
-  .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: #39c8f0; color: #0b1a3a; font: 800 0.72rem/1.3 var(--font); letter-spacing: 0.1em; }
+  .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: var(--accent); color: #fff; font: 800 0.72rem/1.3 var(--font); letter-spacing: 0.1em; }
   .log { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .logrow { display: flex; align-items: baseline; justify-content: space-between; text-decoration: none; color: inherit; }
   .lognum { font: 700 0.8rem/1.3 var(--font); color: var(--muted); }
@@ -150,7 +165,7 @@
   .bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #4fa83a, #9bc53d); }
   .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
   .tools a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 12px; background: #f6f2e7; color: var(--ink); text-decoration: none; font: 700 0.74rem/1.3 var(--font); }
-  .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #3a4652; font: 700 0.72rem/1.3 var(--font); }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 12px; background: #f6f2e7; color: var(--ink); font: 700 0.72rem/1.3 var(--font); }
   .chip img { border-radius: 4px; }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

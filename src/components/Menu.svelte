@@ -21,8 +21,8 @@
 <div class="scrim" class:open={ui.menu} onclick={() => (ui.menu = false)} aria-hidden="true"></div>
 <nav class="drawer" class:open={ui.menu} aria-label={tx('Main menu', '主選單')} inert={!ui.menu}>
   <a class="brand" href={href('')} aria-label={tx('Flight Bag home', 'Flight Bag 首頁')} onclick={() => (ui.menu = false)}>
-    <span class="lock">SKY TEAM · FAN COMPANION APP</span>
-    <span class="name">FLIGHT BAG</span>
+    <span class="lock">SKY TEAM · {tx('FAN COMPANION APP', '粉絲輔助 App')}</span>
+    <span class="name">{tx('FLIGHT BAG', '電子飛行包')}<span class="efb">EFB</span></span>
   </a>
   <div class="items">
     <span class="eyebrow">{tx('Fly', '飛行')}</span>
@@ -102,6 +102,7 @@
   .brand { text-decoration: none; color: inherit; display: flex; flex-direction: column; padding: calc(18px + var(--safe-t)) 20px 14px; background: linear-gradient(180deg, #8cc0ee, #cfe6f7); }
   .lock { font: 800 0.72rem var(--font); letter-spacing: 0.12em; color: var(--title); }
   .name { font: italic 900 1.9rem/1 var(--font); color: var(--title); }
+  .efb { display: inline-block; margin-left: 0.3em; padding: 0.15em 0.35em; border: 2px solid var(--title); border-radius: 5px; font: 800 0.36em/1 var(--font); font-style: normal; letter-spacing: 0.08em; vertical-align: top; }
   .items { flex: 1; overflow: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
   .items .eyebrow { padding: 8px 12px 4px; }
   .item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font: 700 0.95rem var(--font); }
