@@ -134,9 +134,12 @@ cockpit becomes an optional mode.
      left/turn tab active; tests run over every track file.
   2. Tracks view and the mode switch.
   3. Test flights: TER (Print & Play), PRG red (Ready to Play), YUL green (base).
-- **Open questions:**
-  1. Input: tracks only (players check Axis on the board), or add an Axis
-     −2…+2 picker so the app flags bad turns and crashes?
-  2. Look: confirm "own drawing, same layout as the printed card".
-  3. Ready to Play revisits: default to the tile side matching the card colour
-     until the real sides are known?
+- **Decisions (user, 2026-12-09):**
+  1. Plane is a per-flight choice: **digital plane** (the app also tracks Axis
+     and flags bad turns and crashes) or **physical plane** (the app shows only
+     the tracks; players check Axis on the board).
+  2. The tracks move like the real cards: the current space stays in the same
+     place on screen and the cards slide down under it (Altitude when a round
+     ends, Approach when the plane advances).
+  3. Our own drawing, same layout as the printed cards, our own icons.
+  4. Ready to Play revisits default to the tile side matching the card colour.
