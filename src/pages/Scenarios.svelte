@@ -111,7 +111,7 @@
     {#if catalog.q}<button class="clr" onclick={() => (catalog.q = '')} aria-label={tx('Clear search', '清除搜尋')}>×</button>{/if}
   </div>
   <div class="seg status" role="group" aria-label={tx('Status', '狀態')}>
-    {#each [['todo', tx('To fly', '待飛行')], ['done', tx('Accomplished', '已達成')], ['all', tx('All', '全部')]] as [k, name] (k)}
+    {#each [['all', tx('All', '全部')], ['todo', tx('To fly', '待飛行')], ['done', tx('Accomplished', '已達成')]] as [k, name] (k)}
       <button aria-pressed={catalog.status === k} onclick={() => (catalog.status = k as 'all' | 'todo' | 'done')}>{name}<span class="cnt">{counts[k as 'all' | 'todo' | 'done']}</span></button>
     {/each}
   </div>
@@ -238,7 +238,7 @@
   .clr { width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--paper-2); color: var(--ink); font: 700 1.1rem var(--font); cursor: pointer; }
   .status { margin: 0 16px 8px; }
   .status button { gap: 4px; white-space: nowrap; padding: 4px 2px; min-width: 0; }
-  .status button:last-child { flex: 0.7; }
+  .status button:first-child { flex: 0.7; } /* "All" is short */
   @media (max-width: 380px) { .status button { font-size: 0.8rem; } }
   .cnt { min-width: 20px; padding: 1px 6px; border-radius: 8px; background: var(--paper-2); color: var(--muted); font: 700 0.7rem var(--mono); }
   .status button[aria-pressed='true'] .cnt { background: var(--ink); color: #fff; }

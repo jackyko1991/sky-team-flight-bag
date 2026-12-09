@@ -47,6 +47,8 @@ export interface FlightState {
   flaps?: number;
   /** Brakes deployed: 0 off, 1 LO (2), 2 MED (4), 3 MAX (6). With Ice Brakes: 0 start, then 1–4 = 2, 3, 4, 5. */
   brakes?: number;
+  /** Solo variant (S. Couture): dice placed this round, 0–8. Undefined on a two-pilot flight. */
+  soloPlaced?: number;
   /** Coffee tokens in reserve from Concentration spaces (0–3). Optional for flights saved before Coffee. */
   coffee?: number;
   /** Set once the flight ends: lost short of the airport, or after the landing check. */
@@ -215,7 +217,7 @@ export function endRound(s: FlightState): Patch {
     s = { ...s, pos: s.pos + 1 };
   }
   const next = { ...s, round: s.round + 1 };
-  const base: Patch = { round: next.round, windDone: false, trafficAdded: 0, msg: null, ...(s.glide ? { pos: s.pos } : {}), ...collectReroll(next) };
+  const base: Patch = { round: next.round, windDone: false, trafficAdded: 0, msg: null, ...(s.glide ? { pos: s.pos } : {}), ...(s.soloPlaced !== undefined ? { soloPlaced: 0 } : {}), ...collectReroll(next) };
   // The Airplane image reaches the Current Altitude screen: the final round needs the Airport in the Current Position.
   if (lastRound(next)) return toGo(s) > 0 ? { ...base, outcome: 'crashed', msg: 'CRASH · SHORT OF AIRPORT' } : { ...base, msg: 'FINAL ROUND · LANDING' };
   return base;

@@ -193,7 +193,8 @@
 
   /* Wide landscape (tablet, desktop, phone on its side): hero on the left, the rest on the right, one screen with no scroll. */
   @media (min-width: 720px) and (orientation: landscape) {
-    .home { max-width: 1040px; height: min(100dvh, 800px); margin-block: max(0px, calc((100dvh - 800px) / 2)); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
+    /* Exactly one screen tall; on tall screens the 800 px layout is centred with padding (margins would add to the height and scroll). */
+    .home { max-width: 1040px; box-sizing: border-box; height: 100dvh; min-height: 0; overflow: hidden; padding-block: max(0px, calc((100dvh - 800px) / 2)) max(var(--safe-b), calc((100dvh - 800px) / 2)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 4px; }
     .home > header { grid-column: 1 / -1; padding-bottom: 4px; }
     .hero { height: auto; margin: 0 0 16px 16px; }
     .hero h1 { font-size: clamp(2.9rem, 7vh, 4.4rem); }

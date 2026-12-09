@@ -20,7 +20,7 @@
 
   let dep = $state('YUL');
   let arr = $state('KEF');
-  /** Crew: two pilots now; Solo and the 3-player variant are on the way. */
+  /** Crew: two pilots or Solo (S. Couture's fan variant); the 3-player variant is on the way. */
   let crew = $state<'solo' | 'two' | 'three'>('two');
   /** Standard games use only the card's modules. A custom game (or a custom route) may add more. */
   let customGame = $state(false);
@@ -55,12 +55,12 @@
   const back = (): void => go(route.prev && !route.prev.startsWith('new/') ? route.prev : 'new');
   function board(): void {
     if (!flyable) return;
-    startFlight(buildSetup({ card: card?.id ?? null, route: custom ? { dep, arr } : undefined, extras: added, printed, devices }));
+    startFlight(buildSetup({ card: card?.id ?? null, route: custom ? { dep, arr } : undefined, extras: added, printed, devices, crew: crew === 'solo' ? 'solo' : 'two' }));
     // Straight to the panel, with the room (QR, code, share) open on top.
     go('panel', { room: true });
   }
   const CREW: { k: 'solo' | 'two' | 'three'; en: string; zh: string; soon: boolean }[] = [
-    { k: 'solo', en: 'Solo', zh: '單人', soon: true },
+    { k: 'solo', en: 'Solo', zh: '單人', soon: false },
     { k: 'two', en: '2 pilots', zh: '2 位機師', soon: false },
     { k: 'three', en: '3 players', zh: '3 人', soon: true },
   ];
@@ -120,6 +120,7 @@
           </button>
         {/each}
       </div>
+      {#if crew === 'solo'}<p class="small muted solo-note">{tx('Solo variant by Sylvain Couture (fan rules): you play both seats. The panel tracks the 8 dice of each round.', 'Sylvain Couture 單人變體（粉絲規則）：你一人兼任兩個座位。面板會追蹤每回合 8 顆骰。')}</p>{/if}
 
       <h2 class="eyebrow">{tx('Modules', '模組')}</h2>
       {#if !custom}
@@ -203,6 +204,7 @@
   .crew button { flex-direction: column; gap: 0; line-height: 1.1; }
   .crew small { font: 700 0.6rem var(--font); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
   .crew button[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .solo-note { margin: 6px 2px 0; }
 
   .route { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
   .rrow { display: flex; align-items: center; gap: 8px; }
