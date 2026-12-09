@@ -5,9 +5,9 @@ import type { Card } from './scenarios';
 /**
  * The starting flight state for a card and its active modules: start altitude (and the round-1 Reroll token),
  * Altitude Track side, the card's Approach Track (planes, Traffic icons, Turn tabs; space 1 = start),
- * then the card's ADDITIONAL SETUP steps on top. Pure, so it can be tested.
+ * then the card's ADDITIONAL SETUP steps on top; `solo` adds the solo-variant step tracker. Pure, so it can be tested.
  */
-export function flightFromCard(card: Card | undefined, mods: readonly string[]): FlightState {
+export function flightFromCard(card: Card | undefined, mods: readonly string[], opts: { solo?: boolean } = {}): FlightState {
   const track = approachByRef(card?.track);
   // Start altitude first: the round-1 Reroll token depends on it.
   let startAlt = mods.includes('alt5000') ? 5000 : 6000;
@@ -24,5 +24,6 @@ export function flightFromCard(card: Card | undefined, mods: readonly string[]):
     if (step.op === 'noEngines') s.glide = true;
     if (step.op === 'traffic') for (const n of step.spaces) if (n - 1 < s.traffic.length) s.traffic[n - 1] = (s.traffic[n - 1] ?? 0) + 1;
   }
+  if (opts.solo) s.soloPlaced = 0;
   return s;
 }

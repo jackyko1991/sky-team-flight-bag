@@ -65,10 +65,10 @@ export const ADDABLE: Record<Mode, string[]> = {
  * The one way to build a flight: a scenario card (or a Clear Skies custom route, card = null)
  * plus the pre-flight choices. "Fly this", an imported card and the scenario designer all use it.
  */
-export function buildSetup(o: { card: string | null; route?: { dep: string; arr: string }; extras?: string[]; printed?: string[]; devices?: number }): Setup {
+export function buildSetup(o: { card: string | null; route?: { dep: string; arr: string }; extras?: string[]; printed?: string[]; devices?: number; crew?: 'solo' | 'two' }): Setup {
   const card = o.card ? cardById(o.card) : null;
   return {
-    mode: modeOf(card),
+    mode: o.crew === 'solo' ? 'solo' : modeOf(card),
     card: card?.id ?? null,
     route: card ? undefined : o.route,
     extras: o.extras ?? [],
@@ -111,7 +111,7 @@ export function startFlight(setup: Setup): string {
   const mods = activeModules(setup);
   flight.setup = setup;
   flight.code = code;
-  const s = flightFromCard(cardOf(setup), mods);
+  const s = flightFromCard(cardOf(setup), mods, { solo: setup.mode === 'solo' });
   flight.s = s;
   flight.hist = [];
   return code;

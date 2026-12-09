@@ -22,12 +22,13 @@
   .scrim.open { opacity: 1; pointer-events: auto; }
   .sheet {
     position: fixed; left: 50%; bottom: 0; width: min(480px, 100%); z-index: 41;
-    transform: translate(-50%, 105%); transition: transform .32s cubic-bezier(.2,.8,.2,1);
+    transform: translate(-50%, 105%); transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s .32s;
+    visibility: hidden; /* closed: no shadow bleeding in from the edge (it waits off the left edge when the panel is turned) */
     background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px #0004;
     padding: 4px 16px calc(18px + var(--safe-b)); display: flex; flex-direction: column; gap: 10px;
-    max-height: 88dvh; overflow: auto;
+    max-height: 88%; overflow: auto; pointer-events: auto;
   }
-  .sheet.open { transform: translate(-50%, 0); }
+  .sheet.open { transform: translate(-50%, 0); visibility: visible; transition-delay: 0s; }
   .sheet.dark { background: #1d232a; color: #e8eef3; box-shadow: 0 -8px 30px #000a, inset 0 1px 0 #3a4450; }
   .sheet.dark .grab span { background: #56626e; }
   .sheet.dark :global(.title) { color: #e8eef3; }

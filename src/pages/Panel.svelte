@@ -13,18 +13,32 @@
   } from '../engine/flight';
   import { iconOf, moduleById } from '../data/modules';
   import { progress } from '../app/progress.svelte';
-  import { tx } from '../i18n/i18n.svelte';
-  import LangToggle from '../components/LangToggle.svelte';
   import Sheet from '../components/Sheet.svelte';
   import EngineIcon from '../components/EngineIcon.svelte';
+  import { SOLO_DICE, soloPlace, soloStep } from '../engine/solo';
+  import { SOLO } from '../data/links';
+
+  /** The cockpit is English only, like real avionics: the 中文 strings stay for a later choice but are not shown. */
+  const tx = (en: string, _zh?: string): string => en;
 
   $effect(() => keepScreenOn());
+  // The installed app paints its status and navigation bars from theme-color (cream elsewhere): match the cockpit while it is open.
+  $effect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const root = document.documentElement;
+    const was = meta?.content, bg = root.style.background;
+    if (meta) meta.content = '#2a323b';
+    root.style.background = '#2a323b';
+    return () => { if (meta && was) meta.content = was; root.style.background = bg; };
+  });
 
   // ---------- stage scaling: the panel is drawn at 844×390 and scaled to the screen
   const W = 844, H = 390;
   let vw = $state(window.innerWidth), vh = $state(window.innerHeight);
   const portrait = $derived(vh > vw * 1.1);
-  const scale = $derived(portrait ? Math.min(vh / W, vw / H) : Math.min(vw / W, vh / H));
+  /** Turned to portrait, the panel's right edge sits on the phone's bottom: keep it clear of the home gesture bar. */
+  const HOME_GAP = 36;
+  const scale = $derived(portrait ? Math.min((vh - HOME_GAP) / W, vw / H) : Math.min(vw / W, vh / H));
 
   const s = $derived(flight.s);
   const windOn = $derived(hasModule('wind'));
@@ -316,6 +330,15 @@
   const RR_TOP = 'M4.2 10.5A8 8 0 0 1 17.6 5.4 M20 3.5v3.6h-3.6';
   const RR_BOT = 'M19.8 13.5A8 8 0 0 1 6.4 18.6 M4 20.5v-3.6h3.6';
   const first = $derived(firstPlayer(s));
+  // Solo variant (S. Couture): the bezel pill tracks the 8 dice of the round; one tap per die placed.
+  const solo = $derived(s.soloPlaced !== undefined);
+  const st = $derived(soloStep(s));
+  let soloOpen = $state(false);
+  const soloTap = (): void => { if (st.action !== 'done') act(soloPlace(s), click); };
+  const COL = { blue: ['blue', '藍'], orange: ['orange', '橘'] } as const;
+  const colName = (c: 'blue' | 'orange'): string => tx(COL[c][0], COL[c][1]);
+  /** Colour of the i-th die placed this round: lead, other, lead, other … */
+  const dotCol = (i: number): 'blue' | 'orange' => (i % 2 === 0 ? st.lead : st.other);
   /** Traffic icon glyph (centred, about 10 px): a small airplane on a dark tile. */
   const TFC_PLANE = 'M0 -3.6 L0.7 -1 L3.6 0.6 L3.6 1.5 L0.7 0.8 L0.5 2.6 L1.6 3.4 L-1.6 3.4 L-0.5 2.6 L-0.7 0.8 L-3.6 1.5 L-3.6 0.6 L-0.7 -1 Z';
   const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -324,16 +347,23 @@
 <svelte:window bind:innerWidth={vw} bind:innerHeight={vh} />
 
 <div class="screen">
-  <div class="stage" style="width: {W}px; height: {H}px; transform: translate(-50%, -50%) {portrait ? 'rotate(90deg)' : ''} scale({scale})">
+  <div class="stage" style="width: {W}px; height: {H}px; top: {portrait ? `calc(50% - ${HOME_GAP / 2}px)` : '50%'}; transform: translate(-50%, -50%) {portrait ? 'rotate(90deg)' : ''} scale({scale})">
     <!-- bezel -->
     <div class="bezel">
       <button class="bz" aria-label={tx('Open menu', '開啟選單')} onclick={() => (ui.menu = true)}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cfd8e0" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
       <span class="ttl">{title.code} · {title.name.toUpperCase()} · RND {s.round}/{nRounds}</span>
+      {#if solo}
+        <button class="solo" class:done={st.action === 'done'} onclick={soloTap} aria-label={st.action === 'placeLead' ? tx(`Solo: place a ${colName(st.lead)} die, then tap`, `單人：放一顆${colName(st.lead)}骰後點一下`) : st.action === 'rollOther' ? tx(`Solo: roll 1 ${colName(st.other)} die, place it, then tap`, `單人：擲 1 顆${colName(st.other)}骰並放置後點一下`) : tx('Solo: all 8 dice placed', '單人：8 顆骰都已放置')}>
+          <span class="dots">{#each Array.from({ length: SOLO_DICE }, (_, i) => i) as i (i)}<i class={dotCol(i)} class:on={i < st.placed} class:next={i === st.placed}></i>{/each}</span>
+        </button>
+        <button class="bz sinfo" onclick={() => { soloOpen = true; click(); }} aria-label={tx('Solo step and Reroll help', '單人步驟與重擲說明')}>i</button>
+      {:else}
       <span class="first {first}" aria-label={first === 'pilot' ? tx('Pilot plays first this round', '本回合機長先行') : tx('Co-Pilot plays first this round', '本回合副機長先行')}>
         {#if first === 'pilot'}◀ {tx('PILOT FIRST', '機長先')}{:else}{tx('CO-PILOT FIRST', '副機長先')} ▶{/if}
       </span>
+      {/if}
       {#if !flight.setup}<a class="nofl" href={href('new')}>{tx('NO FLIGHT · START ONE', '尚無航班 · 開始')}</a>{/if}
       <span class="grow"></span>
       {#if hasModule('realtime')}
@@ -343,7 +373,7 @@
       {/if}
       {#if flight.code}
         <button class="bz room" onclick={() => (ui.room = true)} aria-label={tx(`Room ${formatRoom(flight.code)}`, `房間 ${formatRoom(flight.code)}`)}>
-          <span class="rdot" aria-hidden="true"></span>ROOM <b>{formatRoom(flight.code)}</b><i>{matchCode(flight.code, roomData)}</i>
+          <span class="rdot" aria-hidden="true"></span><b>{formatRoom(flight.code)}</b><i>{matchCode(flight.code, roomData)}</i>
         </button>
       {/if}
       <div class="bz cof rr" role="group" aria-label={tx(`Reroll tokens: ${s.rerolls ?? 0}`, `重擲標記：${s.rerolls ?? 0}`)}>
@@ -359,7 +389,6 @@
       <button class="bz undo" onclick={() => { if (undo()) click(); }} aria-label={tx('Undo last action', '復原')}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>UNDO
       </button>
-      <LangToggle dark />
     </div>
 
     <div class="mid">
@@ -613,6 +642,8 @@
   </div>
 </div>
 
+<!-- Sheets live in a layer turned with the stage, so in portrait they rise from the panel's bottom (screen left). -->
+<div class="sheets" class:rot={portrait} style={portrait ? `width: ${vh}px; height: ${vw}px` : ''}>
 <Sheet open={trackOpen} onclose={() => (trackOpen = false)} label={tx('Approach track', '進場航道')}>
   <div class="sh-head">
     <h2 class="title">{tx('APPROACH TRACK', '進場航道')}</h2>
@@ -691,6 +722,22 @@
   </div>
 </Sheet>
 
+<Sheet dark open={soloOpen} onclose={() => (soloOpen = false)} label={tx('Solo', '單人')}>
+  <h2 class="title">{tx('SOLO', '單人')} · {st.placed}/{SOLO_DICE}</h2>
+  <p class="askend">{#if st.action === 'placeLead'}{tx(`Place 1 of your rolled ${colName(st.lead)} dice (${st.leadLeft} left).`, `放一顆已擲的${colName(st.lead)}骰（剩 ${st.leadLeft} 顆）。`)}{:else if st.action === 'rollOther'}{tx(`Roll 1 ${colName(st.other)} die and place it (${st.otherLeft} still to roll).`, `擲 1 顆${colName(st.other)}骰並放置（尚有 ${st.otherLeft} 顆要擲）。`)}{:else}{tx('All 8 dice are placed: end the round.', '8 顆骰都已放置：結束回合。')}{/if}</p>
+  {#if st.action !== 'done'}<p class="askend">{tx('A Reroll may affect', '重擲可影響')}: <b>{st.reroll.lead}</b> {colName(st.lead)}{#if st.reroll.other}{' '}+ <b>1</b> {colName(st.other)}{/if}</p>{/if}
+  <ul class="srules">
+    <li>{tx(`This round ${colName(st.lead)} leads: roll all 4 ${colName(st.lead)} dice at the start.`, `本回合${colName(st.lead)}先：回合開始時擲 4 顆${colName(st.lead)}骰。`)}</li>
+    <li>{tx('Then repeat: place 1 of those dice, roll 1 die of the other colour and place it.', '然後重複：放一顆，再擲一顆另一色骰並放置。')}</li>
+    <li>{tx('Placement follows the normal colour and value rules. A Reroll only affects dice already rolled and not yet placed.', '放置照常遵守顏色與數值規則。重擲只影響已擲出但未放置的骰子。')}</li>
+    <li>{tx('Tap the solo bar each time a die is placed. Undo fixes a wrong tap.', '每放好一顆骰點一下單人列。點錯可用 UNDO。')}</li>
+  </ul>
+  <p class="small muted scred">{tx('Solo variant v1.0 by Sylvain Couture (Nov 2023), a fan variant, not official rules.', 'Sylvain Couture 單人變體 v1.0（2023 年 11 月），粉絲規則，非官方。')} <a href={SOLO} target="_blank" rel="noopener">{tx('Variant on BGG ↗', 'BGG 上的變體 ↗')}</a></p>
+  <div class="landacts">
+    <button class="go" onclick={() => (soloOpen = false)}>{tx('OK', '好')}</button>
+  </div>
+</Sheet>
+
 <Sheet dark open={endAsk} onclose={() => (endAsk = false)} label={tx('End round?', '結束回合？')}>
   <h2 class="title">{tx('END ROUND?', '結束回合？')}</h2>
   <p class="askend">{tx('Round', '回合')} <b>{s.round}</b> → <b>{s.round + 1}</b> · {tx('Altitude', '高度')} <b>{alt}</b> → <b>{altitude({ ...s, round: s.round + 1 })}</b></p>
@@ -699,6 +746,7 @@
     {#if advanceBreach(s, false) === 'collision'}<p class="askend warn">{tx('An Airplane is still on your position: ending the round is a collision.', '目前位置仍有飛機：結束回合會相撞。')}</p>
     {:else if turnBreach(s, false) >= 0}<p class="askend warn">{tx('The Axis is not on a permitted Turn position: ending the round loses the flight.', 'Axis 不在允許的轉彎位置：結束回合會失敗。')}</p>{/if}
   {/if}
+  {#if solo && st.action !== 'done'}<p class="askend warn">{tx(`Solo: only ${st.placed} of ${SOLO_DICE} dice placed.`, `單人：只放了 ${st.placed} / ${SOLO_DICE} 顆骰。`)}</p>{/if}
   <div class="landacts">
     <button class="cancel" onclick={() => (endAsk = false)}>{tx('CANCEL', '取消')}</button>
     <button class="go" onclick={() => { endAsk = false; endRnd(); }}>{tx('END ROUND', '結束回合')}</button>
@@ -750,15 +798,22 @@
   {#if diePick !== 'tfc'}<p class="small muted">{tx('Speed = blue + orange', '速度 = 藍 + 橙')}{windOn ? tx(' + wind', ' + 風') : ''} = <b>{spd}</b> · {tx('Aerodynamics markers', '空氣動力標記')} {s.blue}–{s.orange}: {[tx('no move', '不前進'), tx('1 space', '1 格'), tx('2 spaces', '2 格')][mv]}</p>{/if}
   {#if diePick === 'both'}<button class="btn btn-primary" onclick={() => (diePick = null)}>{tx('Done', '完成')}</button>{/if}
 </Sheet>
+</div>
 
 <style>
+  .sheets { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+  .sheets.rot { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
   .screen { position: fixed; inset: 0; background: #2a323b; overflow: hidden; }
   .stage {
     position: absolute; left: 50%; top: 50%; transform-origin: center;
     background: linear-gradient(180deg, #4a5560, #3a4450); color: #fff; font-family: var(--cockpit);
     display: flex; flex-direction: column; gap: 6px; padding: 6px 8px 8px;
   }
-  .bezel { display: flex; align-items: center; gap: 8px; height: 26px; }
+  .bezel { display: flex; align-items: center; gap: 6px; height: 26px; }
+  /* Only the flight title gives way when the bezel is full (it ends in …); counters and buttons keep their size. */
+  .bezel > * { flex: none; }
+  .bezel > .ttl { flex: 0 1 auto; min-width: 0; }
+  .bezel > .grow { flex: 1 1 0; }
   .bz { height: 26px; min-width: 34px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 0; border-radius: 6px; background: #2b333c; color: #cfd8e0; font: 700 11px var(--cockpit); letter-spacing: 0.08em; cursor: pointer; }
   .ttl { font: 700 11px var(--cockpit); color: #cfd8e0; letter-spacing: 0.12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
   .tmr { text-decoration: none; font: 700 12px var(--mono); color: #f6a623; min-width: 58px; }
@@ -771,12 +826,25 @@
   .first { font: 700 10px var(--cockpit); letter-spacing: 0.08em; padding: 3px 8px; border-radius: 5px; white-space: nowrap; color: #fff; }
   .first.pilot { background: #2e5bd8; }
   .first.copilot { background: #f08a24; color: #1a1206; }
+  .solo { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid #3a4652; border-radius: 6px; background: #1d252e; cursor: pointer; }
+  .solo .dots { display: flex; gap: 4px; }
+  .solo .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #5d6b78; box-sizing: border-box; }
+  /* The next die to place: ringed in its colour. */
+  .solo .dots i.next.blue { border: 2.5px solid #4d7cf0; }
+  .solo .dots i.next.orange { border: 2.5px solid #f08a24; }
+  .solo.done { border-color: #2f7d4f; background: #173726; }
+  .solo .dots i.on.blue { background: #4d7cf0; border-color: #4d7cf0; }
+  .solo .dots i.on.orange { background: #f08a24; border-color: #f08a24; }
+  .bz.sinfo { font: 700 11px var(--cockpit); width: 24px; min-width: 24px; padding: 0; justify-content: center; }
+  .srules { margin: 0 0 8px; padding-left: 18px; color: #cfd8e0; font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
+  .scred { text-align: center; color: #9fb0c0; }
+  .scred a { color: inherit; }
   .rr b { color: #f6c343; font-size: 13px; }
   .rr:disabled { opacity: 0.4; cursor: default; }
-  .cof { padding: 0 5px; gap: 0; cursor: default; }
-  .cof span { padding: 0 4px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .cof { padding: 0 2px; gap: 0; cursor: default; }
+  .cof span { padding: 0 2px; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
   .cof b { color: #f6c343; font-size: 13px; }
-  .cof button { width: 26px; height: 26px; border-radius: 5px; border: 0; background: none; color: #cfd8e0; font: 700 15px var(--cockpit); cursor: pointer; }
+  .cof button { width: 20px; height: 26px; border-radius: 5px; border: 0; background: none; color: #cfd8e0; font: 700 15px var(--cockpit); cursor: pointer; }
   .cof button:disabled { opacity: 0.35; cursor: default; }
   .bz svg { flex: none; }
   .nofl { font: 700 10px var(--cockpit); color: #f6c343; text-decoration: none; padding: 3px 8px; border: 1px solid #f6c343; border-radius: 5px; }
