@@ -143,3 +143,7 @@ cockpit becomes an optional mode.
      ends, Approach when the plane advances).
   3. Our own drawing, same layout as the printed cards, our own icons.
   4. Ready to Play revisits default to the tile side matching the card colour.
+  5. Layout: the two tracks on the left and right of the screen, as on the
+     board (Approach left, Altitude right), with the strip between or below.
+  6. Home: the Continue flight card gets a **TRACKS** button above **COCKPIT**,
+     so either view is one tap away.
