@@ -111,3 +111,32 @@ accurate.
   dice calibration, printable layouts with a check ruler.
 - **M5, solo mode**, then optional Mayday / Jetstream / A→B routes with dynamic
   difficulty and landing grades.
+
+### Next: digital Approach and Altitude cards (agreed 2026-12-09)
+
+The cockpit is too much for most tables. The app's main job is to replace the
+printed tracks, so a **Tracks** view becomes the default flight panel and the
+cockpit becomes an optional mode.
+
+- **Data:** no new content. Approach tracks come from `content/approach/`
+  (spaces, airplanes, turn tabs); the Altitude card is 6000 → 0 with alternating
+  first-player arrows and Reroll icons from `REROLL_ALTS` (green/yellow side:
+  6000 and 2000; red/black side: 6000).
+- **View:** both cards side by side, in our own drawing (same layout as the
+  printed cards, own icons, no official art). Our plane marks the current space
+  on each; spaces behind it are greyed. Strip below: ADVANCE +1/+2, tap an
+  airplane to clear it, Reroll and Coffee counts, END ROUND, UNDO. Works upright.
+- **Where:** Menu → Flight panel has two modes, **Tracks** (default) and
+  **Cockpit**, saved per device; DEV 1 on the Devices card defaults to Tracks.
+  Both modes share one flight state, so switching mid-flight is fine.
+- **Build order (tests with each step):**
+  1. Engine `approachView(track, state)`: per space, past/current/airplanes
+     left/turn tab active; tests run over every track file.
+  2. Tracks view and the mode switch.
+  3. Test flights: TER (Print & Play), PRG red (Ready to Play), YUL green (base).
+- **Open questions:**
+  1. Input: tracks only (players check Axis on the board), or add an Axis
+     −2…+2 picker so the app flags bad turns and crashes?
+  2. Look: confirm "own drawing, same layout as the printed card".
+  3. Ready to Play revisits: default to the tile side matching the card colour
+     until the real sides are known?
