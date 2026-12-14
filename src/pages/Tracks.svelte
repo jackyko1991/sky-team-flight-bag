@@ -180,6 +180,9 @@
             <div class="space">
               <div class="tile alt {a.first}">
                 <span class="arrow" aria-hidden="true">{a.first === 'pilot' ? '◀' : '▶'}</span>
+                <!-- As printed: faint stripes above and below, and a line through the space either side of the number. -->
+                {#if !a.landing}<i class="stripes top" aria-hidden="true"></i><i class="stripes bot" aria-hidden="true"></i>{/if}
+                <i class="rule l" aria-hidden="true"></i><i class="rule r" aria-hidden="true"></i>
                 {#if a.landing}
                   <svg class="art" viewBox="0 0 48 24" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h40" /><path d="M8 14l26-1 6-3-2-2-8 2-6-6h-3l3 6-9 1-3-3H9l1 4z" /></g></svg>
                 {:else}
@@ -239,13 +242,22 @@
   .art { width: 52%; max-height: 70%; }
   .art.cloud { width: 40%; }
   .dice { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px 6px 2px; border-radius: 6px 6px 0 0; background: #fff; }
-  .tile.alt { border: 2px solid; cursor: default; }
-  .tile.alt.pilot { border-color: #39a8f0; }
-  .tile.alt.copilot { border-color: #f0a030; }
-  .tile.alt b { font-size: clamp(1.2rem, 5vw, 1.8rem); color: #e8eef3; letter-spacing: 0.04em; }
+  /* Altitude spaces: a thick glowing frame in the first player's colour, like the printed card. */
+  .tile.alt { --fc: #39a8f0; border: 4px solid var(--fc); cursor: default; box-shadow: 0 0 6px var(--fc), inset 0 0 8px color-mix(in srgb, var(--fc) 45%, transparent); }
+  .tile.alt.copilot { --fc: #f0a030; }
+  .tile.alt b { position: relative; z-index: 1; padding: 0 0.3em; font-size: clamp(1.2rem, 5vw, 1.8rem); color: #e8eef3; letter-spacing: 0.04em; }
+  .tile.alt .art { position: relative; z-index: 1; width: 44%; }
+  .rule { position: absolute; top: 50%; height: 2px; background: #d6e2ea; opacity: 0.85; }
+  .rule.l { left: 0; width: 16%; }
+  .rule.r { right: 0; width: 16%; }
+  .stripes { position: absolute; left: 50%; width: 34%; height: 11px; transform: translateX(-50%); opacity: 0.45;
+    background: linear-gradient(#d6e2ea, #d6e2ea) 50% 0 / 70% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 5px / 100% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 10px / 55% 1px no-repeat; }
+  .stripes.top { top: 12%; }
+  .stripes.bot { bottom: 12%; transform: translateX(-50%) scaleY(-1); }
   .arrow { position: absolute; top: 4px; font-size: 0.85rem; }
-  .pilot .arrow { left: 7px; color: #39a8f0; }
-  .copilot .arrow { right: 7px; color: #f0a030; }
+  .arrow { z-index: 1; font-size: 1rem; line-height: 1; }
+  .pilot .arrow { left: 6px; color: #39a8f0; }
+  .copilot .arrow { right: 6px; color: #f0a030; }
   .rr { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
   .rr.taken { opacity: 0.25; }
   .none { flex: 1; display: grid; place-content: center; gap: 12px; text-align: center; }
