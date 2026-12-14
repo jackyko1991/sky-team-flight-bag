@@ -120,8 +120,9 @@ is an optional mode.
 
 - **Kept simple (user, 2026-12-14):** two cards of the same width, Approach on
   the left and Altitude on the right, each scrolled by hand like the real cards
-  (both start at the bottom and stop at their last space: no empty area). A
-  finger drags them natively; a mouse or pen drags them too. Our own drawing, same layout as the printed cards. The only taps:
+  (both start at the bottom). Each card moves as one piece, header included,
+  exactly one space per drag or swipe, with no grey area outside the card.
+  A finger drags them natively; a mouse or pen drags them too. Our own drawing, same layout as the printed cards. The only taps:
   the + on an Approach space adds an Airplane token, tapping a token takes it
   off, tapping the (large) Reroll icon takes its token (tap again to put it back).
   No plane/Axis mode, no status line, no first-player pill, no advance, counters,

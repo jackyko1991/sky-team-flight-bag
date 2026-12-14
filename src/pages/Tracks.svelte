@@ -52,8 +52,9 @@
   });
 
   /**
-   * Drag a card up or down. Fingers scroll natively (touch-action: pan-y); a mouse or pen drags here too.
-   * A drag of more than a few pixels swallows the click that follows, so it never adds or takes a token.
+   * Drag a card up or down, exactly one space per drag, like sliding the real card one notch.
+   * Fingers scroll natively and snap one space at a time (scroll-snap-stop: always); a mouse or pen drags here,
+   * then the card settles one space on in the drag's direction. A drag swallows the click that follows.
    */
   function drag(el: HTMLElement): { destroy: () => void } {
     let y0 = 0, top0 = 0, id = -1, moved = false;
@@ -71,6 +72,9 @@
       if (e.pointerId !== id) return;
       id = -1;
       el.classList.remove('dragging');
+      if (!moved) return;
+      const step = (el.querySelector('.space') as HTMLElement | null)?.offsetHeight ?? 0;
+      el.scrollTo({ top: top0 + (e.clientY > y0 ? -step : step), behavior: 'smooth' });
     };
     const clickGuard = (e: MouseEvent): void => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } };
     el.addEventListener('pointerdown', down);
@@ -121,9 +125,9 @@
   {:else}
     <main class="cards">
       <!-- Approach card: start at the bottom, Airport at the top. -->
-      <section class="col" aria-label={tx('Approach Track', '進場航道')}>
-        <div class="head" style="--hc: {headColour}"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></div>
-        <div class="scroll" bind:this={apprEl} use:drag>
+      <section class="scroll" aria-label={tx('Approach Track', '進場航道')} bind:this={apprEl} use:drag>
+        <div class="card">
+          <div class="head" style="--hc: {headColour}"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></div>
           {#each [...appr].reverse() as sp (sp.i)}
             <div class="space" aria-label={tx(`Space ${sp.i + 1}: ${sp.airplanes} Airplane tokens`, `第 ${sp.i + 1} 格：${sp.airplanes} 架飛機`)}>
               {#if sp.turn}
@@ -169,9 +173,9 @@
       </section>
 
       <!-- Altitude card: 6000 at the bottom, landing at the top. -->
-      <section class="col" aria-label={tx('Altitude Track', '高度軌')}>
-        <div class="head bars"><span style="background: {SIDE_BARS[side][0]}"></span><span style="background: {SIDE_BARS[side][1]}"></span></div>
-        <div class="scroll" bind:this={altEl} use:drag>
+      <section class="scroll" aria-label={tx('Altitude Track', '高度軌')} bind:this={altEl} use:drag>
+        <div class="card">
+          <div class="head bars"><span style="background: {SIDE_BARS[side][0]}"></span><span style="background: {SIDE_BARS[side][1]}"></span></div>
           {#each [...alts].reverse() as a (a.ft)}
             <div class="space">
               <div class="tile alt {a.first}">
@@ -209,16 +213,18 @@
   .ib { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #3a4450; color: #cfd8e0; cursor: pointer; }
 
   .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .col { display: flex; flex-direction: column; min-height: 0; border-radius: 14px; background: #c9ced3; overflow: hidden; box-shadow: inset 0 0 0 1px #0003; }
-  .head { display: flex; align-items: baseline; gap: 6px; min-height: 40px; box-sizing: border-box; padding: 7px 10px; background: var(--hc); color: #fff; font-family: var(--font); }
+  /* Each card is the whole printed card (header included) and moves as one; nothing grey shows outside it. */
+  .card { margin-top: auto; flex: none; border-radius: 14px; background: #c9ced3; overflow: hidden; box-shadow: inset 0 0 0 1px #0003; }
+  .head { scroll-snap-align: start; display: flex; align-items: baseline; gap: 6px; min-height: 40px; box-sizing: border-box; padding: 7px 10px; background: var(--hc); color: #fff; font-family: var(--font); }
   .head b { font-size: 1.15rem; font-weight: 900; }
   .head span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; }
   .head.bars { flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 18%; background: #c9ced3; }
   .head.bars span { flex: none; width: 100%; height: 8px; border-radius: 4px; }
-  .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scroll { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .scroll::-webkit-scrollbar { display: none; }
-  .scroll { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-  .scroll:global(.dragging) { cursor: grabbing; }
+  .scroll { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; scroll-snap-type: y mandatory; }
+  .scroll:global(.dragging) { cursor: grabbing; scroll-snap-type: none; }
+  .space { scroll-snap-align: end; scroll-snap-stop: always; }
   .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
   .tile { position: relative; height: 100%; border-radius: 10px; background: radial-gradient(ellipse at 50% 70%, #1f5f8c, #0d2238 75%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #0006; }
   .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 72px; height: 18px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
