@@ -173,7 +173,11 @@
                 {#if sp.airport}
                   <svg class="art" viewBox="0 0 48 28" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round"><path d="M2 26h44" /><path d="M10 26V11M7 11h6v-4H7z" /><path d="M16 26V15h26v11M16 19h26M23 15v11M30 15v11M37 15v11" /></g></svg>
                 {:else if sp.i === 0}
-                  <svg class="art cloud" viewBox="0 0 48 20" aria-hidden="true"><path d="M8 16h30a5 5 0 0 0 0-10 8 8 0 0 0-15-2 6 6 0 0 0-10 4 4 4 0 0 0-5 8z" fill="#e8eef3" opacity=".75" /></svg>
+                  <svg class="art cloud" viewBox="0 0 72 24" aria-hidden="true"><g fill="#e8eef3" opacity=".8">
+                    <!-- Three clouds, as printed: a small one either side of a big one, the right one higher. -->
+                    <path d="M3 21h12a3 3 0 0 0 0-6 4.5 4.5 0 0 0-8.5-1A3.5 3.5 0 0 0 3 21z" />
+                    <path d="M22 21h26a5.5 5.5 0 0 0 0-11 9 9 0 0 0-17-3 6.5 6.5 0 0 0-9 14z" />
+                    <path d="M57 13h10a2.5 2.5 0 0 0 0-5 4 4 0 0 0-7.5-1A3 3 0 0 0 57 13z" /></g></svg>
                 {/if}
                 {#if sp.icons}
                   <span class="dice" aria-hidden="true">
@@ -198,21 +202,21 @@
               <div class="tile alt {a.first}">
                 <span class="arrow" aria-hidden="true">{a.first === 'pilot' ? '◀' : '▶'}</span>
                 <!-- As printed: faint stripes above and below, and a line through the space either side of the number. -->
-                <span class="row">
+                <span class="row" class:landing={a.landing}>
                   <i class="rule l" aria-hidden="true"></i>
                   {#if a.landing}
                     <svg class="art" viewBox="0 0 48 24" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h40" /><path d="M8 14l26-1 6-3-2-2-8 2-6-6h-3l3 6-9 1-3-3H9l1 4z" /></g></svg>
                   {:else}
                     <span class="num"><i class="stripes" aria-hidden="true"></i><b class="mono">{a.ft}</b><i class="stripes bot" aria-hidden="true"></i></span>
                   {/if}
-                  <i class="rule r" aria-hidden="true"></i>
+                  {#if a.reroll}
+                    <button class="rr" class:taken={a.reroll === 'taken'} onclick={() => act(toggleReroll(s, a.ft), click)}
+                      aria-label={a.reroll === 'token' ? tx(`Take the Reroll token at ${a.ft}`, `拿取 ${a.ft} 的重擲標記`) : tx(`Put the Reroll token back at ${a.ft}`, `把重擲標記放回 ${a.ft}`)}>
+                      <RerollIcon size={40} />
+                    </button>
+                  {/if}
+                  <i class="rule r" class:short={!!a.reroll} aria-hidden="true"></i>
                 </span>
-                {#if a.reroll}
-                  <button class="rr" class:taken={a.reroll === 'taken'} onclick={() => act(toggleReroll(s, a.ft), click)}
-                    aria-label={a.reroll === 'token' ? tx(`Take the Reroll token at ${a.ft}`, `拿取 ${a.ft} 的重擲標記`) : tx(`Put the Reroll token back at ${a.ft}`, `把重擲標記放回 ${a.ft}`)}>
-                    <RerollIcon size={40} />
-                  </button>
-                {/if}
               </div>
             </div>
           {/each}
@@ -267,7 +271,7 @@
   .tok.add { background: none; box-shadow: inset 0 0 0 2px #ffffff88; border: 0; }
   .tok.add:active { background: #ffffff22; }
   .art { width: 52%; max-height: 70%; }
-  .art.cloud { width: 40%; }
+  .art.cloud { width: 62%; }
   .dice { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px 6px 2px; border-radius: 6px 6px 0 0; background: #fff; }
   /* Altitude spaces: a thick glowing frame in the first player's colour, like the printed card. */
   .tile.alt { --fc: #39a8f0; --gap: 7px; cursor: default; }
@@ -276,9 +280,12 @@
   .tile.alt::before { top: 0; border-bottom: 0; border-radius: 10px 10px 0 0; }
   .tile.alt::after { bottom: 0; border-top: 0; border-radius: 0 0 10px 10px; }
   .tile.alt.copilot { --fc: #f0a030; }
-  /* Middle row: line · number (stripes above and below) · line. The lines run in from the card's edge,
-     through the gap in the frame, and stop short of the number. */
-  .row { position: absolute; left: -7px; right: -7px; top: 0; bottom: 0; display: flex; align-items: center; gap: 8px; }
+  /* Middle row: line · number (stripes above and below) · [Reroll icon] · line. The lines start at the edge of
+     the dark box, through the gap in the frame, and stop short of the number. */
+  .row { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; }
+  /* Landing space: only short ticks at the sides; a Reroll icon leaves a short line after it. */
+  .row.landing { justify-content: space-between; }
+  .row.landing .rule, .rule.short { flex: 0 0 8px; }
   .num { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .tile.alt b { font-size: clamp(1.1rem, 4.6vw, 1.7rem); line-height: 1; color: #e8eef3; letter-spacing: 0.04em; }
   .tile.alt .art { flex: none; width: 40%; }
@@ -290,7 +297,7 @@
   .arrow { z-index: 1; top: 9px; font-size: 1rem; line-height: 1; }
   .pilot .arrow { left: 11px; color: #39a8f0; }
   .copilot .arrow { right: 11px; color: #f0a030; }
-  .rr { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .rr { flex: none; display: grid; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
   .rr.taken { opacity: 0.25; }
   .none { flex: 1; display: grid; place-content: center; gap: 12px; text-align: center; }
   .start { padding: 14px 20px; border-radius: 12px; background: #49d17d; color: #062b14; font-weight: 700; text-decoration: none; }
