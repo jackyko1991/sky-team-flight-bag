@@ -19,12 +19,14 @@ export interface Settings {
   syncMode: SyncMode;
   /** Custom sync server URL. */
   syncUrl: string;
+  /** Flight panel view on this device: the Approach and Altitude cards (default), or the full cockpit. */
+  panelView: 'tracks' | 'cockpit';
 }
 
 const defaults: Settings = {
   keepAwake: true, confirmEnd: true, sound: true, vibration: true,
   dice: 'buttons', dieMm: 16, touchLock: true, text: 'm', installDismissed: false,
-  syncMode: 'official', syncUrl: '',
+  syncMode: 'official', syncUrl: '', panelView: 'tracks',
 };
 
 function load(): Settings {

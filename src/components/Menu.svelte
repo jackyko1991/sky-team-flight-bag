@@ -5,6 +5,7 @@
   import { moduleById, iconOf } from '../data/modules';
   import { BOXES } from '../data/boxes';
   import { formatRoom } from '../engine/room';
+  import { settings } from '../app/settings.svelte';
   import { lt, tx } from '../i18n/i18n.svelte';
 
   const here = $derived(route.parts[0] ?? '');
@@ -38,11 +39,16 @@
         <span class="tag">{tx('ROOM', '房間')}</span>
       </button>
     {/if}
-    <a href={href('panel')} class="item" class:sub={!!flight.code} class:on={here === 'panel'}>
+    <a href={href('panel')} class="item" class:sub={!!flight.code} class:on={here === 'panel' || here === 'tracks' || here === 'cockpit'}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5 13h3l2-4 3 7 2-3h4" /></svg>
       <span>{tx('Flight panel', '飛行儀表')}</span>
       {#if flight.setup}<span class="tag mono">RND {flight.s.round}</span>{/if}
     </a>
+    <!-- Which view the flight panel opens on this device: the cards (default) or the full cockpit. -->
+    <div class="view" class:sub={!!flight.code} role="group" aria-label={tx('Flight panel view', '飛行儀表檢視')}>
+      <a href={href('tracks')} aria-current={settings.panelView === 'tracks' ? 'true' : undefined}>{tx('Tracks', '航道')}</a>
+      <a href={href('cockpit')} aria-current={settings.panelView === 'cockpit' ? 'true' : undefined}>{tx('Cockpit', '駕駛艙')}</a>
+    </div>
     {#each panels as m (m!.id)}
       <a href={href(m!.page!)} class="item sub" class:on={here === m!.page}>
         <img src={iconOf(m!.id)} alt="" width="22" height="22" />
@@ -108,6 +114,10 @@
   .item.sub { min-height: 40px; padding-left: 26px; font-size: 0.85rem; }
   /* Current page: a light tint and an accent bar, not a heavy dark fill. */
   .item.on { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--accent); }
+  .view { display: flex; gap: 4px; margin: 0 12px 4px 46px; padding: 3px; border-radius: 10px; background: var(--paper-2); }
+  .view.sub { margin-left: 60px; }
+  .view a { flex: 1; min-height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: var(--muted); text-decoration: none; font: 700 0.8rem var(--font); }
+  .view a[aria-current='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px #0002; }
   .tag { font: 700 0.69rem var(--mono); color: var(--muted); }
 
   .bx { flex: none; border-radius: 6px; }

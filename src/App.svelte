@@ -7,6 +7,8 @@
   import PreFlight from './pages/PreFlight.svelte';
   import Join from './pages/Join.svelte';
   import Panel from './pages/Panel.svelte';
+  import Tracks from './pages/Tracks.svelte';
+  import { settings } from './app/settings.svelte';
   import Boxes from './pages/Boxes.svelte';
   import Scenarios from './pages/Scenarios.svelte';
   import Kerosene from './pages/Kerosene.svelte';
@@ -18,6 +20,9 @@
   const page = $derived(route.parts[0] ?? '');
   // Old Boarding links: the room is a modal over the panel now.
   $effect(() => { if (page === 'boarding') go('panel', { room: true }); });
+  // #/tracks and #/cockpit open that view and make it this device's choice for #/panel.
+  $effect(() => { if (page === 'tracks' || page === 'cockpit') settings.panelView = page; });
+  const cockpit = $derived(page === 'cockpit' || (page !== 'tracks' && settings.panelView === 'cockpit'));
 </script>
 
 {#if page === 'new' && route.parts[1]}
@@ -26,11 +31,11 @@
   <Scenarios initial="todo" />
 {:else if page === 'boarding'}
   <!-- Old Boarding links: the room is a modal now. -->
-  <Panel />
+  {#if cockpit}<Panel />{:else}<Tracks />{/if}
 {:else if page === 'join'}
   <Join code={route.parts[1] ?? ''} />
-{:else if page === 'panel'}
-  <Panel />
+{:else if page === 'panel' || page === 'tracks' || page === 'cockpit'}
+  {#if cockpit}<Panel />{:else}<Tracks />{/if}
 {:else if page === 'box' || page === 'modules'}
   <Boxes key={page === 'box' ? route.parts[1] ?? '' : ''} />
 {:else if page === 'scenarios'}

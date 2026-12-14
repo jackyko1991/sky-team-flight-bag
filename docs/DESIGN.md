@@ -112,7 +112,7 @@ accurate.
 - **M5, solo mode**, then optional Mayday / Jetstream / A→B routes with dynamic
   difficulty and landing grades.
 
-### Next: digital Approach and Altitude cards (agreed 2026-12-09)
+### Digital Approach and Altitude cards (agreed 2026-12-09, built 2026-12-14)
 
 The cockpit is too much for most tables. The app's main job is to replace the
 printed tracks, so a **Tracks** view becomes the default flight panel and the
@@ -147,3 +147,10 @@ cockpit becomes an optional mode.
      board (Approach left, Altitude right), with the strip between or below.
   6. Home: the Continue flight card gets a **TRACKS** button above **COCKPIT**,
      so either view is one tap away.
+- **Built (2026-12-14):** `engine/tracks.ts` (approachView, altitudeView,
+  advance, tracksStatus; tests in `tests/tracks.test.ts`, run over every track
+  file) and `pages/Tracks.svelte`. Routes: `#/panel` opens this device's view
+  (setting `panelView`, Tracks by default); `#/tracks` and `#/cockpit` open one
+  view and remember it. Plane mode is `FlightState.plane` ('board' | 'app'), so
+  it syncs. Landing check: A from the tracks, C from the Axis in App mode, the
+  rest ticked by the players. Traffic die: tap the icons on the Current Position.
