@@ -112,38 +112,31 @@ accurate.
 - **M5, solo mode**, then optional Mayday / Jetstream / A→B routes with dynamic
   difficulty and landing grades.
 
-### Next: digital Approach and Altitude cards (agreed 2026-12-09)
+### Digital Approach and Altitude cards (agreed 2026-12-09, built 2026-12-14)
 
 The cockpit is too much for most tables. The app's main job is to replace the
-printed tracks, so a **Tracks** view becomes the default flight panel and the
-cockpit becomes an optional mode.
+printed tracks, so a **Tracks** view is the default flight panel and the cockpit
+is an optional mode.
 
-- **Data:** no new content. Approach tracks come from `content/approach/`
-  (spaces, airplanes, turn tabs); the Altitude card is 6000 → 0 with alternating
-  first-player arrows and Reroll icons from `REROLL_ALTS` (green/yellow side:
-  6000 and 2000; red/black side: 6000).
-- **View:** both cards side by side, in our own drawing (same layout as the
-  printed cards, own icons, no official art). Our plane marks the current space
-  on each; spaces behind it are greyed. Strip below: ADVANCE +1/+2, tap an
-  airplane to clear it, Reroll and Coffee counts, END ROUND, UNDO. Works upright.
-- **Where:** Menu → Flight panel has two modes, **Tracks** (default) and
-  **Cockpit**, saved per device; DEV 1 on the Devices card defaults to Tracks.
-  Both modes share one flight state, so switching mid-flight is fine.
-- **Build order (tests with each step):**
-  1. Engine `approachView(track, state)`: per space, past/current/airplanes
-     left/turn tab active; tests run over every track file.
-  2. Tracks view and the mode switch.
-  3. Test flights: TER (Print & Play), PRG red (Ready to Play), YUL green (base).
-- **Decisions (user, 2026-12-09):**
-  1. Plane is a per-flight choice: **digital plane** (the app also tracks Axis
-     and flags bad turns and crashes) or **physical plane** (the app shows only
-     the tracks; players check Axis on the board).
-  2. The tracks move like the real cards: the current space stays in the same
-     place on screen and the cards slide down under it (Altitude when a round
-     ends, Approach when the plane advances).
-  3. Our own drawing, same layout as the printed cards, our own icons.
-  4. Ready to Play revisits default to the tile side matching the card colour.
-  5. Layout: the two tracks on the left and right of the screen, as on the
-     board (Approach left, Altitude right), with the strip between or below.
-  6. Home: the Continue flight card gets a **TRACKS** button above **COCKPIT**,
-     so either view is one tap away.
+- **Kept simple (user, 2026-12-14):** two cards of the same width, Approach on
+  the left and Altitude on the right, each scrolled by hand like the real cards
+  (both start at the bottom). Each card moves as one piece, header included,
+  exactly one space per drag or swipe, with no grey area outside the card. It
+  can always slide down (even when it fits the screen) until its top space
+  reaches the bottom; the page background shows above it.
+  A finger drags them natively; a mouse or pen drags them too. Our own drawing, same layout as the printed cards. The only taps:
+  the + on an Approach space adds an Airplane token, tapping a token takes it
+  off, tapping the (large) Reroll icon takes its token (tap again to put it back).
+  No plane/Axis mode, no status line, no first-player pill, no advance, counters,
+  END ROUND or "to go": the board does all of that.
+- **Data:** Approach tracks from `content/approach/`; the Altitude card is
+  6000 → 0 with alternating first-player arrows and Reroll icons from
+  `REROLL_ALTS` (green/yellow side: 6000 and 2000; red/black side: 6000).
+  Ready to Play cards already name the red/black side.
+- **Where:** `#/panel` opens this device's view (setting `panelView`, Tracks by
+  default); `#/tracks` and `#/cockpit` open one view and remember it. Menu has a
+  Tracks | Cockpit switch under Flight panel; the Home card has TRACKS above
+  COCKPIT; DEV 1 on the Devices card names the view.
+- **Code:** `engine/tracks.ts` (approachSpaces, addPlane, removePlane,
+  altitudeSpaces, toggleReroll; tests in `tests/tracks.test.ts` over every track
+  file) and `pages/Tracks.svelte`.

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { go, route } from '../app/router.svelte';
+  import { settings } from '../app/settings.svelte';
   import { ADDABLE, buildSetup, lockedModules, modeOf, startFlight } from '../app/flight.svelte';
   import { iconOf, moduleById } from '../data/modules';
   import { AIRPORTS, BOX_NAME, cardById, isReady, DIFF_COLOUR, DIFF_NAME } from '../data/scenarios';
@@ -164,7 +165,7 @@
         {#each plan as d (d.id)}
           <div class="dev">
             <span class="mono did">{d.id}</span>
-            {#if d.panel}<span class="pill">{tx('Flight panel', '飛行儀表')}</span>{/if}
+            {#if d.panel}<span class="pill">{tx('Flight panel', '飛行儀表')} · {settings.panelView === 'cockpit' ? tx('Cockpit', '駕駛艙') : tx('Tracks', '航道')}</span>{/if}
             {#each d.items as k (k)}<span class="pill"><img src={iconOf(k)} alt="" width="16" height="16" />{lt(moduleById(k)?.name)}</span>{/each}
             {#if d.items.length < d.cap}<span class="free">{tx('free slot', '空位')}</span>{/if}
           </div>

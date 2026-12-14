@@ -50,9 +50,9 @@
 
   <main class="page-body">
     {#if flight.setup}
-      <!-- The whole card opens the cockpit; the QR opens the room share page on top of it. -->
+      <!-- The whole card opens this device's flight panel view; TRACKS and COCKPIT open one of them; the QR opens the room on top. -->
       <div class="cont">
-        <a class="stretch" href={href('panel')} aria-label={tx('Continue flight: open the cockpit', '繼續航班：開啟駕駛艙')}></a>
+        <a class="stretch" href={href('panel')} aria-label={tx('Continue flight: open the flight panel', '繼續航班：開啟飛行儀表')}></a>
         <div class="row">
           <span class="eyebrow">{tx('Continue flight', '繼續航班')}</span>
           {#if flight.code}<span class="code mono" aria-label={tx('Room code', '房間碼')}>{formatRoom(flight.code)}</span>{/if}
@@ -72,7 +72,10 @@
           <div class="chips">
             {#each mods as id (id)}<span class="chip"><img src={iconOf(id)} alt="" width="18" height="18" />{lt(moduleById(id)?.name)}</span>{/each}
           </div>
-          <span class="go">{tx('COCKPIT', '駕駛艙')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></span>
+          <span class="gos">
+            <a class="go" href={href('tracks')}>{tx('TRACKS', '航道')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+            <a class="go alt" href={href('cockpit')}>{tx('COCKPIT', '駕駛艙')} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+          </span>
         </div>
         </div>
         {#if flight.code}
@@ -166,7 +169,10 @@
   .stats i { font: 700 1.45rem/1.1 var(--mono); font-style: normal; }
   .stats small { font-size: 0.8rem; color: var(--muted); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  .foot2 { align-items: center; }
+  .foot2 { align-items: flex-end; }
+  .gos { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: stretch; gap: 6px; flex: none; }
+  .go { justify-content: space-between; text-decoration: none; }
+  .go.alt { background: none; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .go { display: flex; align-items: center; gap: 3px; flex: none; padding: 6px 10px 6px 12px; border-radius: 10px; background: var(--accent); color: #fff; font: 800 0.72rem/1.3 var(--font); letter-spacing: 0.1em; }
   .log { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
   .logrow { display: flex; align-items: baseline; justify-content: space-between; text-decoration: none; color: inherit; }
