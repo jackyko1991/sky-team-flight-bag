@@ -198,13 +198,15 @@
               <div class="tile alt {a.first}">
                 <span class="arrow" aria-hidden="true">{a.first === 'pilot' ? '◀' : '▶'}</span>
                 <!-- As printed: faint stripes above and below, and a line through the space either side of the number. -->
-                {#if !a.landing}<i class="stripes top" aria-hidden="true"></i><i class="stripes bot" aria-hidden="true"></i>{/if}
-                <i class="rule l" aria-hidden="true"></i><i class="rule r" aria-hidden="true"></i>
-                {#if a.landing}
-                  <svg class="art" viewBox="0 0 48 24" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h40" /><path d="M8 14l26-1 6-3-2-2-8 2-6-6h-3l3 6-9 1-3-3H9l1 4z" /></g></svg>
-                {:else}
-                  <b class="mono">{a.ft}</b>
-                {/if}
+                <span class="row">
+                  <i class="rule l" aria-hidden="true"></i>
+                  {#if a.landing}
+                    <svg class="art" viewBox="0 0 48 24" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h40" /><path d="M8 14l26-1 6-3-2-2-8 2-6-6h-3l3 6-9 1-3-3H9l1 4z" /></g></svg>
+                  {:else}
+                    <span class="num"><i class="stripes" aria-hidden="true"></i><b class="mono">{a.ft}</b><i class="stripes bot" aria-hidden="true"></i></span>
+                  {/if}
+                  <i class="rule r" aria-hidden="true"></i>
+                </span>
                 {#if a.reroll}
                   <button class="rr" class:taken={a.reroll === 'taken'} onclick={() => act(toggleReroll(s, a.ft), click)}
                     aria-label={a.reroll === 'token' ? tx(`Take the Reroll token at ${a.ft}`, `拿取 ${a.ft} 的重擲標記`) : tx(`Put the Reroll token back at ${a.ft}`, `把重擲標記放回 ${a.ft}`)}>
@@ -272,16 +274,16 @@
   .tile.alt::before { top: 0; border-bottom: 0; border-radius: 10px 10px 0 0; }
   .tile.alt::after { bottom: 0; border-top: 0; border-radius: 0 0 10px 10px; }
   .tile.alt.copilot { --fc: #f0a030; }
-  .tile.alt b { position: relative; z-index: 1; padding: 0 0.3em; font-size: clamp(1.2rem, 5vw, 1.8rem); color: #e8eef3; letter-spacing: 0.04em; }
-  .tile.alt .art { position: relative; z-index: 1; width: 44%; }
-  /* The line runs in from the card's edge, through the gap in the frame. */
-  .rule { position: absolute; top: calc(50% - 1px); height: 2px; background: #d6e2ea; }
-  .rule.l { left: -7px; width: calc(17% + 7px); }
-  .rule.r { right: -7px; width: calc(17% + 7px); }
-  .stripes { position: absolute; left: 50%; width: 34%; height: 11px; transform: translateX(-50%); opacity: 0.45;
-    background: linear-gradient(#d6e2ea, #d6e2ea) 50% 0 / 70% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 5px / 100% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 10px / 55% 1px no-repeat; }
-  .stripes.top { top: 12%; }
-  .stripes.bot { bottom: 12%; transform: translateX(-50%) scaleY(-1); }
+  /* Middle row: line · number (stripes above and below) · line. The lines run in from the card's edge,
+     through the gap in the frame, and stop short of the number. */
+  .row { position: absolute; left: -7px; right: -7px; top: 0; bottom: 0; display: flex; align-items: center; gap: 8px; }
+  .num { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tile.alt b { font-size: clamp(1.1rem, 4.6vw, 1.7rem); line-height: 1; color: #e8eef3; letter-spacing: 0.04em; }
+  .tile.alt .art { flex: none; width: 40%; }
+  .rule { flex: 1; height: 2px; background: #d6e2ea; }
+  .stripes { width: 3.2em; height: 9px; opacity: 0.45;
+    background: linear-gradient(#d6e2ea, #d6e2ea) 50% 0 / 70% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 4px / 100% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 8px / 55% 1px no-repeat; }
+  .stripes.bot { transform: scaleY(-1); }
   .arrow { position: absolute; top: 4px; font-size: 0.85rem; }
   .arrow { z-index: 1; top: 9px; font-size: 1rem; line-height: 1; }
   .pilot .arrow { left: 11px; color: #39a8f0; }
