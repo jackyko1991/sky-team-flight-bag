@@ -6,7 +6,7 @@
   import { keepScreenOn } from '../app/wakeLock.svelte';
   import { click, radioCleared } from '../app/sound';
   import { altitudeSide, type Patch } from '../engine/flight';
-  import { addPlane, altitudeSpaces, approachSpaces, removePlane, toggleReroll } from '../engine/tracks';
+  import { addPlane, altitudeSpaces, approachSpaces, MAX_PLANES, removePlane, toggleReroll } from '../engine/tracks';
   import { approachByRef } from '../data/approach';
   import { DIFF_COLOUR } from '../data/scenarios';
   import { tx } from '../i18n/i18n.svelte';
@@ -15,7 +15,7 @@
   /**
    * Tracks view (the default flight panel): the Approach card on the left and the Altitude card on the right,
    * drawn in our own style with the printed layout. Players scroll each card by hand, like sliding the real ones.
-   * Tap a space to add an Airplane token, tap a token to take it off, tap a Reroll icon to take its token.
+   * Tap + on a space to add an Airplane token, tap a token to take it off, tap a Reroll icon to take its token.
    */
   $effect(() => keepScreenOn());
   // The installed app paints its status and navigation bars from theme-color: match this dark view while it is open.
@@ -44,7 +44,7 @@
     sound?.();
   }
 
-  // Both cards start at their first space, which is at the bottom.
+  // Both cards start at their first space, at the bottom; scroll up and down to slide them like the real cards.
   let apprEl = $state<HTMLElement>();
   let altEl = $state<HTMLElement>();
   $effect(() => {
@@ -86,10 +86,9 @@
       <section class="col" aria-label={tx('Approach Track', '進場航道')}>
         <div class="head" style="--hc: {headColour}"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></div>
         <div class="scroll" bind:this={apprEl}>
+          <div class="room" aria-hidden="true"></div>
           {#each [...appr].reverse() as sp (sp.i)}
-            <div class="space" role="button" tabindex="0" onclick={() => act(addPlane(s, sp.i), click)}
-              onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(addPlane(s, sp.i), click); } }}
-              aria-label={tx(`Space ${sp.i + 1}: ${sp.airplanes} Airplane tokens. Tap to add one.`, `第 ${sp.i + 1} 格：${sp.airplanes} 架飛機。點一下加一架。`)}>
+            <div class="space" aria-label={tx(`Space ${sp.i + 1}: ${sp.airplanes} Airplane tokens`, `第 ${sp.i + 1} 格：${sp.airplanes} 架飛機`)}>
               {#if sp.turn}
                 <svg class="tab" viewBox="0 0 72 18" aria-hidden="true">
                   {#each MARKS as m (m.p)}
@@ -104,10 +103,15 @@
               <div class="tile">
                 <div class="planes">
                   {#each Array.from({ length: sp.airplanes }, (_, k) => k) as k (k)}
-                    <button class="tok" onclick={(e) => { e.stopPropagation(); act(removePlane(s, sp.i), radioCleared); }} aria-label={tx(`Take an Airplane token off space ${sp.i + 1}`, `從第 ${sp.i + 1} 格移除一架飛機`)}>
+                    <button class="tok" onclick={() => act(removePlane(s, sp.i), radioCleared)} aria-label={tx(`Take an Airplane token off space ${sp.i + 1}`, `從第 ${sp.i + 1} 格移除一架飛機`)}>
                       <svg viewBox="-6 -6 12 12" width="20" height="20" aria-hidden="true"><path d={PLANE} fill="#fff" transform="scale(1.25)" /></svg>
                     </button>
                   {/each}
+                  {#if sp.airplanes < MAX_PLANES}
+                    <button class="tok add" onclick={() => act(addPlane(s, sp.i), click)} aria-label={tx(`Add an Airplane token on space ${sp.i + 1}`, `在第 ${sp.i + 1} 格加一架飛機`)}>
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
+                    </button>
+                  {/if}
                 </div>
                 {#if sp.airport}
                   <svg class="art" viewBox="0 0 48 28" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round"><path d="M2 26h44" /><path d="M10 26V11M7 11h6v-4H7z" /><path d="M16 26V15h26v11M16 19h26M23 15v11M30 15v11M37 15v11" /></g></svg>
@@ -131,6 +135,7 @@
       <section class="col" aria-label={tx('Altitude Track', '高度軌')}>
         <div class="head bars"><span style="background: {SIDE_BARS[side][0]}"></span><span style="background: {SIDE_BARS[side][1]}"></span></div>
         <div class="scroll" bind:this={altEl}>
+          <div class="room" aria-hidden="true"></div>
           {#each [...alts].reverse() as a (a.ft)}
             <div class="space">
               <div class="tile alt {a.first}">
@@ -143,7 +148,7 @@
                 {#if a.reroll}
                   <button class="rr" class:taken={a.reroll === 'taken'} onclick={() => act(toggleReroll(s, a.ft), click)}
                     aria-label={a.reroll === 'token' ? tx(`Take the Reroll token at ${a.ft}`, `拿取 ${a.ft} 的重擲標記`) : tx(`Put the Reroll token back at ${a.ft}`, `把重擲標記放回 ${a.ft}`)}>
-                    <RerollIcon size={26} />
+                    <RerollIcon size={40} />
                   </button>
                 {/if}
               </div>
@@ -176,12 +181,16 @@
   .head.bars span { flex: none; width: 100%; height: 8px; border-radius: 4px; }
   .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .scroll::-webkit-scrollbar { display: none; }
-  .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .space:active .tile:not(.alt) { filter: brightness(1.25); }
+  /* Room above the card, so it always slides: any space, up to the last one, can be scrolled down to the bottom. */
+  .scroll { container-type: size; }
+  .room { height: calc(100cqh - var(--sh)); }
+  .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
   .tile { position: relative; height: 100%; border-radius: 10px; background: radial-gradient(ellipse at 50% 70%, #1f5f8c, #0d2238 75%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #0006; }
   .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 72px; height: 18px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
   .planes { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; flex-wrap: wrap; max-height: 92%; gap: 3px; }
   .tok { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #15181c; box-shadow: 0 0 0 1.5px #ffffff55; cursor: pointer; }
+  .tok.add { background: none; box-shadow: inset 0 0 0 2px #ffffff88; border: 0; }
+  .tok.add:active { background: #ffffff22; }
   .art { width: 52%; max-height: 70%; }
   .art.cloud { width: 40%; }
   .dice { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px 6px 2px; border-radius: 6px 6px 0 0; background: #fff; }
@@ -192,7 +201,7 @@
   .arrow { position: absolute; top: 4px; font-size: 0.85rem; }
   .pilot .arrow { left: 7px; color: #39a8f0; }
   .copilot .arrow { right: 7px; color: #f0a030; }
-  .rr { position: absolute; right: 4px; bottom: 4px; display: grid; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .rr { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
   .rr.taken { opacity: 0.25; }
   .none { flex: 1; display: grid; place-content: center; gap: 12px; text-align: center; }
   .start { padding: 14px 20px; border-radius: 12px; background: #49d17d; color: #062b14; font-weight: 700; text-decoration: none; }

@@ -120,9 +120,10 @@ is an optional mode.
 
 - **Kept simple (user, 2026-12-14):** two cards of the same width, Approach on
   the left and Altitude on the right, each scrolled by hand like the real cards
-  (both start at the bottom). Our own drawing, same layout as the printed cards.
-  The only taps: tap an Approach space to add an Airplane token, tap a token to
-  take it off, tap a Reroll icon to take its token (tap again to put it back).
+  (both start at the bottom, with room above so every space can slide down to
+  the bottom). Our own drawing, same layout as the printed cards. The only taps:
+  the + on an Approach space adds an Airplane token, tapping a token takes it
+  off, tapping the (large) Reroll icon takes its token (tap again to put it back).
   No plane/Axis mode, no status line, no first-player pill, no advance, counters,
   END ROUND or "to go": the board does all of that.
 - **Data:** Approach tracks from `content/approach/`; the Altitude card is
