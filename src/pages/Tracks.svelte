@@ -51,6 +51,44 @@
     for (const el of [apprEl, altEl]) if (el) el.scrollTop = el.scrollHeight;
   });
 
+  /**
+   * Drag a card up or down. Fingers scroll natively (touch-action: pan-y); a mouse or pen drags here too.
+   * A drag of more than a few pixels swallows the click that follows, so it never adds or takes a token.
+   */
+  function drag(el: HTMLElement): { destroy: () => void } {
+    let y0 = 0, top0 = 0, id = -1, moved = false;
+    const down = (e: PointerEvent): void => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      id = e.pointerId; y0 = e.clientY; top0 = el.scrollTop; moved = false;
+    };
+    const move = (e: PointerEvent): void => {
+      if (e.pointerId !== id) return;
+      const dy = e.clientY - y0;
+      if (!moved && Math.abs(dy) > 4) { moved = true; el.setPointerCapture(id); el.classList.add('dragging'); }
+      if (moved) el.scrollTop = top0 - dy;
+    };
+    const up = (e: PointerEvent): void => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      el.classList.remove('dragging');
+    };
+    const clickGuard = (e: MouseEvent): void => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('click', clickGuard, true);
+    return {
+      destroy: () => {
+        el.removeEventListener('pointerdown', down);
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        el.removeEventListener('click', clickGuard, true);
+      },
+    };
+  }
+
   /** Our own glyphs. */
   const PLANE = 'M0 -3.6 L0.7 -1 L3.6 0.6 L3.6 1.5 L0.7 0.8 L0.5 2.6 L1.6 3.4 L-1.6 3.4 L-0.5 2.6 L-0.7 0.8 L-3.6 1.5 L-3.6 0.6 L-0.7 -1 Z';
   const CUBE = 'M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z';
@@ -85,8 +123,7 @@
       <!-- Approach card: start at the bottom, Airport at the top. -->
       <section class="col" aria-label={tx('Approach Track', '進場航道')}>
         <div class="head" style="--hc: {headColour}"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></div>
-        <div class="scroll" bind:this={apprEl}>
-          <div class="room" aria-hidden="true"></div>
+        <div class="scroll" bind:this={apprEl} use:drag>
           {#each [...appr].reverse() as sp (sp.i)}
             <div class="space" aria-label={tx(`Space ${sp.i + 1}: ${sp.airplanes} Airplane tokens`, `第 ${sp.i + 1} 格：${sp.airplanes} 架飛機`)}>
               {#if sp.turn}
@@ -134,8 +171,7 @@
       <!-- Altitude card: 6000 at the bottom, landing at the top. -->
       <section class="col" aria-label={tx('Altitude Track', '高度軌')}>
         <div class="head bars"><span style="background: {SIDE_BARS[side][0]}"></span><span style="background: {SIDE_BARS[side][1]}"></span></div>
-        <div class="scroll" bind:this={altEl}>
-          <div class="room" aria-hidden="true"></div>
+        <div class="scroll" bind:this={altEl} use:drag>
           {#each [...alts].reverse() as a (a.ft)}
             <div class="space">
               <div class="tile alt {a.first}">
@@ -181,9 +217,8 @@
   .head.bars span { flex: none; width: 100%; height: 8px; border-radius: 4px; }
   .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .scroll::-webkit-scrollbar { display: none; }
-  /* Room above the card, so it always slides: any space, up to the last one, can be scrolled down to the bottom. */
-  .scroll { container-type: size; }
-  .room { height: calc(100cqh - var(--sh)); }
+  .scroll { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .scroll:global(.dragging) { cursor: grabbing; }
   .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
   .tile { position: relative; height: 100%; border-radius: 10px; background: radial-gradient(ellipse at 50% 70%, #1f5f8c, #0d2238 75%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #0006; }
   .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 72px; height: 18px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
