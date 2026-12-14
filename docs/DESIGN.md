@@ -121,7 +121,9 @@ is an optional mode.
 - **Kept simple (user, 2026-12-14):** two cards of the same width, Approach on
   the left and Altitude on the right, each scrolled by hand like the real cards
   (both start at the bottom). Each card moves as one piece, header included,
-  exactly one space per drag or swipe, with no grey area outside the card.
+  exactly one space per drag or swipe, with no grey area outside the card. It
+  can always slide down (even when it fits the screen) until its top space
+  reaches the bottom; the page background shows above it.
   A finger drags them natively; a mouse or pen drags them too. Our own drawing, same layout as the printed cards. The only taps:
   the + on an Approach space adds an Airplane token, tapping a token takes it
   off, tapping the (large) Reroll icon takes its token (tap again to put it back).

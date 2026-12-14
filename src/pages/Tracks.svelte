@@ -126,6 +126,7 @@
     <main class="cards">
       <!-- Approach card: start at the bottom, Airport at the top. -->
       <section class="scroll" aria-label={tx('Approach Track', '進場航道')} bind:this={apprEl} use:drag>
+        <div class="room" aria-hidden="true"></div>
         <div class="card">
           <div class="head" style="--hc: {headColour}"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></div>
           {#each [...appr].reverse() as sp (sp.i)}
@@ -174,6 +175,7 @@
 
       <!-- Altitude card: 6000 at the bottom, landing at the top. -->
       <section class="scroll" aria-label={tx('Altitude Track', '高度軌')} bind:this={altEl} use:drag>
+        <div class="room" aria-hidden="true"></div>
         <div class="card">
           <div class="head bars"><span style="background: {SIDE_BARS[side][0]}"></span><span style="background: {SIDE_BARS[side][1]}"></span></div>
           {#each [...alts].reverse() as a (a.ft)}
@@ -215,14 +217,17 @@
   .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   /* Each card is the whole printed card (header included) and moves as one; nothing grey shows outside it. */
   .card { margin-top: auto; flex: none; border-radius: 14px; background: #c9ced3; overflow: hidden; box-shadow: inset 0 0 0 1px #0003; }
-  .head { scroll-snap-align: start; display: flex; align-items: baseline; gap: 6px; min-height: 40px; box-sizing: border-box; padding: 7px 10px; background: var(--hc); color: #fff; font-family: var(--font); }
+  .head { height: 40px; scroll-snap-align: start; display: flex; align-items: baseline; gap: 6px; min-height: 40px; box-sizing: border-box; padding: 7px 10px; background: var(--hc); color: #fff; font-family: var(--font); }
   .head b { font-size: 1.15rem; font-weight: 900; }
   .head span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; }
   .head.bars { flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 18%; background: #c9ced3; }
   .head.bars span { flex: none; width: 100%; height: 8px; border-radius: 4px; }
   .scroll { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .scroll::-webkit-scrollbar { display: none; }
-  .scroll { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; scroll-snap-type: y mandatory; }
+  /* Empty room above the card (page background, not card grey): the card can always slide down,
+     like the real one, until its top space reaches the bottom. */
+  .room { flex: none; height: calc(100cqh - var(--sh) - 40px); }
+  .scroll { container-type: size; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; scroll-snap-type: y mandatory; }
   .scroll:global(.dragging) { cursor: grabbing; scroll-snap-type: none; }
   .space { scroll-snap-align: end; scroll-snap-stop: always; }
   .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
