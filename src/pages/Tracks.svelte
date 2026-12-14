@@ -203,19 +203,21 @@
                 <span class="arrow" aria-hidden="true">{a.first === 'pilot' ? '◀' : '▶'}</span>
                 <!-- As printed: faint stripes above and below, and a line through the space either side of the number. -->
                 <span class="row" class:landing={a.landing}>
-                  <i class="rule l" aria-hidden="true"></i>
+                  <span class="side"><i class="rule" aria-hidden="true"></i></span>
                   {#if a.landing}
                     <svg class="art" viewBox="0 0 48 24" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h40" /><path d="M8 14l26-1 6-3-2-2-8 2-6-6h-3l3 6-9 1-3-3H9l1 4z" /></g></svg>
                   {:else}
                     <span class="num"><i class="stripes" aria-hidden="true"></i><b class="mono">{a.ft}</b><i class="stripes bot" aria-hidden="true"></i></span>
                   {/if}
+                  <span class="side">
                   {#if a.reroll}
                     <button class="rr" class:taken={a.reroll === 'taken'} onclick={() => act(toggleReroll(s, a.ft), click)}
                       aria-label={a.reroll === 'token' ? tx(`Take the Reroll token at ${a.ft}`, `拿取 ${a.ft} 的重擲標記`) : tx(`Put the Reroll token back at ${a.ft}`, `把重擲標記放回 ${a.ft}`)}>
                       <RerollIcon size={40} />
                     </button>
                   {/if}
-                  <i class="rule r" class:short={!!a.reroll} aria-hidden="true"></i>
+                  <i class="rule" aria-hidden="true"></i>
+                  </span>
                 </span>
               </div>
             </div>
@@ -282,13 +284,15 @@
   .tile.alt.copilot { --fc: #f0a030; }
   /* Middle row: line · number (stripes above and below) · [Reroll icon] · line. The lines start at the edge of
      the dark box, through the gap in the frame, and stop short of the number. */
-  .row { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; }
-  /* Landing space: only short ticks at the sides; a Reroll icon leaves a short line after it. */
-  .row.landing { justify-content: space-between; }
-  .row.landing .rule, .rule.short { flex: 0 0 8px; }
+  /* Three columns, the outer two equal: the number stays centred; a Reroll icon sits just after it. */
+  .row { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  /* Landing space: only short ticks at the sides. */
+  .row.landing .rule { flex: 0 0 8px; }
+  .row.landing .side:last-child { justify-content: flex-end; }
   .num { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .tile.alt b { font-size: clamp(1.1rem, 4.6vw, 1.7rem); line-height: 1; color: #e8eef3; letter-spacing: 0.04em; }
-  .tile.alt .art { flex: none; width: 40%; }
+  .tile.alt .art { flex: none; width: clamp(56px, 18vw, 110px); }
   .rule { flex: 1; height: 2px; background: #d6e2ea; }
   .stripes { width: 3.2em; height: 9px; opacity: 0.45;
     background: linear-gradient(#d6e2ea, #d6e2ea) 50% 0 / 70% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 4px / 100% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 8px / 55% 1px no-repeat; }
