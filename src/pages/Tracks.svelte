@@ -257,6 +257,8 @@
   .scroll:global(.dragging) { cursor: grabbing; scroll-snap-type: none; }
   .space { scroll-snap-align: end; scroll-snap-stop: always; }
   .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
+  /* A thin white line splits the card's grey frame between spaces, as printed. */
+  .space + .space { border-top: 1.5px solid #ffffffcc; }
   .tile { position: relative; height: 100%; border-radius: 10px; background: radial-gradient(ellipse at 50% 70%, #1f5f8c, #0d2238 75%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #0006; }
   .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 80px; height: 25px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
   /* Tokens fill a column, then wrap into the next one: as many as the players add. */
