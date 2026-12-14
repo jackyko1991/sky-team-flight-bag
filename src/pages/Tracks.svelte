@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { apply, cardOf, flight, flightTitle, undo } from '../app/flight.svelte';
+  import { activeModules, apply, cardOf, flight, flightTitle, undo } from '../app/flight.svelte';
   import { formatRoom } from '../engine/room';
   import { href, ui } from '../app/router.svelte';
   import { buzz } from '../app/settings.svelte';
@@ -11,6 +11,9 @@
   import { DIFF_COLOUR } from '../data/scenarios';
   import { tx } from '../i18n/i18n.svelte';
   import RerollIcon from '../components/RerollIcon.svelte';
+  import AbilityStar from '../components/AbilityStar.svelte';
+  import { iconOf, moduleById } from '../data/modules';
+  import { lt } from '../i18n/i18n.svelte';
 
   /**
    * Tracks view (the default flight panel): the Approach card on the left and the Altitude card on the right,
@@ -35,7 +38,9 @@
   const side = $derived(altitudeSide(card?.track, card?.altitudeSide));
   const appr = $derived(approachSpaces(s));
   const alts = $derived(altitudeSpaces(s, side));
-  const headColour = $derived(DIFF_COLOUR[track?.difficulty ?? card?.difficulty ?? 'green'] ?? '#7fbf3f');
+  /** The card's colour, modules and Special Abilities star, as printed at the top of the card. */
+  const headColour = $derived(DIFF_COLOUR[card?.difficulty ?? track?.difficulty ?? 'green'] ?? '#7fbf3f');
+  const mods = $derived(activeModules());
   const SIDE_BARS = { greenYellow: ['#7fbf3f', '#e2a514'], redBlack: ['#d8262c', '#15181c'] } as const;
 
   function act(patch: Patch, sound?: () => void): void {
@@ -98,7 +103,11 @@
   const CUBE = 'M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z';
   const CUBE_EDGES = 'M4 7.5 L12 12 L20 7.5 M12 12 V21';
   /** Turn tab marks, −2 … +2 along a gentle arc. */
-  const MARKS = [-2, -1, 0, 1, 2].map((p) => ({ p, x: 10 + (p + 2) * 13, y: 9 + Math.abs(p) * 1.6 - (p === 0 ? 1 : 0) }));
+  /** Turn tab marks, −2 … +2 along a circular arc (highest in the middle), each turned along it, as printed. */
+  const MARKS = [-2, -1, 0, 1, 2].map((p) => {
+    const a = p * 22, rad = (a * Math.PI) / 180;
+    return { p, a, x: 40 + 34 * Math.sin(rad), y: 43 - 34 * Math.cos(rad) };
+  });
 </script>
 
 <div class="tracks">
@@ -128,17 +137,25 @@
       <section class="scroll" aria-label={tx('Approach Track', '進場航道')} bind:this={apprEl} use:drag>
         <div class="room" aria-hidden="true"></div>
         <div class="card">
-          <div class="head" style="--hc: {headColour}"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></div>
+          <div class="head" style="--hc: {headColour}">
+            <span class="nm"><b>{track?.code ?? title.code}</b><span>{track ? track.name.en : title.name}</span></span>
+            <span class="ics">
+              {#each mods as k (k)}<img src={iconOf(k)} alt={lt(moduleById(k)?.name)} title={lt(moduleById(k)?.name)} width="26" height="26" />{/each}
+              {#if card?.abilities}<span class="star" title={tx('Special Abilities', '特殊能力')}><AbilityStar n={card.abilities} size={28} /></span>{/if}
+            </span>
+          </div>
           {#each [...appr].reverse() as sp (sp.i)}
             <div class="space" aria-label={tx(`Space ${sp.i + 1}: ${sp.airplanes} Airplane tokens`, `第 ${sp.i + 1} 格：${sp.airplanes} 架飛機`)}>
               {#if sp.turn}
-                <svg class="tab" viewBox="0 0 72 18" aria-hidden="true">
+                <svg class="tab" viewBox="0 0 80 25" aria-hidden="true">
                   {#each MARKS as m (m.p)}
-                    {#if sp.turn.includes(m.p)}
-                      <path d="M{m.x - 4} {m.y - 3} L{m.x + 4} {m.y - 3} L{m.x} {m.y + 4} Z" fill="none" stroke="#2e9a4a" stroke-width="1.4" stroke-linejoin="round" />
-                    {:else}
-                      <path d="M{m.x - 3.5} {m.y - 3.5} L{m.x + 3.5} {m.y + 3.5} M{m.x + 3.5} {m.y - 3.5} L{m.x - 3.5} {m.y + 3.5}" stroke="#d8262c" stroke-width="2.2" stroke-linecap="round" />
-                    {/if}
+                    <g transform="translate({m.x.toFixed(1)} {m.y.toFixed(1)}) rotate({m.a})">
+                      {#if sp.turn.includes(m.p)}
+                        <path d="M-4 -3 L4 -3 L0 4 Z" fill="none" stroke="#2e9a4a" stroke-width="1.4" stroke-linejoin="round" />
+                      {:else}
+                        <path d="M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" stroke="#d8262c" stroke-width="2.2" stroke-linecap="round" />
+                      {/if}
+                    </g>
                   {/each}
                 </svg>
               {/if}
@@ -206,6 +223,7 @@
 <style>
   .tracks {
     --sh: clamp(72px, 11dvh, 108px);
+    --hh: 52px;
     position: fixed; inset: 0; display: flex; flex-direction: column; gap: 6px;
     padding: calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
     background: #2a323b; color: #e8eef3; font-family: var(--cockpit); overflow: hidden;
@@ -218,22 +236,27 @@
   .cards { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   /* Each card is the whole printed card (header included) and moves as one; nothing grey shows outside it. */
   .card { margin-top: auto; flex: none; border-radius: 14px; background: #c9ced3; overflow: hidden; box-shadow: inset 0 0 0 1px #0003; }
-  .head { height: 40px; scroll-snap-align: start; display: flex; align-items: baseline; gap: 6px; min-height: 40px; box-sizing: border-box; padding: 7px 10px; background: var(--hc); color: #fff; font-family: var(--font); }
-  .head b { font-size: 1.15rem; font-weight: 900; }
-  .head span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; }
+  .head { height: var(--hh); scroll-snap-align: start; display: flex; align-items: center; gap: 6px; box-sizing: border-box; padding: 6px 8px 6px 10px; background: var(--hc); color: #fff; font-family: var(--font); }
+  .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+  .nm b { font-size: 1.2rem; font-weight: 900; }
+  .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 700; }
+  .ics { flex: none; display: flex; align-items: center; gap: 3px; }
+  .ics img { display: block; border-radius: 6px; box-shadow: 0 0 0 1.5px #fff; }
+  /* The star sits on a white disc, as on the printed card. */
+  .star { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; }
   .head.bars { flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 18%; background: #c9ced3; }
   .head.bars span { flex: none; width: 100%; height: 8px; border-radius: 4px; }
   .scroll { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
   .scroll::-webkit-scrollbar { display: none; }
   /* Empty room above the card (page background, not card grey): the card can always slide down,
      like the real one, until its top space reaches the bottom. */
-  .room { flex: none; height: calc(100cqh - var(--sh) - 40px); }
+  .room { flex: none; height: calc(100cqh - var(--sh) - var(--hh)); }
   .scroll { container-type: size; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; scroll-snap-type: y mandatory; }
   .scroll:global(.dragging) { cursor: grabbing; scroll-snap-type: none; }
   .space { scroll-snap-align: end; scroll-snap-stop: always; }
   .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
   .tile { position: relative; height: 100%; border-radius: 10px; background: radial-gradient(ellipse at 50% 70%, #1f5f8c, #0d2238 75%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #0006; }
-  .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 72px; height: 18px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
+  .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 80px; height: 25px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
   /* Tokens fill a column, then wrap into the next one: as many as the players add. */
   .planes { position: absolute; left: 6px; top: 4px; bottom: 4px; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 3px; }
   .tok { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #15181c; box-shadow: 0 0 0 1.5px #ffffff55; cursor: pointer; }
@@ -243,21 +266,26 @@
   .art.cloud { width: 40%; }
   .dice { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px 6px 2px; border-radius: 6px 6px 0 0; background: #fff; }
   /* Altitude spaces: a thick glowing frame in the first player's colour, like the printed card. */
-  .tile.alt { --fc: #39a8f0; border: 4px solid var(--fc); cursor: default; box-shadow: 0 0 6px var(--fc), inset 0 0 8px color-mix(in srgb, var(--fc) 45%, transparent); }
+  .tile.alt { --fc: #39a8f0; --gap: 7px; cursor: default; }
+  /* The frame is two brackets: its left and right sides break in the middle, where the line passes through. */
+  .tile.alt::before, .tile.alt::after { content: ''; position: absolute; left: 0; right: 0; height: calc(50% - var(--gap)); box-sizing: border-box; border: 4px solid var(--fc); pointer-events: none; filter: drop-shadow(0 0 3px var(--fc)); }
+  .tile.alt::before { top: 0; border-bottom: 0; border-radius: 10px 10px 0 0; }
+  .tile.alt::after { bottom: 0; border-top: 0; border-radius: 0 0 10px 10px; }
   .tile.alt.copilot { --fc: #f0a030; }
   .tile.alt b { position: relative; z-index: 1; padding: 0 0.3em; font-size: clamp(1.2rem, 5vw, 1.8rem); color: #e8eef3; letter-spacing: 0.04em; }
   .tile.alt .art { position: relative; z-index: 1; width: 44%; }
-  .rule { position: absolute; top: 50%; height: 2px; background: #d6e2ea; opacity: 0.85; }
-  .rule.l { left: 0; width: 16%; }
-  .rule.r { right: 0; width: 16%; }
+  /* The line runs in from the card's edge, through the gap in the frame. */
+  .rule { position: absolute; top: calc(50% - 1px); height: 2px; background: #d6e2ea; }
+  .rule.l { left: -7px; width: calc(17% + 7px); }
+  .rule.r { right: -7px; width: calc(17% + 7px); }
   .stripes { position: absolute; left: 50%; width: 34%; height: 11px; transform: translateX(-50%); opacity: 0.45;
     background: linear-gradient(#d6e2ea, #d6e2ea) 50% 0 / 70% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 5px / 100% 1px no-repeat, linear-gradient(#d6e2ea, #d6e2ea) 50% 10px / 55% 1px no-repeat; }
   .stripes.top { top: 12%; }
   .stripes.bot { bottom: 12%; transform: translateX(-50%) scaleY(-1); }
   .arrow { position: absolute; top: 4px; font-size: 0.85rem; }
-  .arrow { z-index: 1; font-size: 1rem; line-height: 1; }
-  .pilot .arrow { left: 6px; color: #39a8f0; }
-  .copilot .arrow { right: 6px; color: #f0a030; }
+  .arrow { z-index: 1; top: 9px; font-size: 1rem; line-height: 1; }
+  .pilot .arrow { left: 11px; color: #39a8f0; }
+  .copilot .arrow { right: 11px; color: #f0a030; }
   .rr { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; padding: 2px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
   .rr.taken { opacity: 0.25; }
   .none { flex: 1; display: grid; place-content: center; gap: 12px; text-align: center; }
