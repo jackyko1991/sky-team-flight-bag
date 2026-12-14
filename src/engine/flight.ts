@@ -51,8 +51,6 @@ export interface FlightState {
   soloPlaced?: number;
   /** Coffee tokens in reserve from Concentration spaces (0–3). Optional for flights saved before Coffee. */
   coffee?: number;
-  /** Tracks view: where the plane (Axis) is kept. 'board' (default): the app shows the tracks only. 'app': the app also tracks the Axis and checks Turns. */
-  plane?: 'board' | 'app';
   /** Set once the flight ends: lost short of the airport, or after the landing check. */
   outcome?: 'landed' | 'crashed' | null;
   /** Radar range in spaces. */
