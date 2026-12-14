@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newFlight, REROLL_ALTS, type FlightState } from '../src/engine/flight';
-import { addPlane, altitudeSpaces, approachSpaces, MAX_PLANES, removePlane, toggleReroll } from '../src/engine/tracks';
+import { addPlane, altitudeSpaces, approachSpaces, removePlane, toggleReroll } from '../src/engine/tracks';
 import { APPROACHES } from '../src/data/approach';
 import { flightFromCard } from '../src/data/flightSetup';
 import { CARDS } from '../src/data/scenarios';
@@ -23,13 +23,11 @@ describe('Tracks: Approach card', () => {
     }
   });
 
-  it('tap a space adds a plane; past the limit it goes back to none', () => {
+  it('+ adds a plane each time, with no limit per space', () => {
     let s = flight();
-    s = { ...s, ...addPlane(s, 2) };
-    expect(s.traffic[2]).toBe(1);
-    for (let k = 1; k < MAX_PLANES; k++) s = { ...s, ...addPlane(s, 2) };
-    expect(s.traffic[2]).toBe(MAX_PLANES);
-    expect(addPlane(s, 2).traffic?.[2]).toBe(0);
+    for (let k = 0; k < 7; k++) s = { ...s, ...addPlane(s, 2) };
+    expect(s.traffic[2]).toBe(7);
+    expect(s.traffic.filter((_, i) => i !== 2).every((n) => n === 0)).toBe(true);
   });
 
   it('tap a plane takes it off; nothing to take on an empty space', () => {

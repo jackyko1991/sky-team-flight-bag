@@ -6,7 +6,7 @@
   import { keepScreenOn } from '../app/wakeLock.svelte';
   import { click, radioCleared } from '../app/sound';
   import { altitudeSide, type Patch } from '../engine/flight';
-  import { addPlane, altitudeSpaces, approachSpaces, MAX_PLANES, removePlane, toggleReroll } from '../engine/tracks';
+  import { addPlane, altitudeSpaces, approachSpaces, removePlane, toggleReroll } from '../engine/tracks';
   import { approachByRef } from '../data/approach';
   import { DIFF_COLOUR } from '../data/scenarios';
   import { tx } from '../i18n/i18n.svelte';
@@ -149,11 +149,9 @@
                       <svg viewBox="-6 -6 12 12" width="20" height="20" aria-hidden="true"><path d={PLANE} fill="#fff" transform="scale(1.25)" /></svg>
                     </button>
                   {/each}
-                  {#if sp.airplanes < MAX_PLANES}
-                    <button class="tok add" onclick={() => act(addPlane(s, sp.i), click)} aria-label={tx(`Add an Airplane token on space ${sp.i + 1}`, `在第 ${sp.i + 1} 格加一架飛機`)}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
-                    </button>
-                  {/if}
+                  <button class="tok add" onclick={() => act(addPlane(s, sp.i), click)} aria-label={tx(`Add an Airplane token on space ${sp.i + 1}`, `在第 ${sp.i + 1} 格加一架飛機`)}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3" stroke-linecap="round" /></svg>
+                  </button>
                 </div>
                 {#if sp.airport}
                   <svg class="art" viewBox="0 0 48 28" aria-hidden="true"><g fill="none" stroke="#e8eef3" stroke-width="1.6" stroke-linejoin="round"><path d="M2 26h44" /><path d="M10 26V11M7 11h6v-4H7z" /><path d="M16 26V15h26v11M16 19h26M23 15v11M30 15v11M37 15v11" /></g></svg>
@@ -233,7 +231,8 @@
   .space { position: relative; height: var(--sh); padding: 6px 7px; box-sizing: border-box; }
   .tile { position: relative; height: 100%; border-radius: 10px; background: radial-gradient(ellipse at 50% 70%, #1f5f8c, #0d2238 75%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px #0006; }
   .tab { position: absolute; z-index: 1; top: 0; left: 50%; width: 72px; height: 18px; transform: translateX(-50%); background: #fff; border-radius: 0 0 6px 6px; }
-  .planes { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; flex-wrap: wrap; max-height: 92%; gap: 3px; }
+  /* Tokens fill a column, then wrap into the next one: as many as the players add. */
+  .planes { position: absolute; left: 6px; top: 4px; bottom: 4px; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 3px; }
   .tok { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #15181c; box-shadow: 0 0 0 1.5px #ffffff55; cursor: pointer; }
   .tok.add { background: none; box-shadow: inset 0 0 0 2px #ffffff88; border: 0; }
   .tok.add:active { background: #ffffff22; }

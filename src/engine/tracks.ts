@@ -22,14 +22,10 @@ export function approachSpaces(s: FlightState): ApproachSpace[] {
   }));
 }
 
-/** Most Airplane tokens one space can hold in the app. */
-export const MAX_PLANES = 4;
-
-/** Tap a space: add an Airplane token (a Traffic die result). Past the limit it starts again from none. */
+/** + on a space: add an Airplane token (a Traffic die result). The rules set no limit per space. */
 export function addPlane(s: FlightState, i: number): Patch {
   const traffic = s.traffic.slice();
-  const n = traffic[i] ?? 0;
-  traffic[i] = n >= MAX_PLANES ? 0 : n + 1;
+  traffic[i] = (traffic[i] ?? 0) + 1;
   return { traffic, msg: null };
 }
 
